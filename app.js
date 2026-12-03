@@ -656,6 +656,10 @@
     manualScan(code);
   }
   function manualScan(code) {
+    if (busy) {
+      toast("Đang ghi nhận thao tác. Quét lại sau khi hoàn tất.");
+      return;
+    }
     if (code === lastScan && Date.now() - scanAt < 1200) {
       toast("Bỏ qua mã vừa quét trùng.");
       return;

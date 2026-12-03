@@ -47,6 +47,13 @@ const fallback = () => ({
   notifications: [],
   online: true,
 });
+const legacyWeight = Mock.enrich({
+  id: "old",
+  weighing: { output: 12.35, recovery: 0.12, at: 100 },
+});
+assert.equal(legacyWeight.weights.length, 2);
+assert.equal(legacyWeight.weights[0].value, 12.35);
+assert.equal(Mock.enrich(legacyWeight).weights.length, 2);
 const s = Core.load(fallback);
 assert.equal(s.bags.length, 36);
 assert.equal(Core.assigned(s).length, 30);

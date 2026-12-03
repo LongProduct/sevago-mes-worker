@@ -122,8 +122,21 @@ Sevago.Mock = (() => {
       technical:
         "Hướng dẫn mẫu: đối chiếu mã Item, kiểm tra bề mặt và kiểm đếm trước bàn giao.",
       productionNote: "Demo Data · Chưa có bản vẽ kỹ thuật đã phê duyệt.",
-      weights: [],
       ...b,
+      weights: b.weights?.length
+        ? b.weights
+        : b.weighing
+          ? ["output", "recovery"]
+              .filter((type) => Number.isFinite(b.weighing[type]))
+              .map((type) => ({
+                type,
+                value: b.weighing[type],
+                source: b.weighing.source || "mock-scale",
+                at: b.weighing.at,
+                reason: "Bản ghi cân từ dữ liệu demo trước",
+                workerId: b.ownerId || "06312",
+              }))
+          : [],
     };
   }
   function expand(bags) {
