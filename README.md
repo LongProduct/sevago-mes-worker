@@ -20,7 +20,7 @@ Use **Full view** in the top-right corner to enter browser fullscreen. The butto
 
 ## Try the flow
 
-1. Receive Bag 381746438 (IN), confirm 3 pieces and 12.500 g.
+1. The app opens on **Hôm nay**. Click the highlighted current Bag to open its workspace, then receive Bag 381746438 (IN), confirm 3 pieces and 12.500 g.
 2. Start (ON), pause and resume. Optional: report an issue and select waiting for support.
 3. In Requests, use the explicitly labeled simulated response to unblock a pending Bag. Resume separately.
 4. Finish (OFF), declare good and NG quantities.
@@ -45,8 +45,12 @@ The sample starts with 5 handed-off Bags / 42 good pieces and 3 assigned Bags st
 
 `styles.css` begins with the font and SEVAGO teal brand tokens, with green completion and amber waiting states. Light app UI; no app dark mode. Icons use inline SVG paths based on Lucide-style geometry.
 
+The Today screen uses compact status filters instead of summary cards. The worker workspace shows a four-step process indicator: a gentle pulse and moving connector mark the current stage, stop during PAUSE/PENDING, and stop after OUT. This indicates workflow state, not a calculated completion percentage. The animation is disabled when the device requests reduced motion.
+
 ## Validation
 
 Verified with Playwright: a complete three-Bag sequence, IN validation and rejection, pause/resume, blocking requests and simulated response, return/material requests, OFF quantity checks, stable weighing, OUT counters, persistence after reload, read-only history/scans, simulated disconnection and the finished queue. Viewport bounds and primary actions were checked at 375×812, 768×1024, 900×600, 1024×600, 1280×720 and 1440×900. Dialogs were checked at 375, 768 and 1024 px.
 
 The self-contained chat preview was also exercised inside a sandbox without persistent storage or native form navigation. It uses explicit client-side form events and identifies session-only storage correctly. On narrow screens, the scanner deliberately moves to a second header row; scrolling stays inside the app.
+
+The updated landing screen and animated process indicator were checked at 375, 768, 900, 1024 and 1280 px, including reduced-motion preferences. Table time cells deliberately stack the primary time above an ON/IN or good-quantity caption; these are separate metadata lines rather than squeezed text wraps.
