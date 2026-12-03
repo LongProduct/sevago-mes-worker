@@ -1,56 +1,66 @@
-# SEVAGO MES — Worker execution prototype
+# SEVAGO Worker Execution App
 
-Interactive local prototype based on the supplied one-page reference. Vietnamese UI, no sidebar, one active Bag at a time. The app fills the browser viewport; lists, Bag content and dialogs scroll internally.
+**[Mở prototype trên GitHub Pages](https://longproduct.github.io/sevago-mes-worker/)** · [HTML tự chứa](exports/SEVAGO-Worker-Execution-v3.html)
 
-**[Mở ứng dụng · Full view](https://longproduct.github.io/sevago-mes-worker/)**
+Ứng dụng tác nghiệp cảm ứng cho công nhân: danh sách Bag là màn đầu tiên, thực thi từng Bag trên trang riêng. Không sidebar, dashboard riêng hoặc master-detail. Tái sử dụng HTML/CSS/JavaScript và Design Tokens SEVAGO của dự án gốc.
 
-The live demo is hosted on GitHub Pages. Its data and simulated hardware operations stay in your browser; no production MES is connected.
-
-## Run
-
-Open `index.html` directly, or run:
+## Chạy dự án
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Then visit http://127.0.0.1:4173.
+Mở http://127.0.0.1:4173. Hoặc tải và mở `exports/SEVAGO-Worker-Execution-v3.html` bằng Chrome/Edge; file này có CSS, script và font nhúng, không cần mạng. Browser Fullscreen còn tùy quyền trình duyệt; không phải Kiosk khóa hệ điều hành.
 
-Use **Full view** in the top-right corner to enter browser fullscreen. The button becomes **Thu nhỏ** while fullscreen is active; click it again or press Esc to exit. In the embedded chat preview, the button opens the standalone browser app. Fullscreen availability depends on the browser and iframe permissions.
+## Đăng nhập và thử một vòng
 
-## Try the flow
+- Tài khoản mẫu **NV001** hoặc **06312**, mật khẩu **123456**. Chạm ô nhập để mở bàn phím ảo. Quét thẻ mẫu `CARD-NV001` cũng được hỗ trợ.
+- Xác nhận vị trí cố định **XSX · Line 01 · B4 · Seat 08 · M-1233**. Vào thẳng danh sách 30 Bag của NV001 (36 Bag trong registry).
+- Chạm bất kỳ vùng phù hợp trên dòng **381746438** → nhận IN (3 chiếc, 12.500 g) → ON → thử PAUSE/RESUME → OFF (đạt + lỗi = số lượng nhận) → Cân Bag: TARE → Đọc cân → Lưu cân đầu ra → OUT → trở về danh sách.
+- Cân không tự OUT; quét mã không tự IN / ON. Bag OUT mở chỉ xem.
+- Đổi trả / cấp nguyên liệu / Solder: chọn catalog, lượng, lý do → gửi yêu cầu. Trong chi tiết yêu cầu có khu vực **mô phỏng phản hồi**: tiếp nhận → hoàn tất xử lý → công nhân xác nhận đã nhận nếu có quyền.
+- Phát sinh có checkbox cần dừng Bag → PENDING. Hoàn tất phản hồi đưa về PAUSE nếu trước đó ON; công nhân bấm tiếp tục riêng.
+- Account Menu có yêu cầu, lịch sử, năng suất, quản lý thiết bị, chuyển công nhân, khóa và đăng xuất.
+- **Chế độ thử** có tình huống IN/ready/SETUP/ON/PAUSE/PENDING/OFF, lỗi giao dịch, lỗi tải, mất / khôi phục MES, cấu hình WC và Reset Demo Data.
+- Device Center cho ngắt / nối lại cân, scanner, mạng, MES và xem adapter mẫu.
 
-1. The app opens on **Hôm nay**. Click the highlighted current Bag to open its workspace, then receive Bag 381746438 (IN), confirm 3 pieces and 12.500 g.
-2. Start (ON), pause and resume. Optional: report an issue and select waiting for support.
-3. In Requests, use the explicitly labeled simulated response to unblock a pending Bag. Resume separately.
-4. Finish (OFF), declare good and NG quantities.
-5. Tare, read the simulated scale, save the stable output and recovery values.
-6. Confirm handoff (OUT). Open the next Bag; it does not start automatically.
-7. Check Today: the handoff count and good quantity increase once. History never changes the active Bag.
-8. Use Trial mode to simulate loss of connection or reset only this prototype's data.
+Các tài khoản NV002–NV006 chứa từng fixture ON / PAUSE / PENDING / OFF / SETUP tương ứng. Mật khẩu cùng là 123456. NV003–NV006 không có quyền nhập cân tay; `BLOCKED` không có quyền công đoạn. NV001 có nhập cân tay, bắt buộc lý do.
 
-The sample starts with 5 handed-off Bags / 42 good pieces and 3 assigned Bags still to process. Bag 381746439 is already received; Bag 381746440 still requires IN.
+## Dữ liệu và quy tắc
 
-## Scope and assumptions
+Toàn bộ dữ liệu là **Demo Data**. Chưa kết nối MES, authentication, approval, scale hay machine thật. HID keyboard-wedge scanner adapter có sẵn nhưng chưa xác nhận hoạt động với phần cứng tại xưởng. Trạng thái sẵn sàng mẫu không chứng minh thiết bị thật đã kết nối.
 
-- Demo only. No production API, authentication, scanner driver, electronic scale or approval service is connected. Typed scans are supported. Google Fonts is optional; system font fallback is configured.
-- State is stored under `sevago-mes-worker-demo-v1` in localStorage. If storage is unavailable, the UI clearly identifies session-only storage. Reset does not clear unrelated browser data.
-- Fixed worker, station and sample WC. This example requires OUT before moving to the next Bag, output weighing after OFF, matching input counts/weight, and good + NG = received quantity. These are demonstrative rules, not a finalized BA specification.
-- Weight balance is illustrative: IN + added material − output − recovered material. No loss tolerance is asserted.
-- The Today view is one seeded demonstration shift. Calendar/shift reporting and cross-midnight attribution need production data and BA definitions.
-- The response simulator is visibly separate from worker actions and grants no real approval authority.
-- Production deployment, server persistence, hardware integration, access controls and actual technical drawings remain outside this prototype.
+State dùng key LocalStorage `sevago-mes-worker-demo-v3`, có migration từ demo v1. Khi không có LocalStorage, chỉ giữ trong bộ nhớ phiên. Không lưu mật khẩu nhập vào state. Reset chỉ xóa key của prototype.
 
-## Appearance
+Demo giữ timestamp và thời gian tích lũy qua điều hướng / reload. Production phải lấy thời gian và quyền từ MES. Mock transaction bất đồng bộ có loading, chống gửi trùng trong phiên, rollback khi API / persistence lỗi và chặn ghi khi offline. Chưa có chính sách ghi offline / hàng đợi đồng bộ.
 
-`styles.css` begins with the font and SEVAGO teal brand tokens, with green completion and amber waiting states. Light app UI; no app dark mode. Icons use inline SVG paths based on Lucide-style geometry.
+Quy tắc SETUP, tuần tự, cân đầu ra, IN đối chiếu, OFF sản lượng và OUT B5 là **cấu hình / quy tắc mẫu**, cần BA xác nhận. Không áp dụng định mức hao hụt tự đặt. Ảnh và bản vẽ kỹ thuật chưa được cung cấp; UI hiển thị rõ ký hiệu sản phẩm thay thế.
 
-The Today screen uses compact status filters instead of summary cards. The worker workspace shows a four-step process indicator: a gentle pulse and moving connector mark the current stage, stop during PAUSE/PENDING, and stop after OUT. This indicates workflow state, not a calculated completion percentage. The animation is disabled when the device requests reduced motion.
+## Tài liệu bàn giao
 
-## Validation
+- [Kiến trúc component, state và adapter](docs/ARCHITECTURE.md)
+- [Business Rules, mâu thuẫn và câu hỏi BA](docs/BUSINESS_RULES_AND_BA.md)
+- [Chức năng và phạm vi chưa kết nối Production](docs/FEATURES.md)
+- [Kịch bản và kết quả kiểm thử](docs/TESTING.md)
 
-Verified with Playwright: a complete three-Bag sequence, IN validation and rejection, pause/resume, blocking requests and simulated response, return/material requests, OFF quantity checks, stable weighing, OUT counters, persistence after reload, read-only history/scans, simulated disconnection and the finished queue. Viewport bounds and primary actions were checked at 375×812, 768×1024, 900×600, 1024×600, 1280×720 and 1440×900. Dialogs were checked at 375, 768 and 1024 px.
+Brand token nằm đầu `styles.css`: Primary **#07554B**, font **Be Vietnam Pro**. Touch token / responsive nằm `touch.css`. Giao diện light, flat; không có dark mode. Ảnh mới nhất được dùng làm design ref cho cấu trúc bảng, bố cục không sidebar và luồng mở trang thực thi riêng.
 
-The self-contained chat preview was also exercised inside a sandbox without persistent storage or native form navigation. It uses explicit client-side form events and identifies session-only storage correctly. On narrow screens, the scanner deliberately moves to a second header row; scrolling stays inside the app.
+## Kiểm thử
 
-The updated landing screen and animated process indicator were checked at 375, 768, 900, 1024 and 1280 px, including reduced-motion preferences. Table time cells deliberately stack the primary time above an ON/IN or good-quantity caption; these are separate metadata lines rather than squeezed text wraps.
+Không có dependency runtime. Test cần Node.js và Playwright + Chromium; đường dẫn package được chỉ định qua `PW_PACKAGE`.
+
+```sh
+PW_PACKAGE=/absolute/path/to/package.json node tests/flows.mjs
+node tests/core.mjs
+PW_PACKAGE=/absolute/path/to/package.json node tests/edge-cases.mjs
+```
+
+Có thể đặt `APP_URL` để thử bản HTTP, GitHub Pages hoặc URL `file:///.../exports/SEVAGO-Worker-Execution-v3.html`. Bộ test xóa LocalStorage của origin đang kiểm thử. Chỉ chạy trên môi trường demo.
+
+## Xuất HTML
+
+```sh
+python3 scripts/export_html.py
+```
+
+Script ghép source hiện tại thành `exports/SEVAGO-Worker-Execution-v3.html`, nhúng font local và license từ thư mục `assets`. Không cần npm build.

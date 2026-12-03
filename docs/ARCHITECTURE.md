@@ -1,0 +1,47 @@
+# Kiến trúc prototype
+
+Giữ stack HTML / CSS / JavaScript thuần của dự án. Không thêm framework, thư viện runtime hoặc bước build. Mở bằng HTTP server hoặc HTML tự chứa được xuất kèm.
+
+## Thành phần
+
+| File | Trách nhiệm |
+|---|---|
+| `index.html` | App shell mount, dialog, feedback, thứ tự nạp module |
+| `styles.css` | Token và component SEVAGO hiện có: button, table, badge, dialog, form, stepper |
+| `touch.css` | Touch token, layout theo viewport, bàn phím dock, login, màn hỗ trợ |
+| `src/mock-data.js` | Worker, material, reason catalog, 36 Bag và dữ liệu biên |
+| `src/core.js` | Nạp / migrate / lưu state, phạm vi Worker, kiểm tra trạng thái và dữ liệu số |
+| `src/services.js` | Mock MES API bất đồng bộ, mock authentication / scale, HID adapter |
+| `src/keyboard.js` | Một bàn phím dùng chung, numeric / decimal / code / password / text / ký tự Việt |
+| `app.js` | Component render, navigation, transaction orchestration, form nghiệp vụ và hỗ trợ |
+| `tests/flows.mjs` | Kiểm thử tương tác và responsive bằng Playwright |
+
+## Component tái sử dụng
+
+Kế thừa AppShell, header/footer, button, badge, table, dialog, field, reason choice, execution stepper và token gốc. Mở rộng thành các hàm component `authView`, `listView`, `executionView`, `supportingView`, `pageHeader`, `choices`, `field`, `showDialog`. Không tạo song song bộ button / dialog khác.
+
+State tập trung là `state` tại app, có các nhánh `auth`, `bags`, `requests`, `devices`, `settings`, `ui`, `notifications`. `Core` là cổng persistence / validation, `commit` là cổng ghi giao dịch. UI không gọi trực tiếp thiết bị thật.
+
+## Giao dịch
+
+1. Kiểm tra phiên, phạm vi, quyền và Bag hiện tại.
+2. Khóa thao tác trùng và hiển thị đang lưu.
+3. Gọi adapter MES với khóa transaction gồm revision + Bag + loại thao tác.
+4. Chỉ cập nhật state và LocalStorage sau khi Mock API chấp nhận.
+5. Khi lỗi, phục hồi snapshot trước giao dịch và giữ lỗi đến khi người dùng xử lý / đóng.
+
+Idempotency trong demo chỉ tồn tại trong phiên JavaScript. Production cần transaction ID ổn định, optimistic concurrency / version trên server và idempotency bền vững ở MES.
+
+## Timer
+
+Lưu mốc bắt đầu và thời gian tích lũy thay vì tăng mỗi giây. Khoảng ON / PAUSE / SETUP được cộng khi chuyển trạng thái. Điều hướng, mở form và reload không reset mốc. Demo dùng đồng hồ trình duyệt; Production cần timestamp MES và cơ chế đồng bộ đồng hồ.
+
+## Adapter Production cần thay
+
+- MockAuthAdapter → identity service, session / refresh / CSRF / phân quyền từ server.
+- MockMesApi → endpoint giao dịch, state machine, revision và idempotency server.
+- MockScaleAdapter → protocol thật, stable flag, đơn vị và hiệu chuẩn.
+- HidScannerAdapter → HID keyboard wedge hiện có; test lại scanner, terminator, timing tại xưởng. Thiết bị đang báo sẵn sàng mẫu không đồng nghĩa đã phát hiện scanner vật lý.
+- Kiosk / Auto Lock → chính sách thật, MDM / OS lockdown, hardening browser và session.
+
+Không có secret hoặc mật khẩu người dùng được lưu vào state. Mật khẩu demo `123456` nằm trong adapter công khai để thử nghiệm; không phải cơ chế bảo mật Production.

@@ -8,3 +8,6 @@ coverage/
 playwright-report/
 test-results/
 *.log
+
+# Retain the prior exported demo locally; publish the current v3 bundle.
+exports/SEVAGO-MES-Demo.html
