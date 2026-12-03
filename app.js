@@ -8,6 +8,8 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icons = {
     scan:'<path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M7 12h10"/>',
+    maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+    minimize:'<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/>',
     bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-11 12a2 2 0 0 0 4 0"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     gem:'<path d="M6 3h12l4 6-10 13L2 9l4-6Zm-4 6h20M6 3l6 19 6-19M6 9l6-6 6 6"/>',
@@ -73,7 +75,19 @@
   function stopRunning(b) { if(b.runSince){b.runMs+=(Date.now()-b.runSince);b.runSince=null;} }
   function stopPause(b) { if(b.pauseSince){b.pauseMs+=(Date.now()-b.pauseSince);b.pauseSince=null;} }
   function tabs() { return `<div class="tabs" role="tablist" aria-label="Không gian làm việc"><button role="tab" aria-selected="${view==='work'}" data-action="view-work">Đang làm</button><button role="tab" aria-selected="${view==='today'}" data-action="view-today">Hôm nay</button></div>`; }
-  function header() { return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>XSX · Line 01 · B4</strong><small>Seat 08 · M-1233</small></div></div><form class="scan" id="scan-form" role="search">${icon('scan')}<input name="code" aria-label="Quét hoặc nhập mã Bag" placeholder="Quét mã Bag" autocomplete="off" inputmode="numeric"></form><div class="worker">${btn(icon('bell'),'notifications','icon','aria-label="Thông báo"')}<button class="profile" data-action="profile" aria-label="Tài khoản Thiên Bụt"><span><strong>Thiên Bụt</strong><small>06312 · Công nhân</small></span>${icon('user')}</button></div></header>`; }
+  function fullViewButton() {
+    if(window.__MES_BROWSER_URL__)return `<a class="btn fullview" href="${esc(window.__MES_BROWSER_URL__)}" target="_blank" rel="noopener noreferrer" aria-label="Mở full view trong trình duyệt" title="Mở full view trong trình duyệt">${icon('maximize')}<span class="fullview-label">Full view</span></a>`;
+    const active=Boolean(document.fullscreenElement);
+    return btn(icon(active?'minimize':'maximize')+`<span class="fullview-label">${active?'Thu nhỏ':'Full view'}</span>`,'fullscreen','fullview',`aria-label="${active?'Thoát toàn màn hình':'Mở full view'}" title="${active?'Thoát toàn màn hình · Esc':'Mở full view'}" aria-pressed="${active}"`);
+  }
+  async function toggleFullscreen() {
+    try {
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if(document.fullscreenEnabled&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+      else toast('Trình duyệt chưa cho phép toàn màn hình ở đây. Mở app trong cửa sổ trình duyệt riêng để xem full view.');
+    } catch { toast('Không mở được toàn màn hình. Bạn có thể dùng chức năng toàn màn hình của trình duyệt.'); }
+  }
+  function header() { return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>XSX · Line 01 · B4</strong><small>Seat 08 · M-1233</small></div></div><form class="scan" id="scan-form" role="search">${icon('scan')}<input name="code" aria-label="Quét hoặc nhập mã Bag" placeholder="Quét mã Bag" autocomplete="off" inputmode="numeric"></form><div class="worker">${fullViewButton()}${btn(icon('bell'),'notifications','icon','aria-label="Thông báo"')}<button class="profile" data-action="profile" aria-label="Tài khoản Thiên Bụt"><span><strong>Thiên Bụt</strong><small>06312 · Công nhân</small></span>${icon('user')}</button></div></header>`; }
   function toolbar() { return `<div class="toolbar"><div class="page-copy"><h1>${view==='today'?'Công việc hôm nay':bag().state==='out'?'Bag đã bàn giao':'Công việc hiện tại'}</h1><p>${new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})} · Ca làm hiện tại${view==='work'?' · Xử lý tuần tự từng Bag':''}</p></div><div class="toolbar-controls">${tabs()}${view==='work'?btn(icon('layers')+'<span class="label-optional"><span class="label-full">Hàng </span>chờ</span> · '+remaining().length,'queue'):''}${btn(icon('clipboard')+'<span class="label-optional">Yêu cầu</span> · '+activeRequests().length,'requests')}</div></div>`; }
   function steps(b) {const current={in:0,ready:1,on:1,pause:1,pending:b.receivedAt?1:0,off:2,out:3}[b.state];return `<div class="steps" aria-label="Tiến trình Bag">${['Nhận Bag','Gia công','Kết thúc','Bàn giao'].map((s,i)=>`${i?'<i></i>':''}<span class="${i===current?'active':i<current?'done':''}">${s}</span>`).join('')}</div>`;}
   function phaseNote(b) {
@@ -137,6 +151,7 @@
     const b=bag();
     switch(action) {
       case 'close': closeDialog();break;
+      case 'fullscreen':toggleFullscreen();break;
       case 'view-work': closeDialog();view='work';render();break;
       case 'view-today': closeDialog();view='today';render();break;
       case 'back-current':closeDialog();view='work';render();break;
@@ -190,6 +205,7 @@
     else if(type==='handoff'&&b.state==='off'&&b.weighing)commit(()=>{b.state='out';b.outAt=Date.now();event(b,'Đã bàn giao đến B5 · OUT');},'Đã OUT trong bản thử. Kết quả hôm nay đã cập nhật.');
     else if(type.startsWith('request-')) {const requestType=type.slice(8),note=String(data.get('note')||'').trim();if(!note){formError('Nhập nội dung yêu cầu.');return;}if(b.state==='out'){formError('Bag đã OUT. Chỉ có thể xem lịch sử.');return;}if(requestType==='reject'&&b.state!=='in'){formError('Bag đã được nhận. Hãy dùng Báo sự cố cho phát sinh sau IN.');return;}if(b.state==='pending'&&data.get('block')){formError('Bag đã có yêu cầu chờ xử lý.');return;}commit(()=>{const r={id:'YC-'+String(state.nextRequest++).padStart(3,'0'),bagId:b.id,type:requestType,title:requestNames[requestType],note,material:String(data.get('material')||''),amount:Number(data.get('amount')||0),at:Date.now(),status:'waiting'};state.requests.push(r);event(b,'Tạo '+r.id+' · '+r.title);if(requestType==='reject'||data.get('block')){b.beforePending=b.state;stopRunning(b);b.state='pending';b.reason=note;b.pauseSince=Date.now();b.blockingRequest=r.id;}},'Đã tạo yêu cầu trong bản thử.');}
   });
+  document.addEventListener('fullscreenchange',()=>{const button=app.querySelector('[data-action=fullscreen]');if(!button)return;const active=Boolean(document.fullscreenElement);button.innerHTML=icon(active?'minimize':'maximize')+'<span class="fullview-label">'+(active?'Thu nhỏ':'Full view')+'</span>';button.setAttribute('aria-label',active?'Thoát toàn màn hình':'Mở full view');button.setAttribute('aria-pressed',String(active));button.title=active?'Thoát toàn màn hình · Esc':'Mở full view';});
   document.addEventListener('input',e=>{if(e.target.id==='bag-search'){query=e.target.value;$('#bag-rows').innerHTML=rowsHtml();}e.target.removeAttribute('aria-invalid');if(e.target.closest('#dialog'))formError('');if(e.target.name==='simWeight'&&$('#save-weigh')){clearTimeout(scaleTimer);scale.stable=false;$('#scale-status').textContent='Giá trị đã đổi. Bấm Đọc cân để lấy lại số.';dialog.querySelector('[data-action=read-scale]').disabled=!scale.tared;updateScale();}if(['recovery','added'].includes(e.target.name))updateScale();});
   dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
   dialog.addEventListener('click',e=>{if(e.target!==dialog||dialog.querySelector('form'))return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();});

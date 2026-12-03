@@ -12,6 +12,8 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Then visit http://127.0.0.1:4173.
 
+Use **Full view** in the top-right corner to enter browser fullscreen. The button becomes **Thu nhỏ** while fullscreen is active; click it again or press Esc to exit. In the embedded chat preview, the button opens the standalone browser app. Fullscreen availability depends on the browser and iframe permissions.
+
 ## Try the flow
 
 1. Receive Bag 381746438 (IN), confirm 3 pieces and 12.500 g.
