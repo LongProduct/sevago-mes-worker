@@ -2,6 +2,10 @@
 
 Interactive local prototype based on the supplied one-page reference. Vietnamese UI, no sidebar, one active Bag at a time. The app fills the browser viewport; lists, Bag content and dialogs scroll internally.
 
+**[Mở ứng dụng · Full view](https://longproduct.github.io/sevago-mes-worker/)**
+
+The live demo is hosted on GitHub Pages. Its data and simulated hardware operations stay in your browser; no production MES is connected.
+
 ## Run
 
 Open `index.html` directly, or run:
