@@ -1,4 +1,4 @@
-/* V4 controlled execution components. This module renders UI; Core owns validation. */
+/* V5 state-based execution components (V4 Chevron/Drawer kept). This module renders UI; Core owns validation. */
 window.Sevago = window.Sevago || {};
 Sevago.Execution = (() => {
   const duration = (ms) => {
@@ -32,13 +32,14 @@ Sevago.Execution = (() => {
     return {
       active: runTime(b) + setupTime(b),
       run: runTime(b),
+      setup: setupTime(b),
       total: runTime(b) + setupTime(b) + pauseTime(b),
       ...wait,
     };
   }
   function timerText(c, type) {
     const m = metrics(c);
-    return duration(m[type] || 0);
+    return duration(type === "stopped" ? m.pause + m.pending : m[type] || 0);
   }
   function stepper(c) {
     const { b, state, esc, icon } = c,
@@ -83,15 +84,26 @@ Sevago.Execution = (() => {
       })
       .join("")}</ol>`;
   }
+  // Business tasks that stop production. In ON they are reached only through
+  // the Pause Action Center (PAUSE first, then the existing form opens).
+  const pauseTasks = Sevago.Pause.catalog
+    .filter((o) => o.form)
+    .map((o) => [o.id, o.label, o.icon]);
   function actionMap(c) {
-    const { b, state } = c;
+    const { b, state, other } = c;
+    if (!b.valid || (c.readOnly && b.state !== "out"))
+      return [
+        ["Thông tin Bag", "info"],
+        other && other.id !== b.id
+          ? ["Mở Bag " + other.id, "open-bag", `data-id="${other.id}"`]
+          : ["Về danh sách", "back"],
+      ];
     return {
       in: [
         ["Từ chối IN", "reject"],
         ["Nhận Bag · IN", "receive"],
       ],
       ready: [
-        ["Hướng dẫn kỹ thuật", "guide"],
         [needsSetup(b, state) ? "Chuẩn bị · SETUP" : "Bắt đầu · ON", "start"],
       ],
       setup: [
@@ -103,8 +115,8 @@ Sevago.Execution = (() => {
         ["Kết thúc · OFF", "finish"],
       ],
       pause: [
-        ["Xem lý do", "info"],
-        ["Tiếp tục", "resume"],
+        ["Thao tác khác", "pause-actions"],
+        ["Tiếp tục sản xuất", "resume"],
       ],
       pending: [
         ["Thông tin Bag", "info"],
@@ -115,7 +127,7 @@ Sevago.Execution = (() => {
         ["Bàn giao · OUT", "handoff"],
       ],
       out: [
-        ["Thông tin Bag", "info"],
+        ["Lịch sử Bag", "info"],
         ["Về danh sách", "back"],
       ],
     }[b.state];
@@ -135,69 +147,157 @@ Sevago.Execution = (() => {
       );
     return can("request");
   }
+  // Secondary tasks outside the main layout ("Tác vụ khác" / "Thao tác khác").
+  // ON has none: stopping tasks go through the Pause Action Center.
   function more(c) {
     const { btn, icon, esc, b } = c;
-    const secondary = actionMap(c)?.[0]?.[1];
-    const actions = [
-      ["solder", "Cấp Solder", "package"],
-      ["issue", "Báo phát sinh", "alert"],
-      ["machine-issue", "Sự cố máy", "alert"],
-      ["broken-request", "Khai báo đổi bể", "return"],
-      ["mc-weigh", "Xác thực cân MC", "scale"],
-      ["guide", "Hướng dẫn kỹ thuật", "book"],
-    ].filter(([a]) => allowed(c, a) && a !== secondary);
-    return `<p class="sub">Bag ${esc(b.id)} · Tác vụ theo công đoạn và quyền của bạn.</p><div class="execution-more-menu">${actions.map(([a, label, i]) => btn(icon(i) + esc(label), a)).join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+    const primary = (actionMap(c) || []).map(([, a]) => a);
+    const actions =
+      b.state === "on"
+        ? []
+        : pauseTasks.filter(([a]) => allowed(c, a) && !primary.includes(a));
+    const intro =
+      b.state === "pause"
+        ? "Bag đang PAUSE. Hoàn tất nghiệp vụ rồi chủ động bấm Tiếp tục sản xuất."
+        : "Tác vụ theo công đoạn và quyền của bạn.";
+    return `<p class="sub">Bag ${esc(b.id)} · ${intro}</p><div class="execution-more-menu">${actions.map(([a, label, i]) => btn(icon(i) + esc(label), a)).join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+  }
+  // Pause Action Center body: 1 reason/task → 2 confirm PAUSE → 3 form → 4 worker resumes.
+  function pauseCenter(c) {
+    const { btn, icon, esc } = c;
+    return `<div class="choice-group pause-choice-group"><input type="hidden" name="pauseAction" value=""><div class="choices pause-selection">${Sevago.Pause.options(
+      c.state,
+      c.b,
+    )
+      .map((o) =>
+        btn(
+          icon(o.icon) + esc(o.label),
+          "choice",
+          "",
+          `data-value="${o.id}" aria-pressed="false"`,
+        ),
+      )
+      .join("")}</div></div>`;
   }
   const fieldValue = (c, f) =>
     c.b[f.key] ?? c.op.values?.[f.key] ?? c.op[f.key];
+  const facts = (rows) =>
+    `<dl class="state-facts">${rows.map(([dt, dd, cls = ""]) => `<div class="${cls}"><dt>${dt}</dt><dd>${dd}</dd></div>`).join("")}</dl>`;
+  // Right column: content changes with the execution state.
+  function statePanel(c, m) {
+    const { b, esc, icon, op, time, state } = c,
+      standard = Number(op.standardMs || b.standardMs),
+      std = Number.isFinite(standard) && standard > 0 ? duration(standard) : "",
+      stopped = m.pause + m.pending;
+    const panel = (tone, eyebrow, body) =>
+      `<div class="state-panel" data-tone="${tone}"><p class="state-eyebrow">${eyebrow}</p>${body}</div>`;
+    if (!b.valid)
+      return panel(
+        "warning",
+        "Cần kiểm tra",
+        `<p class="state-title">${esc(b.invalidReason || "Bag chưa hợp lệ.")}</p><p class="state-note">Liên hệ MC trước khi thực thi.</p>`,
+      );
+    if (c.readOnly && b.state !== "out")
+      return panel(
+        "neutral",
+        "Chỉ xem",
+        `<p class="state-title">Đang thực hiện Bag ${esc(c.other?.id)}</p><p class="state-note">Hoàn tất Bag đó trước khi gia công Bag này (quy trình tuần tự).</p>`,
+      );
+    switch (b.state) {
+      case "in":
+        return panel(
+          "neutral",
+          "Chờ nhận Bag",
+          `<p class="state-title">Kiểm đếm và cân trước khi IN</p><ol class="state-checklist"><li>Đối chiếu mã Bag ${esc(b.id)}</li><li>Kiểm đếm ${b.qty} chiếc</li><li>Cân xác nhận ${Number(b.previousWeight ?? b.input ?? 0).toFixed(op.weightPrecision)} ${esc(op.weightUnit)}</li></ol>`,
+        );
+      case "ready":
+        return panel(
+          "ready",
+          "Sẵn sàng sản xuất",
+          `<p class="state-hero">${icon("check")}<span>Sẵn sàng sản xuất</span></p><p class="state-note">Đã IN lúc ${time(b.receivedAt)} · ${b.receivedQty ?? b.qty} chiếc${needsSetup(b, state) ? " · Công đoạn yêu cầu SETUP trước ON" : ""}${std ? " · Tiêu chuẩn " + std : ""}</p>`,
+        );
+      case "setup":
+        return panel(
+          "active",
+          "Đang chuẩn bị · SETUP",
+          `<p class="timer-label">Thời gian chuẩn bị</p><strong class="execution-timer" data-execution-timer="setup">${duration(m.setup)}</strong><p class="state-note">Hoàn tất chuẩn bị rồi bấm Bắt đầu · ON.</p>`,
+        );
+      case "on":
+        return panel(
+          "active",
+          "Đang gia công · ON",
+          `<p class="timer-label">Thời gian gia công</p><strong class="execution-timer" data-execution-timer="active">${duration(m.active)}</strong><p class="state-note">ON từ ${time(b.startedAt)}${std ? " · Tiêu chuẩn " + std : ""}${stopped ? ` · Đã dừng <span data-execution-timer="stopped">${duration(stopped)}</span>` : ""}</p>`,
+        );
+      case "pause":
+        return panel(
+          "warning",
+          "Đang tạm dừng · PAUSE",
+          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><p class="timer-label">Thời gian tạm dừng</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Gia công đã chạy <span data-execution-timer="active">${duration(m.active)}</span> · Không tự tiếp tục</p>`,
+        );
+      case "pending": {
+        const r = c.requests.find((r) => r.id === b.blockingRequest);
+        const conditions = [
+          [
+            r
+              ? `${esc(r.id)} · ${esc(r.title)} — ${esc(c.requestStatus[r.status] || r.status)}`
+              : "Yêu cầu xử lý",
+            false,
+          ],
+          ["Kết nối MES", c.online],
+        ];
+        return panel(
+          "warning",
+          "Chờ xử lý · PENDING",
+          `<p class="state-title">${esc(b.reason || "Chờ bộ phận phụ trách")}</p><p class="state-note">Chờ <span data-execution-timer="pending">${duration(m.pending)}</span></p><p class="choice-heading">Điều kiện trước khi tiếp tục</p><ul class="state-conditions">${conditions.map(([t, ok]) => `<li data-ok="${ok}">${icon(ok ? "check" : "clock")}<span>${t}</span></li>`).join("")}</ul>`,
+        );
+      }
+      case "off":
+        return panel(
+          "ready",
+          "Đã kết thúc · Chờ bàn giao",
+          facts([
+            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
+            [
+              "Lỗi",
+              `${b.ng ?? 0} <small>chiếc</small>`,
+              b.ng ? "is-warning" : "",
+            ],
+            ["Gia công", duration(m.active)],
+          ]) +
+            `<p class="state-note${!b.weighing && state.settings.requireOutputScale ? " warning-text" : ""}">${b.weighing ? `Cân đầu ra ${Number(b.weighing.output).toFixed(op.weightPrecision)} ${esc(op.weightUnit)} · Đã đối soát` : state.settings.requireOutputScale ? "Bắt buộc cân đầu ra trước khi OUT" : "Cân / đối soát nếu công đoạn yêu cầu"}</p>`,
+        );
+      case "out":
+        return panel(
+          "done",
+          "Đã bàn giao · Chỉ xem",
+          facts([
+            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
+            ["Lỗi", `${b.ng ?? 0} <small>chiếc</small>`],
+            ["Gia công", duration(m.active)],
+          ]) +
+            `<p class="state-note">OUT lúc ${time(b.outAt)}${stopped ? " · Tổng dừng " + duration(stopped) : ""}</p>`,
+        );
+    }
+    return "";
+  }
   function page(c) {
     const { b, state, esc, icon, btn, badge, op, readOnly } = c,
-      metricsData = metrics(c),
-      incoming = Sevago.Core.assigned(state).filter(
-        (x) => x.state === "in",
-      ).length;
+      m = metrics(c),
+      incoming = Sevago.Receiving.incoming(state).length;
     const amount = Number(b.input || 0).toFixed(op.weightPrecision),
-      isWarning = ["pause", "pending"].includes(b.state),
-      standard = Number(op.standardMs || b.standardMs),
-      validStandard = Number.isFinite(standard) && standard > 0;
-    const fields = op.fields
-      .filter(
-        (f) =>
-          fieldValue(c, f) !== undefined &&
-          fieldValue(c, f) !== null &&
-          fieldValue(c, f) !== "",
-      )
-      .slice(0, 2);
-    let warning = !b.valid
-      ? b.invalidReason
-      : readOnly && b.state !== "out"
-        ? `Đang thực hiện Bag ${c.other?.id}. Hoàn tất Bag đó trước khi gia công Bag này.`
-        : isWarning
-          ? b.reason
-          : "";
-    const mainActions =
-      readOnly && b.state !== "out"
-        ? [
-            ["Thông tin Bag", "info"],
-            ["Về danh sách", "back"],
-          ]
-        : actionMap(c);
-    return `<main class="work exec-v4" data-state="${b.state}"><header class="bag-page-header">${btn('<span aria-hidden="true">←</span>', "back", "icon", 'aria-label="Về danh sách Bag"')}<h1>Bag ${esc(b.id)}</h1>${badge(b)}${btn('+ Nhận Bag <span class="receive-count">' + incoming + "</span>", "incoming", "quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + '"')}</header><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product"><div class="execution-product-top"><button class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}">` : icon("gem")}</button><div class="product-copy"><h2>${esc(b.name)}</h2><p class="product-item">${esc(b.item)}</p><p class="product-secondary">${esc(b.mo)} · ${esc(b.purity)} · ${esc(b.color)}</p>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</div></div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "Số lượng bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "Trọng lượng OUT trước"}</dt><dd>${amount} <small>${esc(op.weightUnit)}</small></dd></div></dl></div><div class="execution-information"><div class="operation-heading"><h2>${esc(op.name)} · ${esc(b.wc)}</h2><p>${state.settings.model === "HUMAN_MACHINE" && op.machineId ? "Máy " + esc(op.machineId) : "Seat 08 · Chỉ người"}${fields.map((f) => " · " + esc(f.label) + ": " + esc(fieldValue(c, f)) + (f.unit ? " " + esc(f.unit) : "")).join("")}</p></div><div class="execution-clock"><p class="timer-label">THỜI GIAN THỰC THI</p><strong class="execution-timer" data-execution-timer="active">${duration(metricsData.active)}</strong><p class="timer-state ${isWarning ? "warning-text" : ""}">${esc(titles[b.state] + (isWarning && b.reason ? " · " + b.reason : ""))}</p><p class="execution-clock-detail">Gia công <span data-execution-timer="run">${duration(metricsData.run)}</span> · Thực tế <span data-execution-timer="total">${duration(metricsData.total)}</span></p></div><dl class="execution-time-metrics"><div><dt>Tạm dừng</dt><dd data-execution-timer="pause">${duration(metricsData.pause)}</dd></div><div><dt>Pending</dt><dd data-execution-timer="pending">${duration(metricsData.pending)}</dd></div><div><dt>Tiêu chuẩn</dt><dd>${validStandard ? duration(standard) : "—"}</dd></div></dl></div></section><div class="execution-quick-row" aria-label="Tác vụ Bag">${
-      b.state !== "out" && !readOnly
-        ? [
-            ["weigh", "Cân Bag", "scale"],
-            ["return", "Đổi trả", "return"],
-            ["material", "Cấp NVL", "package"],
-          ]
-            .filter(([a]) => allowed(c, a))
-            .map(([a, label, i]) => btn(icon(i) + label, a))
-            .join("") +
-          btn(
-            '<span class="more-icon" aria-hidden="true">•••</span> Thêm',
-            "more",
-          )
-        : `<p class="read-only-summary">${b.state === "out" ? `Đã OUT · ${b.good ?? 0} chiếc đạt · ${b.ng ?? 0} chiếc lỗi` : esc(warning || "Chỉ xem thông tin cho đến khi đủ điều kiện thực thi.")}</p>`
-    }</div><div class="actions execution-action-bar">${mainActions.map(([t, a], i) => btn((i && a === "start" ? icon("play") : "") + t, a, i ? "primary" : "")).join("")}</div></main>`;
+      fields = op.fields
+        .filter((f) => ![undefined, null, ""].includes(fieldValue(c, f)))
+        .slice(0, 2);
+    const actions = actionMap(c) || [];
+    const showMore =
+      !readOnly &&
+      ["ready", "setup", "off"].includes(b.state) &&
+      more(c).includes("data-action=");
+    const machine =
+      state.settings.model === "HUMAN_MACHINE" && op.machineId
+        ? "Máy " + esc(op.machineId)
+        : "Chỉ người";
+    return `<main class="work exec-v4 exec-v5" data-state="${b.state}"><header class="bag-page-header">${btn('<span aria-hidden="true">←</span>', "back", "icon", 'aria-label="Về danh sách Bag"')}<h1>Bag ${esc(b.id)}</h1>${badge(b)}${btn('+ Nhận Bag <span class="receive-count">' + incoming + "</span>", "incoming", "quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + '"')}</header><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product"><div class="execution-product-top"><button class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}">` : icon("gem")}</button><div class="product-copy"><h2>${esc(b.name)}</h2><p class="product-item">${esc(b.item)}</p><p class="product-secondary">${esc(b.mo)} · ${esc(b.purity)} · ${esc(b.color)}</p></div></div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng" : "SL bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd>${amount} <small>${esc(op.weightUnit)}</small></dd></div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</dl><div class="product-guide">${icon("book")}<div><strong>Hướng dẫn kỹ thuật</strong><p>${esc(b.technical || "Chưa có hướng dẫn kỹ thuật.")}</p></div>${btn("Xem " + icon("chevron"), "guide", "guide-button", 'aria-label="Xem hướng dẫn kỹ thuật"')}</div></div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(op.name)} · ${esc(b.wc)}</h2><p>${machine}${fields.map((f) => " · " + esc(f.label) + ": " + esc(fieldValue(c, f)) + (f.unit ? " " + esc(f.unit) : "")).join("")}</p></div>${showMore ? btn('<span class="more-icon" aria-hidden="true">•••</span>Tác vụ khác', "more", "more-button") : ""}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}">${actions.map(([t, a, attrs = ""], i) => btn((["start", "resume"].includes(a) ? icon("play") : a === "pause" ? icon("pause") : "") + t, a, i === actions.length - 1 ? "primary" : "", attrs)).join("")}</div></main>`;
   }
   function info(c) {
     const { b, esc, badge, op, time } = c,
@@ -279,5 +379,7 @@ Sevago.Execution = (() => {
     timerText,
     allowed,
     needsSetup,
+    pauseCenter,
+    pauseTasks,
   };
 })();

@@ -229,6 +229,14 @@ Sevago.Mock = (() => {
       weightUnit: "g",
       machineId: "M-1233",
       requireInScale: false,
+      receiving: {
+        weightRequired: true,
+        manualAllowed: true,
+        materialCheckRequired: true,
+        quantityMode: "exact",
+        weightCheck: { mode: "absolute", tolerance: 0 },
+        source: "demo-config",
+      },
       fields: [],
       actions: [
         "weigh",
@@ -243,6 +251,77 @@ Sevago.Mock = (() => {
       ],
     },
   };
+  function assignedBag(state, worker, offset = 0) {
+    const id = String(
+        Math.max(381746470, ...state.bags.map((b) => Number(b.id) || 0)) +
+          1 +
+          offset,
+      ),
+      at = Date.now();
+    return enrich({
+      id,
+      ownerId: worker.id,
+      wc: worker.wc,
+      item: "R_QC-DEMO-" + id.slice(-4),
+      mo: "MO-QC-DEMO",
+      qty: 4,
+      input: 12.5,
+      previousWeight: 12.5,
+      state: "in",
+      assignedAt: at,
+      assignedBy: "QC · Mô phỏng",
+      receivedQty: null,
+      receivedAt: null,
+      startedAt: null,
+      runSince: null,
+      runMs: 0,
+      pauseSince: null,
+      pauseMs: 0,
+      pendingMs: 0,
+      legacyWaitMs: 0,
+      setupSince: null,
+      setupMs: 0,
+      offAt: null,
+      outAt: null,
+      good: null,
+      ng: null,
+      weighing: null,
+      weights: [],
+      receivingRevision: 0,
+      events: [
+        { at, text: "QC phân công · Chưa tiếp nhận vật lý", type: "ASSIGNED" },
+      ],
+    });
+  }
+  function receivingCase(state, worker, allAssigned = false) {
+    const mine = Array.from({ length: 10 }, (_, i) =>
+      assignedBag(state, worker, i),
+    );
+    if (!allAssigned) {
+      for (const b of mine.slice(6, 9)) {
+        b.state = "ready";
+        b.receivedQty = b.qty;
+        b.receivedAt = Date.now() - 600000;
+      }
+      const active = mine[8];
+      active.state = "on";
+      active.startedAt = Date.now() - 120000;
+      active.runSince = Date.now() - 120000;
+      const done = mine[9];
+      Object.assign(done, {
+        state: "out",
+        receivedQty: done.qty,
+        receivedAt: Date.now() - 1200000,
+        startedAt: Date.now() - 1000000,
+        offAt: Date.now() - 600000,
+        outAt: Date.now() - 500000,
+        good: done.qty,
+        ng: 0,
+        runMs: 400000,
+      });
+    }
+    return mine;
+  }
   return {
     workers,
     materials,
@@ -251,5 +330,7 @@ Sevago.Mock = (() => {
     expand,
     makeSession,
     operations,
+    assignedBag,
+    receivingCase,
   };
 })();

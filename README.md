@@ -1,5 +1,9 @@
 # SEVAGO Worker Execution App
 
+Receiving / PAUSE: NV001 / 123456 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). Dùng Nhận Bag để kiểm tra vật lý / nguyên liệu và cân trước IN. Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
+
+[Nghiệp vụ, cấu hình, file và giới hạn](docs/RECEIVING_AND_PAUSE.md). Bộ kiểm thử cho quy trình mới: `node tests/receiving-pause-core.mjs`, `node tests/receiving-pause.mjs`, `node tests/list-compact.mjs`. Các giả định cũ về IN không cần kiểm tra / cân hoặc mở tác vụ trực tiếp khi ON đã được thay bằng acceptance suite mới.
+
 **[Mở prototype trên GitHub Pages](https://longproduct.github.io/sevago-mes-worker/)** · [HTML tự chứa](exports/SEVAGO-Worker-Execution-v4.html)
 
 Ứng dụng tác nghiệp cảm ứng cho công nhân: danh sách Bag là màn đầu tiên, thực thi từng Bag trên trang riêng. Không sidebar, dashboard riêng hoặc master-detail. Tái sử dụng HTML/CSS/JavaScript và Design Tokens SEVAGO của dự án gốc.

@@ -1,5 +1,7 @@
 # Kiểm thử prototype
 
+Suite hiện hành cho Receiving / Contextual PAUSE: `receiving-pause-core.mjs` và `receiving-pause.mjs`. Bao gồm A–F, cấu hình dung sai / unit / source, bất biến execution, QC events qua rollback, một pause session nhiều tác vụ, draft decimal, không tự RESUME và OFF / OUT. `list-compact.mjs` vẫn kiểm tra 30/60/100 Bag, sáu tab và layout danh sách. Các assertions cũ dựa vào IN ngay hoặc mở tác vụ trực tiếp khi ON được thay bằng suite mới theo nghiệp vụ cập nhật. [Chi tiết](RECEIVING_AND_PAUSE.md).
+
 Môi trường: Chromium headless + Playwright, dữ liệu demo trên HTTP local và HTML tự chứa mở bằng `file://`. Ngày kiểm thử: 03/12/2026.
 
 ## Kịch bản tự động
@@ -21,6 +23,8 @@ Môi trường: Chromium headless + Playwright, dữ liệu demo trên HTTP loca
 `tests/core.mjs` kiểm tra validation số, precision, state machine, quyền, phạm vi, tuần tự, idempotency mock, auth, lỗi đọc cân giữa phiên và persistence.
 
 `tests/flows.mjs` kiểm tra 10 kịch bản tác nghiệp, sử dụng chạm phím ảo cho input cần thiết. Không có lỗi JavaScript / Console trong chuỗi thao tác đã chạy.
+
+`tests/list-compact.mjs` (Chromium + Firefox) kiểm tra danh sách Bag Compact tại 1024×600 với 30 / 60 / 100 Bag: header 56 · toolbar 44 · thead 36 · row 56 · footer 36, hiển thị đủ 7 Bag, tab và ô tìm kiếm cùng một hàng, không cuộn ngang, chỉ table body cuộn, sticky header; 6 tab đếm đúng (Chờ nhận = chưa IN, Chờ làm = đã IN chưa ON); tìm / xóa / bàn phím ảo / làm mới / yêu cầu / Device Center / chế độ thử đều có đích; thêm 1280×720, 1366×768, 1920×1080, 960×600, 800×1280. Ảnh chụp `sevago-list-1024x600-{30,60,100}.png`.
 
 `tests/edge-cases.mjs` kiểm tra giữ vị trí cuộn, empty state, HID khi focus row khác, draft thập phân, hình học keypad, double tap, model chỉ người, reduced motion và không có LocalStorage.
 

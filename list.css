@@ -1,0 +1,488 @@
+/* Compact Bag list density (worker list only).
+   Scoped to .is-list so Bag Detail / Execution, dialogs, numeric keypad and
+   virtual keyboard keep their large touch sizes. Reuses SEVAGO colour tokens. */
+.is-list,
+.compact-shell {
+  --list-header: 56px;
+  --list-toolbar: 44px;
+  --list-thead: 36px;
+  --list-row: 56px;
+  --list-footer: 36px;
+  --list-pad: 12px;
+  --list-gap: 8px;
+  --list-touch: 44px;
+  --list-radius: 10px;
+}
+.is-list [hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Global header · 56px (shared by Bag list and Bag execution) ---------- */
+.compact-shell .topbar {
+  height: var(--list-header);
+  min-height: var(--list-header);
+  padding: 0 var(--list-pad);
+  gap: 12px;
+}
+.compact-shell .top-left {
+  gap: 12px;
+}
+.compact-shell .brand {
+  font-size: 20px;
+  line-height: 1.1;
+}
+.compact-shell .brand small {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.compact-shell .location {
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.compact-shell .location small {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.compact-shell .topbar .btn {
+  min-height: var(--list-touch);
+  height: var(--list-touch);
+  padding-block: 0;
+}
+.compact-shell .topbar .btn.icon {
+  width: var(--list-touch);
+  padding: 0;
+}
+.compact-shell .topbar .btn svg {
+  width: 20px;
+  height: 20px;
+}
+.compact-shell .scan-button {
+  min-width: 188px;
+  font-size: 15px;
+}
+.compact-shell .topbar .worker {
+  gap: 6px;
+}
+.compact-shell .profile {
+  min-height: var(--list-touch);
+  gap: 10px;
+  padding: 0 4px 0 8px;
+}
+.compact-shell .profile strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.compact-shell .profile small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+/* ---------- Page body ---------- */
+.is-list .list-page {
+  padding: var(--list-pad) var(--list-pad) var(--list-gap);
+  gap: var(--list-gap);
+}
+
+/* ---------- Unified toolbar · 44px ---------- */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--list-gap);
+  min-height: var(--list-toolbar);
+  flex-shrink: 0;
+  min-width: 0;
+}
+.is-list .filters {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.is-list .filters::-webkit-scrollbar {
+  display: none;
+}
+.is-list .filters button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--list-touch);
+  min-height: var(--list-touch);
+  padding: 0 8px 0 10px;
+  border-radius: var(--list-radius);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tab-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.is-list .filters button[aria-pressed="true"] .tab-count {
+  background: #ffffff2e;
+  color: var(--primary-foreground);
+}
+.is-list .label-short {
+  display: none;
+}
+.is-list .list-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--list-gap);
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.is-list .table-search {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 160px;
+  max-width: 260px;
+  height: var(--list-touch);
+  padding: 0 2px 0 10px;
+  gap: 4px;
+  margin: 0;
+  border-radius: var(--list-radius);
+}
+.is-list .table-search > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.is-list .table-search input {
+  font-size: 15px;
+}
+.is-list .table-search .btn.icon {
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.is-list .table-search .btn svg,
+.is-list .list-tools > .btn svg {
+  width: 20px;
+  height: 20px;
+}
+.is-list .list-tools > .btn {
+  height: var(--list-touch);
+  min-height: var(--list-touch);
+  padding: 0 12px;
+  border-radius: var(--list-radius);
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.is-list .list-tools > .btn.icon {
+  width: var(--list-touch);
+  padding: 0;
+}
+.is-list .requests-button {
+  gap: 6px;
+}
+.is-list .requests-button .tab-count {
+  background: var(--secondary);
+}
+
+/* ---------- Bag table · header 36 / row 56 ---------- */
+.is-list .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  border-radius: var(--list-radius);
+}
+.is-list .table-wrap table {
+  table-layout: fixed;
+  font-size: 15px;
+}
+.is-list .table-wrap th {
+  height: var(--list-thead);
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 1;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--border);
+}
+.is-list .table-wrap td {
+  height: var(--list-row);
+  padding: 7px 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Column widths: Bag 30% · Qty 13% · Status 21% · Run 15% · OUT 15% · chevron */
+.is-list th:nth-child(1) {
+  width: 30%;
+}
+.is-list th:nth-child(2) {
+  width: 12%;
+}
+.is-list th:nth-child(3) {
+  width: 22%;
+}
+.is-list th:nth-child(4),
+.is-list th:nth-child(5) {
+  width: 15%;
+}
+.is-list th:nth-child(6) {
+  width: 44px;
+}
+.is-list .table-wrap td.row-chevron {
+  width: 44px;
+  padding: 0 12px 0 0;
+  text-align: right;
+}
+.is-list .row-chevron svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.is-list .bag-code {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-list .row-sub {
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-list .table-wrap .badge {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: 26px;
+}
+.is-list .table-empty {
+  white-space: normal;
+  height: auto;
+  padding: 32px 16px;
+}
+
+/* ---------- Footer · single row 36px ---------- */
+.is-list .footer.list-footer {
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 var(--list-pad);
+  gap: 12px;
+  justify-content: flex-start;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.list-footer .today-total strong,
+.list-footer .footer-count strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+.list-footer .footer-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+.list-footer .footer-count {
+  margin-right: auto;
+}
+.compact-shell .footer .device-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 4px;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.device-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.device-pill b {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.device-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.device-pill[data-tone="warn"] i {
+  background: var(--warning);
+}
+.device-pill[data-tone="error"] i {
+  background: var(--error-strong);
+}
+.device-pill[data-tone="error"] b {
+  color: var(--error-strong);
+}
+.compact-shell .footer .storage-note {
+  font-size: 12px;
+  color: var(--warning);
+}
+.compact-shell .footer .footer-demo {
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 0 0 4px;
+  font-size: 12px;
+}
+
+/* ---------- Responsive: narrow the toolbar before it can overflow ---------- */
+@media (max-width: 1180px) {
+  .is-list .requests-button .label-long {
+    display: none;
+  }
+  .is-list .requests-button .label-short {
+    display: inline;
+  }
+}
+@media (max-width: 1100px) {
+  .is-list .filters .label-long {
+    display: none;
+  }
+  .is-list .filters .label-short {
+    display: inline;
+  }
+  .is-list .requests-button > svg {
+    display: none;
+  }
+  .is-list .list-tools > .btn.requests-button {
+    padding: 0 8px 0 12px;
+  }
+  .is-list .table-search {
+    flex-basis: 180px;
+    max-width: 220px;
+  }
+}
+@media (min-width: 1000px) {
+  /* Wide enough for one row: tabs keep natural width, search absorbs the rest. */
+  .is-list .filters {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 999px) {
+  /* Tabs get their own row; tools wrap below — never horizontal page scroll. */
+  .list-toolbar {
+    flex-wrap: wrap;
+  }
+  .is-list .filters {
+    flex: 1 1 100%;
+  }
+  .is-list .list-tools {
+    flex: 1 1 100%;
+  }
+  .is-list .table-search {
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  .compact-shell .location {
+    display: none;
+  }
+  .compact-shell .scan-button {
+    min-width: 0;
+  }
+  .is-list .table-wrap table {
+    font-size: 14px;
+  }
+  .is-list th:nth-child(1) {
+    width: 34%;
+  }
+  .is-list th:nth-child(4),
+  .is-list th:nth-child(5) {
+    width: 13%;
+  }
+  .list-footer .device-pill b,
+  .compact-shell .footer .storage-note {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .compact-shell .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .compact-shell .profile span {
+    display: none;
+  }
+  .is-list .table-wrap {
+    overflow-x: auto;
+  }
+  .is-list .table-wrap table {
+    min-width: 640px;
+  }
+  .list-footer .today-total,
+  .list-footer .footer-sep {
+    display: none;
+  }
+}
+@media (min-width: 1600px) {
+  .is-list {
+    --list-row: 64px;
+  }
+}
+
+/* ---------- System footer on Bag execution · 32px ---------- */
+.compact-shell .footer.system-footer {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--list-pad);
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.compact-shell .footer.system-footer .device-strip {
+  height: 32px;
+  min-height: 32px;
+  margin-right: auto;
+}
+.compact-shell .footer.system-footer .footer-demo {
+  height: 32px;
+  min-height: 32px;
+}

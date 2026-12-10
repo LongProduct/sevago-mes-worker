@@ -11,55 +11,6 @@
   --warning: #97631a;
   --radius: 8px;
 }
-.is-execution .topbar {
-  height: 60px;
-  min-height: 60px;
-  padding: 6px 16px;
-  gap: 12px;
-}
-.is-execution .topbar .btn {
-  min-height: 48px;
-  height: 48px;
-  padding-block: 8px;
-}
-.is-execution .scan-button {
-  min-width: 208px;
-}
-.is-execution .brand {
-  font-size: 23px;
-}
-.is-execution .brand small {
-  font-size: 11px;
-}
-.is-execution .location {
-  font-size: 12px;
-}
-.is-execution .location small {
-  font-size: 12px;
-}
-.is-execution .profile {
-  min-height: 48px;
-}
-.is-execution .footer {
-  height: 24px;
-  min-height: 24px;
-  padding: 0 16px;
-  gap: 8px;
-  font-size: 11px;
-}
-.is-execution .footer button {
-  font-size: 11px;
-  min-height: 24px;
-  padding: 0;
-  text-decoration: none;
-}
-.is-execution .footer span {
-  font-size: 11px;
-}
-.is-execution .footer svg {
-  width: 12px;
-  height: 12px;
-}
 .exec-v4.work {
   display: grid;
   grid-template-rows: 52px auto minmax(0, 1fr) 54px 72px;
@@ -313,18 +264,6 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.exec-v4 .bag-info-button {
-  min-height: 48px;
-  height: 48px;
-  margin-top: 5px;
-  font-size: 14px;
-  color: var(--primary);
-  padding: 8px 12px;
-  gap: 12px;
-}
-.bag-info-button svg {
-  width: 16px;
-}
 .bag-metrics {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -374,13 +313,6 @@
   color: var(--muted);
   line-height: 1.5;
 }
-.execution-clock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  gap: 0;
-}
 .timer-label {
   font-size: 12px;
   line-height: 1.4;
@@ -395,53 +327,8 @@
   letter-spacing: 1px;
   white-space: nowrap;
 }
-.timer-state {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
-}
 .warning-text {
   color: var(--warning);
-}
-.execution-clock-detail {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-.execution-clock-detail span {
-  font-variant-numeric: tabular-nums;
-}
-.execution-time-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-}
-.execution-time-metrics dt {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-.execution-time-metrics dd {
-  font-size: 20px;
-  line-height: 1.3;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.execution-quick-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.exec-v4 .execution-quick-row > .btn {
-  min-height: 54px;
-  height: 54px;
-  font-size: 16px;
-  gap: 12px;
-  color: var(--primary);
-  padding: 8px 12px;
-  flex-direction: row;
 }
 .more-icon {
   font-size: 19px;
@@ -461,14 +348,6 @@
   height: 56px;
   font-size: 20px;
   font-weight: 600;
-}
-.read-only-summary {
-  grid-column: 1/-1;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
 }
 #dialog.execution-drawer {
   inset: 0 0 0 auto;
@@ -682,19 +561,6 @@
   .execution-timer {
     font-size: 56px;
   }
-  .timer-label,
-  .timer-state {
-    font-size: 16px;
-  }
-  .execution-clock-detail {
-    font-size: 13px;
-  }
-  .execution-time-metrics dt {
-    font-size: 15px;
-  }
-  .execution-time-metrics dd {
-    font-size: 24px;
-  }
 }
 @media (max-width: 1100px) and (min-width: 960px) {
   .chevron-state {
@@ -750,20 +616,9 @@
   .chevron-state {
     display: none;
   }
-  .execution-quick-row {
-    gap: 8px;
-  }
-  .exec-v4 .execution-quick-row > .btn {
-    height: 50px;
-    min-height: 50px;
-    font-size: 14px;
-  }
   .exec-v4 .execution-action-bar {
     min-height: 64px;
     padding-block: 4px;
-  }
-  .is-execution .topbar .location {
-    display: none;
   }
 }
 @media (orientation: portrait) and (max-width: 1100px) {
@@ -823,10 +678,6 @@
     min-height: 230px;
     gap: 10px;
   }
-  .execution-quick-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex-shrink: 0;
-  }
   .exec-v4 .execution-action-bar {
     position: sticky;
     bottom: 0;
@@ -838,21 +689,8 @@
   .exec-v4 .execution-action-bar > .btn {
     font-size: 18px;
   }
-  .is-execution .topbar .location {
-    display: none;
-  }
 }
 @media (max-width: 560px) {
-  .is-execution .topbar {
-    height: auto;
-    min-height: 60px;
-    flex-wrap: wrap;
-  }
-  .is-execution .scan-button {
-    width: 100%;
-    min-width: 0;
-    order: 3;
-  }
   .exec-v4 .quick-receive {
     font-size: 14px;
     padding-inline: 8px;
@@ -895,9 +733,6 @@
     height: 24px;
     font-size: 13px;
   }
-  .is-execution .footer .footer-location {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #dialog.execution-drawer {
@@ -913,13 +748,6 @@
 }
 .exec-v4 .chevron-state {
   font-size: 11px;
-}
-.exec-v4 .timer-state {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.35;
 }
 .exec-v4 .operation-heading h2 {
   line-height: 1.2;
@@ -939,25 +767,12 @@
 .is-execution .brand small,
 .is-execution .profile small,
 .is-execution .location small,
-.is-execution .footer,
-.is-execution .footer button,
-.is-execution .footer span,
 .exec-v4 .product-secondary,
 .exec-v4 .operation-heading p,
 .exec-v4 .timer-label,
-.exec-v4 .timer-state,
-.exec-v4 .execution-clock-detail,
-.exec-v4 .execution-time-metrics dt,
 .exec-v4 .bag-metrics dt,
 .exec-v4 .bag-metrics dd small {
   color: var(--execution-small-text);
-}
-.is-execution .brand small,
-.is-execution .footer,
-.is-execution .footer button,
-.is-execution .footer span,
-.exec-v4 .execution-clock-detail {
-  font-size: 12px;
 }
 .exec-v4 .warning-text {
   color: var(--warning);
@@ -977,4 +792,587 @@
 }
 .exec-v4 .chevron-state {
   font-size: 12px;
+}
+
+/* ===================== V5 · compact, state-based execution ===================== */
+/* 1024×600: header 56 · pad 12 · bag header 48 · 8 · stepper 40 · 8 · workspace · 8 · action bar 68 · footer 32 */
+@media (orientation: landscape) {
+  .exec-v5.work {
+    display: grid;
+    grid-template-rows: 48px auto minmax(0, 1fr) 68px;
+    gap: 8px;
+    padding: 12px 12px 0;
+  }
+}
+.exec-v5 .bag-page-header {
+  height: 48px;
+  gap: 10px;
+}
+.exec-v5 .bag-page-header > .icon {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+.exec-v5 h1 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.exec-v5 .bag-page-header > .badge {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.exec-v5 .quick-receive {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.exec-v5 .execution-chevron {
+  height: 40px;
+}
+.exec-v5 .chevron-inner {
+  gap: 8px;
+}
+.exec-v5 .chevron-number {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.exec-v5 .chevron-number svg {
+  width: 16px;
+  height: 16px;
+}
+.exec-v5 .chevron-inner strong {
+  font-size: 16px;
+}
+/* Workspace: one surface, product left / state right. */
+.exec-v5 .execution-surface {
+  padding: 12px;
+  column-gap: 16px;
+  overflow: hidden;
+}
+.exec-v5 .execution-product {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 16px;
+}
+.exec-v5 .execution-product-top {
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+}
+.exec-v5 .product-image {
+  width: 88px;
+  height: 88px;
+  padding: 8px;
+}
+.exec-v5 .product-image svg {
+  width: 52px;
+  height: 52px;
+}
+.exec-v5 .product-copy {
+  gap: 2px;
+}
+.exec-v5 .product-copy h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.exec-v5 .product-item {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.exec-v5 .product-secondary {
+  font-size: 12px;
+}
+.exec-v5 .bag-metrics {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding-top: 8px;
+}
+.exec-v5 .bag-metrics > div + div {
+  padding-left: 12px;
+}
+.exec-v5 .bag-metrics dt {
+  font-size: 12px;
+}
+.exec-v5 .bag-metrics dd {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.exec-v5 .bag-metrics dd small {
+  font-size: 13px;
+}
+.exec-v5 .bag-info-button,
+.exec-v5 .guide-button,
+.exec-v5 .more-button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.exec-v5 .bag-info-button svg,
+.exec-v5 .guide-button svg {
+  width: 16px;
+  height: 16px;
+}
+.product-guide {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  border-radius: 8px;
+  background: var(--background);
+}
+.product-guide > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+.product-guide strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.product-guide p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--execution-small-text, var(--muted));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.exec-v5 .execution-information {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  min-height: 0;
+}
+.exec-v5 .operation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.exec-v5 .operation-heading h2 {
+  font-size: 18px;
+}
+.exec-v5 .operation-heading p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.exec-v5 .more-button {
+  flex-shrink: 0;
+}
+.exec-v5 .more-button .more-icon {
+  font-size: 14px;
+}
+/* State panel: the only thing that changes with the execution state. */
+.state-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--background);
+  overflow: hidden;
+}
+.state-panel[data-tone="active"] {
+  background: #eef6f2;
+}
+.state-panel[data-tone="ready"] {
+  background: #f0f6f3;
+  box-shadow: inset 0 0 0 1px #b8cdc3;
+}
+.state-panel[data-tone="warning"] {
+  background: var(--warning-bg);
+  box-shadow: inset 0 0 0 1px #ecc98a;
+}
+.state-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--execution-small-text, var(--muted));
+}
+.state-panel[data-tone="warning"] .state-eyebrow {
+  color: var(--warning);
+}
+.state-panel[data-tone="ready"] .state-eyebrow,
+.state-panel[data-tone="active"] .state-eyebrow {
+  color: var(--primary);
+}
+.state-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.state-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.state-hero svg {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  stroke-width: 3;
+}
+.state-panel[data-tone="ready"] .state-eyebrow:has(+ .state-hero) {
+  display: none;
+}
+.exec-v5 .timer-label {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.exec-v5 .execution-timer {
+  font-size: 56px;
+  line-height: 1.05;
+}
+.state-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--execution-small-text, var(--muted));
+  max-width: 100%;
+}
+.state-note span {
+  font-variant-numeric: tabular-nums;
+}
+.state-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+  margin: 4px 0;
+}
+.state-facts > div + div {
+  border-left: 1px solid var(--border);
+}
+.state-facts dt {
+  font-size: 12px;
+  color: var(--execution-small-text, var(--muted));
+}
+.state-facts dd {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.state-facts dd small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.state-facts .is-warning dd {
+  color: var(--warning);
+}
+.state-checklist,
+.state-conditions {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  font-size: 14px;
+  width: 100%;
+  max-width: 360px;
+}
+.state-checklist {
+  counter-reset: check;
+}
+.state-checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.state-checklist li::before {
+  counter-increment: check;
+  content: counter(check);
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--primary);
+}
+.state-panel .choice-heading {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.state-conditions li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.state-conditions svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--warning);
+}
+.state-conditions li[data-ok="true"] svg {
+  color: var(--success);
+}
+/* Sticky action bar · 68px band, 56px buttons. */
+.exec-v5 .execution-action-bar {
+  min-height: 68px;
+  height: 68px;
+  margin: 0 -12px;
+  padding: 6px 12px;
+  gap: 12px;
+  grid-template-columns: 1fr 2fr;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.exec-v5 .execution-action-bar[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+.exec-v5 .execution-action-bar > .btn {
+  height: 56px;
+  min-height: 56px;
+}
+.exec-v5 .execution-action-bar > .btn svg {
+  width: 22px;
+  height: 22px;
+}
+/* Pause Action Center (drawer). */
+.pause-steps {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pause-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--background);
+  white-space: nowrap;
+}
+.pause-steps b {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 12px;
+}
+.pause-steps li[data-current="true"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-weight: 600;
+}
+.pause-choice .choice-heading + .choices {
+  margin-bottom: 14px;
+}
+.pause-task-grid .btn svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+/* Portrait keeps the V4 stacked layout; just drop the full-bleed band. */
+@media (orientation: portrait) {
+  .exec-v5 .execution-action-bar {
+    margin: 0;
+    height: auto;
+  }
+  .exec-v5 .execution-surface {
+    overflow: visible;
+  }
+  .state-panel {
+    min-height: 200px;
+  }
+}
+@media (max-width: 959px) and (orientation: landscape) {
+  .exec-v5 .execution-timer {
+    font-size: 44px;
+  }
+  .exec-v5 .guide-button {
+    padding-inline: 8px;
+  }
+}
+@media (min-height: 760px) and (min-width: 960px) {
+  .exec-v5 .execution-timer {
+    font-size: 72px;
+  }
+  .exec-v5 .product-image {
+    width: 120px;
+    height: 120px;
+  }
+  .exec-v5 .execution-product-top {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+/* ON and PAUSE devote the former quick-action row to the execution surface. */
+.exec-v4.work[data-state="on"],
+.exec-v4.work[data-state="pause"] {
+  grid-template-rows: 52px auto minmax(0, 1fr) 72px;
+}
+.incoming-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.incoming-tools .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.demo-qc {
+  border-style: dashed;
+  color: var(--muted);
+}
+.receiving-assignment {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.receiving-reference {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.receiving-reference dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.receiving-reference dd {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.receiving-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.receiving-code .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.receiving-scale {
+  padding: 12px;
+  background: var(--background);
+  border-radius: 8px;
+}
+.receiving-scale .scale-controls {
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.receiving-scale .scale-controls .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.receiving-difference {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 15px;
+}
+.receiving-materials {
+  font-size: 14px;
+  padding-block: 8px;
+}
+.receiving-materials p {
+  color: var(--muted);
+}
+.receiving-result {
+  font-size: 13px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  padding: 10px;
+  border-radius: 8px;
+}
+.receiving-result.is-valid {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.receiving-result p + p {
+  margin-top: 4px;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot {
+  flex-wrap: wrap;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot .btn {
+  font-size: 13px;
+  min-height: 48px;
+  min-width: 110px;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot .primary {
+  min-height: 56px;
+}
+.pause-selection {
+  grid-template-columns: 1fr 1fr;
+}
+.pause-selection .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  gap: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+.pause-selection .btn svg {
+  color: var(--primary);
+}
+.pause-task-history {
+  font-size: 13px;
+  padding: 10px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-light);
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  .exec-v4.work[data-state="on"],
+  .exec-v4.work[data-state="pause"] {
+    display: flex;
+  }
+  .pause-selection {
+    grid-template-columns: 1fr 1fr;
+  }
 }

@@ -136,8 +136,33 @@ Sevago.Services = (() => {
       document.removeEventListener("keydown", this.listener, true);
     }
   }
+  class MockQcAssignments {
+    constructor() {
+      this.listeners = new Set();
+      this.sequence = 0;
+    }
+    subscribe(listener) {
+      this.listeners.add(listener);
+      return () => this.listeners.delete(listener);
+    }
+    async assign(state, worker) {
+      await sleep(80);
+      if (
+        !state.online ||
+        state.devices.mes !== "connected" ||
+        state.devices.network !== "connected"
+      )
+        throw Error(
+          "Không nhận được phân công QC mô phỏng khi MES ngoại tuyến.",
+        );
+      const b = Sevago.Mock.assignedBag(state, worker, this.sequence++);
+      for (const listener of this.listeners) listener(b);
+      return b;
+    }
+  }
   return {
     api: new MockMesApi(),
+    qc: new MockQcAssignments(),
     auth: new MockAuthAdapter(),
     scale: new MockScaleAdapter(),
     HidScannerAdapter,

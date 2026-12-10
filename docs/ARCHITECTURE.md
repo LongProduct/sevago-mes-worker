@@ -1,5 +1,7 @@
 # Kiến trúc prototype
 
+Receiving / PAUSE bổ sung `src/receiving.js` và `src/pause-actions.js`, dùng transaction / form / Drawer / keyboard hiện có. QC events được giữ ngoài snapshot trong lúc commit để rollback không làm mất assignment; receiving context không ghi đè execution context. Xem [chi tiết](RECEIVING_AND_PAUSE.md).
+
 Giữ stack HTML / CSS / JavaScript thuần của dự án. Không thêm framework, thư viện runtime hoặc bước build. Mở bằng HTTP server hoặc HTML tự chứa được xuất kèm.
 
 ## Thành phần
@@ -16,6 +18,7 @@ Giữ stack HTML / CSS / JavaScript thuần của dự án. Không thêm framewo
 | `app.js` | Component render, navigation, transaction orchestration, form nghiệp vụ và hỗ trợ |
 | `src/execution-view.js` | V4 controlled Chevron, surface 50/50, timer, contextual actions, Bag Information |
 | `execution.css` | Scoped execution / Drawer layout, không đổi list / login |
+| `list.css` | Compact Density cho danh sách Bag (`.is-list`): header 56 · toolbar 44 · thead 36 · row 56 · footer 36. Không áp dụng cho IN/ON/PAUSE/OFF/OUT, keypad, bàn phím ảo |
 | `tests/flows.mjs` | Kiểm thử tương tác và responsive bằng Playwright |
 
 ## Component tái sử dụng

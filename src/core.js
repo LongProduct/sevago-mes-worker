@@ -43,6 +43,7 @@ Sevago.Core = (() => {
       r.unit = r.unit || "g";
       r.status = r.status === "done" ? "done" : r.status || "waiting";
     }
+    s.activeExecutionBagId = s.activeExecutionBagId || active(s)?.id || null;
     return s;
   }
   function load(fallback) {
@@ -98,10 +99,15 @@ Sevago.Core = (() => {
   const inScope = (s, b) =>
     Boolean(b && b.ownerId === worker(s).id && b.wc === worker(s).wc);
   const assigned = (s) => s.bags.filter((b) => inScope(s, b));
-  const active = (s) =>
-    assigned(s).find((b) =>
-      ["on", "pause", "pending", "setup", "off"].includes(b.state),
+  const active = (s) => {
+    const occupied = (b) =>
+      ["on", "pause", "setup", "off"].includes(b.state) ||
+      (b.state === "pending" && Boolean(b.receivedAt));
+    return (
+      assigned(s).find((b) => b.id === s.activeExecutionBagId && occupied(b)) ||
+      assigned(s).find(occupied)
     );
+  };
   function assertBag(s, b, operation = "view") {
     if (!s.auth.authenticated || s.auth.locked || !s.auth.workspaceConfirmed)
       throw Error("Phiên chưa được xác thực hoặc đang khóa.");
@@ -151,6 +157,16 @@ Sevago.Core = (() => {
       ],
     };
   }
+  function bagGroup(b) {
+    if (b.state === "in" || (b.state === "pending" && !b.receivedAt))
+      return "in";
+    if (b.state === "ready") return "waiting";
+    if (["setup", "on", "pause", "pending"].includes(b.state)) return "active";
+    return b.state;
+  }
+  const hasReceived = (b) =>
+    ["ready", "setup", "on", "pause", "off"].includes(b.state) ||
+    (b.state === "pending" && Boolean(b.receivedAt));
   function assertReceive(s, b) {
     assertBag(s, b, "view");
     if (!b.valid) throw Error(b.invalidReason || "Bag chưa hợp lệ.");
@@ -158,9 +174,7 @@ Sevago.Core = (() => {
       throw Error("Không có quyền nhận Bag.");
     if (b.state !== "in")
       throw Error("Bag đã được tiếp nhận hoặc trạng thái đã thay đổi.");
-    const other = assigned(s).find(
-      (x) => x.id !== b.id && !["in", "out"].includes(x.state),
-    );
+    const other = assigned(s).find((x) => x.id !== b.id && hasReceived(x));
     if (
       other &&
       (!s.settings.demoMultiIn || !worker(s).permissions.includes("multiIn"))
@@ -171,9 +185,7 @@ Sevago.Core = (() => {
     const limit = s.settings.maxReceivedBags;
     if (!Number.isInteger(limit) || limit < 1)
       throw Error("Chưa có giới hạn nhận Bag hợp lệ trong cấu hình demo.");
-    const count = assigned(s).filter(
-      (x) => !["in", "out"].includes(x.state),
-    ).length;
+    const count = assigned(s).filter((x) => hasReceived(x)).length;
     if (count >= limit)
       throw Error(
         "Đã đạt giới hạn " + limit + " Bag được tiếp nhận trong cấu hình demo.",
@@ -239,6 +251,7 @@ Sevago.Core = (() => {
     assertBag,
     validateState,
     assertReceive,
+    bagGroup,
     operation,
     waitTimes,
     numeric,

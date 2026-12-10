@@ -16,7 +16,13 @@ const context = {
 };
 context.window = context;
 vm.createContext(context);
-for (const file of ["src/mock-data.js", "src/core.js", "src/services.js"])
+for (const file of [
+  "src/mock-data.js",
+  "src/core.js",
+  "src/services.js",
+  "src/receiving.js",
+  "src/pause-actions.js",
+])
   vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
 const { Core, Mock, Services } = context.Sevago;
 const fallback = () => ({

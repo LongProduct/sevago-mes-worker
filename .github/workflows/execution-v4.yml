@@ -1,4 +1,4 @@
-name: Execution V4 browser checks
+name: Worker receiving and pause checks
 on:
   push:
     branches: [main]
@@ -46,10 +46,15 @@ jobs:
             sleep 1
           done
           node tests/core.mjs
-          node tests/execution-v4.mjs
+          node tests/receiving-pause-core.mjs
+          node tests/receiving-pause.mjs
+          SHOT_DIR=/tmp node tests/list-compact.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: execution-v4-${{ matrix.browser }}-${{ matrix.install }}
-          path: /tmp/sevago-v4-*
+          path: |
+            /tmp/sevago-v4-*
+            /tmp/sevago-list-*
+            /tmp/receiving-pause-*
           retention-days: 7

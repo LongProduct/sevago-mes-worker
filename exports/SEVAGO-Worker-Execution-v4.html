@@ -2935,55 +2935,6 @@ button:disabled {
   --warning: #97631a;
   --radius: 8px;
 }
-.is-execution .topbar {
-  height: 60px;
-  min-height: 60px;
-  padding: 6px 16px;
-  gap: 12px;
-}
-.is-execution .topbar .btn {
-  min-height: 48px;
-  height: 48px;
-  padding-block: 8px;
-}
-.is-execution .scan-button {
-  min-width: 208px;
-}
-.is-execution .brand {
-  font-size: 23px;
-}
-.is-execution .brand small {
-  font-size: 11px;
-}
-.is-execution .location {
-  font-size: 12px;
-}
-.is-execution .location small {
-  font-size: 12px;
-}
-.is-execution .profile {
-  min-height: 48px;
-}
-.is-execution .footer {
-  height: 24px;
-  min-height: 24px;
-  padding: 0 16px;
-  gap: 8px;
-  font-size: 11px;
-}
-.is-execution .footer button {
-  font-size: 11px;
-  min-height: 24px;
-  padding: 0;
-  text-decoration: none;
-}
-.is-execution .footer span {
-  font-size: 11px;
-}
-.is-execution .footer svg {
-  width: 12px;
-  height: 12px;
-}
 .exec-v4.work {
   display: grid;
   grid-template-rows: 52px auto minmax(0, 1fr) 54px 72px;
@@ -3237,18 +3188,6 @@ button:disabled {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.exec-v4 .bag-info-button {
-  min-height: 48px;
-  height: 48px;
-  margin-top: 5px;
-  font-size: 14px;
-  color: var(--primary);
-  padding: 8px 12px;
-  gap: 12px;
-}
-.bag-info-button svg {
-  width: 16px;
-}
 .bag-metrics {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -3298,13 +3237,6 @@ button:disabled {
   color: var(--muted);
   line-height: 1.5;
 }
-.execution-clock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  gap: 0;
-}
 .timer-label {
   font-size: 12px;
   line-height: 1.4;
@@ -3319,53 +3251,8 @@ button:disabled {
   letter-spacing: 1px;
   white-space: nowrap;
 }
-.timer-state {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
-}
 .warning-text {
   color: var(--warning);
-}
-.execution-clock-detail {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-.execution-clock-detail span {
-  font-variant-numeric: tabular-nums;
-}
-.execution-time-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-}
-.execution-time-metrics dt {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.4;
-}
-.execution-time-metrics dd {
-  font-size: 20px;
-  line-height: 1.3;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.execution-quick-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.exec-v4 .execution-quick-row > .btn {
-  min-height: 54px;
-  height: 54px;
-  font-size: 16px;
-  gap: 12px;
-  color: var(--primary);
-  padding: 8px 12px;
-  flex-direction: row;
 }
 .more-icon {
   font-size: 19px;
@@ -3385,14 +3272,6 @@ button:disabled {
   height: 56px;
   font-size: 20px;
   font-weight: 600;
-}
-.read-only-summary {
-  grid-column: 1/-1;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
 }
 #dialog.execution-drawer {
   inset: 0 0 0 auto;
@@ -3606,19 +3485,6 @@ button:disabled {
   .execution-timer {
     font-size: 56px;
   }
-  .timer-label,
-  .timer-state {
-    font-size: 16px;
-  }
-  .execution-clock-detail {
-    font-size: 13px;
-  }
-  .execution-time-metrics dt {
-    font-size: 15px;
-  }
-  .execution-time-metrics dd {
-    font-size: 24px;
-  }
 }
 @media (max-width: 1100px) and (min-width: 960px) {
   .chevron-state {
@@ -3674,20 +3540,9 @@ button:disabled {
   .chevron-state {
     display: none;
   }
-  .execution-quick-row {
-    gap: 8px;
-  }
-  .exec-v4 .execution-quick-row > .btn {
-    height: 50px;
-    min-height: 50px;
-    font-size: 14px;
-  }
   .exec-v4 .execution-action-bar {
     min-height: 64px;
     padding-block: 4px;
-  }
-  .is-execution .topbar .location {
-    display: none;
   }
 }
 @media (orientation: portrait) and (max-width: 1100px) {
@@ -3747,10 +3602,6 @@ button:disabled {
     min-height: 230px;
     gap: 10px;
   }
-  .execution-quick-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex-shrink: 0;
-  }
   .exec-v4 .execution-action-bar {
     position: sticky;
     bottom: 0;
@@ -3762,21 +3613,8 @@ button:disabled {
   .exec-v4 .execution-action-bar > .btn {
     font-size: 18px;
   }
-  .is-execution .topbar .location {
-    display: none;
-  }
 }
 @media (max-width: 560px) {
-  .is-execution .topbar {
-    height: auto;
-    min-height: 60px;
-    flex-wrap: wrap;
-  }
-  .is-execution .scan-button {
-    width: 100%;
-    min-width: 0;
-    order: 3;
-  }
   .exec-v4 .quick-receive {
     font-size: 14px;
     padding-inline: 8px;
@@ -3819,9 +3657,6 @@ button:disabled {
     height: 24px;
     font-size: 13px;
   }
-  .is-execution .footer .footer-location {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #dialog.execution-drawer {
@@ -3837,13 +3672,6 @@ button:disabled {
 }
 .exec-v4 .chevron-state {
   font-size: 11px;
-}
-.exec-v4 .timer-state {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.35;
 }
 .exec-v4 .operation-heading h2 {
   line-height: 1.2;
@@ -3863,25 +3691,12 @@ button:disabled {
 .is-execution .brand small,
 .is-execution .profile small,
 .is-execution .location small,
-.is-execution .footer,
-.is-execution .footer button,
-.is-execution .footer span,
 .exec-v4 .product-secondary,
 .exec-v4 .operation-heading p,
 .exec-v4 .timer-label,
-.exec-v4 .timer-state,
-.exec-v4 .execution-clock-detail,
-.exec-v4 .execution-time-metrics dt,
 .exec-v4 .bag-metrics dt,
 .exec-v4 .bag-metrics dd small {
   color: var(--execution-small-text);
-}
-.is-execution .brand small,
-.is-execution .footer,
-.is-execution .footer button,
-.is-execution .footer span,
-.exec-v4 .execution-clock-detail {
-  font-size: 12px;
 }
 .exec-v4 .warning-text {
   color: var(--warning);
@@ -3901,6 +3716,1080 @@ button:disabled {
 }
 .exec-v4 .chevron-state {
   font-size: 12px;
+}
+
+/* ===================== V5 · compact, state-based execution ===================== */
+/* 1024×600: header 56 · pad 12 · bag header 48 · 8 · stepper 40 · 8 · workspace · 8 · action bar 68 · footer 32 */
+@media (orientation: landscape) {
+  .exec-v5.work {
+    display: grid;
+    grid-template-rows: 48px auto minmax(0, 1fr) 68px;
+    gap: 8px;
+    padding: 12px 12px 0;
+  }
+}
+.exec-v5 .bag-page-header {
+  height: 48px;
+  gap: 10px;
+}
+.exec-v5 .bag-page-header > .icon {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+.exec-v5 h1 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.exec-v5 .bag-page-header > .badge {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.exec-v5 .quick-receive {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.exec-v5 .execution-chevron {
+  height: 40px;
+}
+.exec-v5 .chevron-inner {
+  gap: 8px;
+}
+.exec-v5 .chevron-number {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.exec-v5 .chevron-number svg {
+  width: 16px;
+  height: 16px;
+}
+.exec-v5 .chevron-inner strong {
+  font-size: 16px;
+}
+/* Workspace: one surface, product left / state right. */
+.exec-v5 .execution-surface {
+  padding: 12px;
+  column-gap: 16px;
+  overflow: hidden;
+}
+.exec-v5 .execution-product {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 16px;
+}
+.exec-v5 .execution-product-top {
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+}
+.exec-v5 .product-image {
+  width: 88px;
+  height: 88px;
+  padding: 8px;
+}
+.exec-v5 .product-image svg {
+  width: 52px;
+  height: 52px;
+}
+.exec-v5 .product-copy {
+  gap: 2px;
+}
+.exec-v5 .product-copy h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.exec-v5 .product-item {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.exec-v5 .product-secondary {
+  font-size: 12px;
+}
+.exec-v5 .bag-metrics {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding-top: 8px;
+}
+.exec-v5 .bag-metrics > div + div {
+  padding-left: 12px;
+}
+.exec-v5 .bag-metrics dt {
+  font-size: 12px;
+}
+.exec-v5 .bag-metrics dd {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.exec-v5 .bag-metrics dd small {
+  font-size: 13px;
+}
+.exec-v5 .bag-info-button,
+.exec-v5 .guide-button,
+.exec-v5 .more-button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.exec-v5 .bag-info-button svg,
+.exec-v5 .guide-button svg {
+  width: 16px;
+  height: 16px;
+}
+.product-guide {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  border-radius: 8px;
+  background: var(--background);
+}
+.product-guide > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+.product-guide strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.product-guide p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--execution-small-text, var(--muted));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.exec-v5 .execution-information {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  min-height: 0;
+}
+.exec-v5 .operation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.exec-v5 .operation-heading h2 {
+  font-size: 18px;
+}
+.exec-v5 .operation-heading p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.exec-v5 .more-button {
+  flex-shrink: 0;
+}
+.exec-v5 .more-button .more-icon {
+  font-size: 14px;
+}
+/* State panel: the only thing that changes with the execution state. */
+.state-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--background);
+  overflow: hidden;
+}
+.state-panel[data-tone="active"] {
+  background: #eef6f2;
+}
+.state-panel[data-tone="ready"] {
+  background: #f0f6f3;
+  box-shadow: inset 0 0 0 1px #b8cdc3;
+}
+.state-panel[data-tone="warning"] {
+  background: var(--warning-bg);
+  box-shadow: inset 0 0 0 1px #ecc98a;
+}
+.state-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--execution-small-text, var(--muted));
+}
+.state-panel[data-tone="warning"] .state-eyebrow {
+  color: var(--warning);
+}
+.state-panel[data-tone="ready"] .state-eyebrow,
+.state-panel[data-tone="active"] .state-eyebrow {
+  color: var(--primary);
+}
+.state-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.state-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.state-hero svg {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  stroke-width: 3;
+}
+.state-panel[data-tone="ready"] .state-eyebrow:has(+ .state-hero) {
+  display: none;
+}
+.exec-v5 .timer-label {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.exec-v5 .execution-timer {
+  font-size: 56px;
+  line-height: 1.05;
+}
+.state-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--execution-small-text, var(--muted));
+  max-width: 100%;
+}
+.state-note span {
+  font-variant-numeric: tabular-nums;
+}
+.state-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+  margin: 4px 0;
+}
+.state-facts > div + div {
+  border-left: 1px solid var(--border);
+}
+.state-facts dt {
+  font-size: 12px;
+  color: var(--execution-small-text, var(--muted));
+}
+.state-facts dd {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.state-facts dd small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.state-facts .is-warning dd {
+  color: var(--warning);
+}
+.state-checklist,
+.state-conditions {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  font-size: 14px;
+  width: 100%;
+  max-width: 360px;
+}
+.state-checklist {
+  counter-reset: check;
+}
+.state-checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.state-checklist li::before {
+  counter-increment: check;
+  content: counter(check);
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--primary);
+}
+.state-panel .choice-heading {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.state-conditions li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.state-conditions svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--warning);
+}
+.state-conditions li[data-ok="true"] svg {
+  color: var(--success);
+}
+/* Sticky action bar · 68px band, 56px buttons. */
+.exec-v5 .execution-action-bar {
+  min-height: 68px;
+  height: 68px;
+  margin: 0 -12px;
+  padding: 6px 12px;
+  gap: 12px;
+  grid-template-columns: 1fr 2fr;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.exec-v5 .execution-action-bar[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+.exec-v5 .execution-action-bar > .btn {
+  height: 56px;
+  min-height: 56px;
+}
+.exec-v5 .execution-action-bar > .btn svg {
+  width: 22px;
+  height: 22px;
+}
+/* Pause Action Center (drawer). */
+.pause-steps {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pause-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--background);
+  white-space: nowrap;
+}
+.pause-steps b {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 12px;
+}
+.pause-steps li[data-current="true"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-weight: 600;
+}
+.pause-choice .choice-heading + .choices {
+  margin-bottom: 14px;
+}
+.pause-task-grid .btn svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+/* Portrait keeps the V4 stacked layout; just drop the full-bleed band. */
+@media (orientation: portrait) {
+  .exec-v5 .execution-action-bar {
+    margin: 0;
+    height: auto;
+  }
+  .exec-v5 .execution-surface {
+    overflow: visible;
+  }
+  .state-panel {
+    min-height: 200px;
+  }
+}
+@media (max-width: 959px) and (orientation: landscape) {
+  .exec-v5 .execution-timer {
+    font-size: 44px;
+  }
+  .exec-v5 .guide-button {
+    padding-inline: 8px;
+  }
+}
+@media (min-height: 760px) and (min-width: 960px) {
+  .exec-v5 .execution-timer {
+    font-size: 72px;
+  }
+  .exec-v5 .product-image {
+    width: 120px;
+    height: 120px;
+  }
+  .exec-v5 .execution-product-top {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+/* ON and PAUSE devote the former quick-action row to the execution surface. */
+.exec-v4.work[data-state="on"],
+.exec-v4.work[data-state="pause"] {
+  grid-template-rows: 52px auto minmax(0, 1fr) 72px;
+}
+.incoming-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.incoming-tools .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.demo-qc {
+  border-style: dashed;
+  color: var(--muted);
+}
+.receiving-assignment {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.receiving-reference {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.receiving-reference dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.receiving-reference dd {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.receiving-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.receiving-code .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.receiving-scale {
+  padding: 12px;
+  background: var(--background);
+  border-radius: 8px;
+}
+.receiving-scale .scale-controls {
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.receiving-scale .scale-controls .btn {
+  font-size: 13px;
+  min-height: 48px;
+}
+.receiving-difference {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 15px;
+}
+.receiving-materials {
+  font-size: 14px;
+  padding-block: 8px;
+}
+.receiving-materials p {
+  color: var(--muted);
+}
+.receiving-result {
+  font-size: 13px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  padding: 10px;
+  border-radius: 8px;
+}
+.receiving-result.is-valid {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.receiving-result p + p {
+  margin-top: 4px;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot {
+  flex-wrap: wrap;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot .btn {
+  font-size: 13px;
+  min-height: 48px;
+  min-width: 110px;
+}
+#dialog[data-drawer="incoming-receive"] .dialog-foot .primary {
+  min-height: 56px;
+}
+.pause-selection {
+  grid-template-columns: 1fr 1fr;
+}
+.pause-selection .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  gap: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+.pause-selection .btn svg {
+  color: var(--primary);
+}
+.pause-task-history {
+  font-size: 13px;
+  padding: 10px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-light);
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  .exec-v4.work[data-state="on"],
+  .exec-v4.work[data-state="pause"] {
+    display: flex;
+  }
+  .pause-selection {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+</style>
+    <style>
+/* Compact Bag list density (worker list only).
+   Scoped to .is-list so Bag Detail / Execution, dialogs, numeric keypad and
+   virtual keyboard keep their large touch sizes. Reuses SEVAGO colour tokens. */
+.is-list,
+.compact-shell {
+  --list-header: 56px;
+  --list-toolbar: 44px;
+  --list-thead: 36px;
+  --list-row: 56px;
+  --list-footer: 36px;
+  --list-pad: 12px;
+  --list-gap: 8px;
+  --list-touch: 44px;
+  --list-radius: 10px;
+}
+.is-list [hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Global header · 56px (shared by Bag list and Bag execution) ---------- */
+.compact-shell .topbar {
+  height: var(--list-header);
+  min-height: var(--list-header);
+  padding: 0 var(--list-pad);
+  gap: 12px;
+}
+.compact-shell .top-left {
+  gap: 12px;
+}
+.compact-shell .brand {
+  font-size: 20px;
+  line-height: 1.1;
+}
+.compact-shell .brand small {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.compact-shell .location {
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.compact-shell .location small {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.compact-shell .topbar .btn {
+  min-height: var(--list-touch);
+  height: var(--list-touch);
+  padding-block: 0;
+}
+.compact-shell .topbar .btn.icon {
+  width: var(--list-touch);
+  padding: 0;
+}
+.compact-shell .topbar .btn svg {
+  width: 20px;
+  height: 20px;
+}
+.compact-shell .scan-button {
+  min-width: 188px;
+  font-size: 15px;
+}
+.compact-shell .topbar .worker {
+  gap: 6px;
+}
+.compact-shell .profile {
+  min-height: var(--list-touch);
+  gap: 10px;
+  padding: 0 4px 0 8px;
+}
+.compact-shell .profile strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.compact-shell .profile small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+/* ---------- Page body ---------- */
+.is-list .list-page {
+  padding: var(--list-pad) var(--list-pad) var(--list-gap);
+  gap: var(--list-gap);
+}
+
+/* ---------- Unified toolbar · 44px ---------- */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--list-gap);
+  min-height: var(--list-toolbar);
+  flex-shrink: 0;
+  min-width: 0;
+}
+.is-list .filters {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.is-list .filters::-webkit-scrollbar {
+  display: none;
+}
+.is-list .filters button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--list-touch);
+  min-height: var(--list-touch);
+  padding: 0 8px 0 10px;
+  border-radius: var(--list-radius);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tab-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.is-list .filters button[aria-pressed="true"] .tab-count {
+  background: #ffffff2e;
+  color: var(--primary-foreground);
+}
+.is-list .label-short {
+  display: none;
+}
+.is-list .list-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--list-gap);
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.is-list .table-search {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 160px;
+  max-width: 260px;
+  height: var(--list-touch);
+  padding: 0 2px 0 10px;
+  gap: 4px;
+  margin: 0;
+  border-radius: var(--list-radius);
+}
+.is-list .table-search > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.is-list .table-search input {
+  font-size: 15px;
+}
+.is-list .table-search .btn.icon {
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.is-list .table-search .btn svg,
+.is-list .list-tools > .btn svg {
+  width: 20px;
+  height: 20px;
+}
+.is-list .list-tools > .btn {
+  height: var(--list-touch);
+  min-height: var(--list-touch);
+  padding: 0 12px;
+  border-radius: var(--list-radius);
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.is-list .list-tools > .btn.icon {
+  width: var(--list-touch);
+  padding: 0;
+}
+.is-list .requests-button {
+  gap: 6px;
+}
+.is-list .requests-button .tab-count {
+  background: var(--secondary);
+}
+
+/* ---------- Bag table · header 36 / row 56 ---------- */
+.is-list .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  border-radius: var(--list-radius);
+}
+.is-list .table-wrap table {
+  table-layout: fixed;
+  font-size: 15px;
+}
+.is-list .table-wrap th {
+  height: var(--list-thead);
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 1;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--border);
+}
+.is-list .table-wrap td {
+  height: var(--list-row);
+  padding: 7px 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Column widths: Bag 30% · Qty 13% · Status 21% · Run 15% · OUT 15% · chevron */
+.is-list th:nth-child(1) {
+  width: 30%;
+}
+.is-list th:nth-child(2) {
+  width: 12%;
+}
+.is-list th:nth-child(3) {
+  width: 22%;
+}
+.is-list th:nth-child(4),
+.is-list th:nth-child(5) {
+  width: 15%;
+}
+.is-list th:nth-child(6) {
+  width: 44px;
+}
+.is-list .table-wrap td.row-chevron {
+  width: 44px;
+  padding: 0 12px 0 0;
+  text-align: right;
+}
+.is-list .row-chevron svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.is-list .bag-code {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-list .row-sub {
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-list .table-wrap .badge {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: 26px;
+}
+.is-list .table-empty {
+  white-space: normal;
+  height: auto;
+  padding: 32px 16px;
+}
+
+/* ---------- Footer · single row 36px ---------- */
+.is-list .footer.list-footer {
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 var(--list-pad);
+  gap: 12px;
+  justify-content: flex-start;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.list-footer .today-total strong,
+.list-footer .footer-count strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+.list-footer .footer-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+.list-footer .footer-count {
+  margin-right: auto;
+}
+.compact-shell .footer .device-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 4px;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.device-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.device-pill b {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.device-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.device-pill[data-tone="warn"] i {
+  background: var(--warning);
+}
+.device-pill[data-tone="error"] i {
+  background: var(--error-strong);
+}
+.device-pill[data-tone="error"] b {
+  color: var(--error-strong);
+}
+.compact-shell .footer .storage-note {
+  font-size: 12px;
+  color: var(--warning);
+}
+.compact-shell .footer .footer-demo {
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+  padding: 0 0 0 4px;
+  font-size: 12px;
+}
+
+/* ---------- Responsive: narrow the toolbar before it can overflow ---------- */
+@media (max-width: 1180px) {
+  .is-list .requests-button .label-long {
+    display: none;
+  }
+  .is-list .requests-button .label-short {
+    display: inline;
+  }
+}
+@media (max-width: 1100px) {
+  .is-list .filters .label-long {
+    display: none;
+  }
+  .is-list .filters .label-short {
+    display: inline;
+  }
+  .is-list .requests-button > svg {
+    display: none;
+  }
+  .is-list .list-tools > .btn.requests-button {
+    padding: 0 8px 0 12px;
+  }
+  .is-list .table-search {
+    flex-basis: 180px;
+    max-width: 220px;
+  }
+}
+@media (min-width: 1000px) {
+  /* Wide enough for one row: tabs keep natural width, search absorbs the rest. */
+  .is-list .filters {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 999px) {
+  /* Tabs get their own row; tools wrap below — never horizontal page scroll. */
+  .list-toolbar {
+    flex-wrap: wrap;
+  }
+  .is-list .filters {
+    flex: 1 1 100%;
+  }
+  .is-list .list-tools {
+    flex: 1 1 100%;
+  }
+  .is-list .table-search {
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  .compact-shell .location {
+    display: none;
+  }
+  .compact-shell .scan-button {
+    min-width: 0;
+  }
+  .is-list .table-wrap table {
+    font-size: 14px;
+  }
+  .is-list th:nth-child(1) {
+    width: 34%;
+  }
+  .is-list th:nth-child(4),
+  .is-list th:nth-child(5) {
+    width: 13%;
+  }
+  .list-footer .device-pill b,
+  .compact-shell .footer .storage-note {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .compact-shell .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .compact-shell .profile span {
+    display: none;
+  }
+  .is-list .table-wrap {
+    overflow-x: auto;
+  }
+  .is-list .table-wrap table {
+    min-width: 640px;
+  }
+  .list-footer .today-total,
+  .list-footer .footer-sep {
+    display: none;
+  }
+}
+@media (min-width: 1600px) {
+  .is-list {
+    --list-row: 64px;
+  }
+}
+
+/* ---------- System footer on Bag execution · 32px ---------- */
+.compact-shell .footer.system-footer {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--list-pad);
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.compact-shell .footer.system-footer .device-strip {
+  height: 32px;
+  min-height: 32px;
+  margin-right: auto;
+}
+.compact-shell .footer.system-footer .footer-demo {
+  height: 32px;
+  min-height: 32px;
 }
 
 </style>
@@ -4144,6 +5033,14 @@ Sevago.Mock = (() => {
       weightUnit: "g",
       machineId: "M-1233",
       requireInScale: false,
+      receiving: {
+        weightRequired: true,
+        manualAllowed: true,
+        materialCheckRequired: true,
+        quantityMode: "exact",
+        weightCheck: { mode: "absolute", tolerance: 0 },
+        source: "demo-config",
+      },
       fields: [],
       actions: [
         "weigh",
@@ -4158,6 +5055,77 @@ Sevago.Mock = (() => {
       ],
     },
   };
+  function assignedBag(state, worker, offset = 0) {
+    const id = String(
+        Math.max(381746470, ...state.bags.map((b) => Number(b.id) || 0)) +
+          1 +
+          offset,
+      ),
+      at = Date.now();
+    return enrich({
+      id,
+      ownerId: worker.id,
+      wc: worker.wc,
+      item: "R_QC-DEMO-" + id.slice(-4),
+      mo: "MO-QC-DEMO",
+      qty: 4,
+      input: 12.5,
+      previousWeight: 12.5,
+      state: "in",
+      assignedAt: at,
+      assignedBy: "QC · Mô phỏng",
+      receivedQty: null,
+      receivedAt: null,
+      startedAt: null,
+      runSince: null,
+      runMs: 0,
+      pauseSince: null,
+      pauseMs: 0,
+      pendingMs: 0,
+      legacyWaitMs: 0,
+      setupSince: null,
+      setupMs: 0,
+      offAt: null,
+      outAt: null,
+      good: null,
+      ng: null,
+      weighing: null,
+      weights: [],
+      receivingRevision: 0,
+      events: [
+        { at, text: "QC phân công · Chưa tiếp nhận vật lý", type: "ASSIGNED" },
+      ],
+    });
+  }
+  function receivingCase(state, worker, allAssigned = false) {
+    const mine = Array.from({ length: 10 }, (_, i) =>
+      assignedBag(state, worker, i),
+    );
+    if (!allAssigned) {
+      for (const b of mine.slice(6, 9)) {
+        b.state = "ready";
+        b.receivedQty = b.qty;
+        b.receivedAt = Date.now() - 600000;
+      }
+      const active = mine[8];
+      active.state = "on";
+      active.startedAt = Date.now() - 120000;
+      active.runSince = Date.now() - 120000;
+      const done = mine[9];
+      Object.assign(done, {
+        state: "out",
+        receivedQty: done.qty,
+        receivedAt: Date.now() - 1200000,
+        startedAt: Date.now() - 1000000,
+        offAt: Date.now() - 600000,
+        outAt: Date.now() - 500000,
+        good: done.qty,
+        ng: 0,
+        runMs: 400000,
+      });
+    }
+    return mine;
+  }
   return {
     workers,
     materials,
@@ -4166,6 +5134,8 @@ Sevago.Mock = (() => {
     expand,
     makeSession,
     operations,
+    assignedBag,
+    receivingCase,
   };
 })();
 
@@ -4216,6 +5186,7 @@ Sevago.Core = (() => {
       r.unit = r.unit || "g";
       r.status = r.status === "done" ? "done" : r.status || "waiting";
     }
+    s.activeExecutionBagId = s.activeExecutionBagId || active(s)?.id || null;
     return s;
   }
   function load(fallback) {
@@ -4271,10 +5242,15 @@ Sevago.Core = (() => {
   const inScope = (s, b) =>
     Boolean(b && b.ownerId === worker(s).id && b.wc === worker(s).wc);
   const assigned = (s) => s.bags.filter((b) => inScope(s, b));
-  const active = (s) =>
-    assigned(s).find((b) =>
-      ["on", "pause", "pending", "setup", "off"].includes(b.state),
+  const active = (s) => {
+    const occupied = (b) =>
+      ["on", "pause", "setup", "off"].includes(b.state) ||
+      (b.state === "pending" && Boolean(b.receivedAt));
+    return (
+      assigned(s).find((b) => b.id === s.activeExecutionBagId && occupied(b)) ||
+      assigned(s).find(occupied)
     );
+  };
   function assertBag(s, b, operation = "view") {
     if (!s.auth.authenticated || s.auth.locked || !s.auth.workspaceConfirmed)
       throw Error("Phiên chưa được xác thực hoặc đang khóa.");
@@ -4324,6 +5300,16 @@ Sevago.Core = (() => {
       ],
     };
   }
+  function bagGroup(b) {
+    if (b.state === "in" || (b.state === "pending" && !b.receivedAt))
+      return "in";
+    if (b.state === "ready") return "waiting";
+    if (["setup", "on", "pause", "pending"].includes(b.state)) return "active";
+    return b.state;
+  }
+  const hasReceived = (b) =>
+    ["ready", "setup", "on", "pause", "off"].includes(b.state) ||
+    (b.state === "pending" && Boolean(b.receivedAt));
   function assertReceive(s, b) {
     assertBag(s, b, "view");
     if (!b.valid) throw Error(b.invalidReason || "Bag chưa hợp lệ.");
@@ -4331,9 +5317,7 @@ Sevago.Core = (() => {
       throw Error("Không có quyền nhận Bag.");
     if (b.state !== "in")
       throw Error("Bag đã được tiếp nhận hoặc trạng thái đã thay đổi.");
-    const other = assigned(s).find(
-      (x) => x.id !== b.id && !["in", "out"].includes(x.state),
-    );
+    const other = assigned(s).find((x) => x.id !== b.id && hasReceived(x));
     if (
       other &&
       (!s.settings.demoMultiIn || !worker(s).permissions.includes("multiIn"))
@@ -4344,9 +5328,7 @@ Sevago.Core = (() => {
     const limit = s.settings.maxReceivedBags;
     if (!Number.isInteger(limit) || limit < 1)
       throw Error("Chưa có giới hạn nhận Bag hợp lệ trong cấu hình demo.");
-    const count = assigned(s).filter(
-      (x) => !["in", "out"].includes(x.state),
-    ).length;
+    const count = assigned(s).filter((x) => hasReceived(x)).length;
     if (count >= limit)
       throw Error(
         "Đã đạt giới hạn " + limit + " Bag được tiếp nhận trong cấu hình demo.",
@@ -4412,6 +5394,7 @@ Sevago.Core = (() => {
     assertBag,
     validateState,
     assertReceive,
+    bagGroup,
     operation,
     waitTimes,
     numeric,
@@ -4561,8 +5544,33 @@ Sevago.Services = (() => {
       document.removeEventListener("keydown", this.listener, true);
     }
   }
+  class MockQcAssignments {
+    constructor() {
+      this.listeners = new Set();
+      this.sequence = 0;
+    }
+    subscribe(listener) {
+      this.listeners.add(listener);
+      return () => this.listeners.delete(listener);
+    }
+    async assign(state, worker) {
+      await sleep(80);
+      if (
+        !state.online ||
+        state.devices.mes !== "connected" ||
+        state.devices.network !== "connected"
+      )
+        throw Error(
+          "Không nhận được phân công QC mô phỏng khi MES ngoại tuyến.",
+        );
+      const b = Sevago.Mock.assignedBag(state, worker, this.sequence++);
+      for (const listener of this.listeners) listener(b);
+      return b;
+    }
+  }
   return {
     api: new MockMesApi(),
+    qc: new MockQcAssignments(),
     auth: new MockAuthAdapter(),
     scale: new MockScaleAdapter(),
     HidScannerAdapter,
@@ -4802,7 +5810,368 @@ Sevago.Keyboard = (() => {
 
 </script>
     <script>
-/* V4 controlled execution components. This module renders UI; Core owns validation. */
+/* Receiving checks are driven by MES/demo configuration, independently of the execution context. */
+window.Sevago = window.Sevago || {};
+Sevago.Receiving = (() => {
+  const incoming = (s) =>
+    Sevago.Core.assigned(s).filter((b) => Sevago.Core.bagGroup(b) === "in");
+  function policy(s, b) {
+    const op = Sevago.Core.operation(s, b);
+    return {
+      ...(op.receiving || {}),
+      ...(b.receivingPolicy || {}),
+      precision: op.weightPrecision,
+      unit: op.weightUnit,
+      requireScale: Boolean(
+        op.requireInScale || b.receivingPolicy?.requireScale,
+      ),
+    };
+  }
+  const format = (value, p) =>
+    value === null || value === undefined || value === ""
+      ? "—"
+      : Number(value).toFixed(p.precision);
+  function create(b, p) {
+    return {
+      bagId: b.id,
+      qty: String(b.qty),
+      weight: "",
+      physical: false,
+      materials: false,
+      code: "",
+      verification: "",
+      source: "",
+      manualReason: "",
+      reading: null,
+      simWeight: format(b.previousWeight, p),
+      tared: false,
+      revision: b.receivingRevision ?? 0,
+    };
+  }
+  function evaluate(s, b, form) {
+    const messages = [];
+    let qty = null,
+      weight = null,
+      delta = null;
+    const p = policy(s, b);
+    if (
+      !s.online ||
+      s.devices.mes !== "connected" ||
+      s.devices.network !== "connected"
+    )
+      messages.push("Không thể kết nối MES; chưa thể xác nhận IN.");
+    try {
+      Sevago.Core.assertReceive(s, b);
+    } catch (e) {
+      messages.push(e.message);
+    }
+    if (!form.physical || form.code !== b.id)
+      messages.push("Đối chiếu đúng mã và xác nhận đã nhận Bag vật lý.");
+    if (p.materialCheckRequired && !form.materials)
+      messages.push("Xác nhận đã kiểm tra nguyên liệu / thông số bàn giao.");
+    try {
+      qty = Sevago.Core.numeric(form.qty, { integer: true, min: 1 });
+      if (p.quantityMode !== "exact")
+        messages.push("Chưa có quy tắc đối soát số lượng hợp lệ từ MES.");
+      else if (qty !== b.qty)
+        messages.push("Số lượng thực nhận khác số lượng bàn giao.");
+    } catch {
+      messages.push("Nhập số lượng thực nhận hợp lệ.");
+    }
+    if (p.weightRequired) {
+      try {
+        weight = Sevago.Core.numeric(form.weight, {
+          min: 0,
+          precision: p.precision,
+        });
+      } catch {
+        messages.push("Cần trọng lượng cân thực tế hợp lệ.");
+      }
+      if (form.source === "manual") {
+        if (
+          !p.manualAllowed ||
+          p.requireScale ||
+          !Sevago.Core.worker(s).permissions.includes("manualWeight")
+        )
+          messages.push(
+            "Không có quyền nhập cân IN thủ công theo cấu hình hiện tại.",
+          );
+        if (!String(form.manualReason || "").trim())
+          messages.push("Nhập lý do cân thủ công.");
+      } else if (form.source === "scale") {
+        if (
+          !form.reading?.stable ||
+          s.devices.scale !== "connected" ||
+          form.reading.value !== weight
+        )
+          messages.push("Cân IN chưa ổn định hoặc mất kết nối.");
+        if (form.reading?.unit !== p.unit)
+          messages.push(
+            "Đơn vị cân không khớp đơn vị MES; chưa có cấu hình chuyển đổi.",
+          );
+      } else
+        messages.push("Đọc cân điện tử hoặc chọn nhập thủ công theo quyền.");
+      if (weight !== null) {
+        const factor = 10 ** p.precision;
+        delta =
+          Number.isFinite(Number(b.previousWeight)) && b.previousWeight !== null
+            ? Math.round((weight - Number(b.previousWeight)) * factor) / factor
+            : null;
+        if (p.weightCheck?.mode === "absolute") {
+          const tolerance = p.weightCheck.tolerance;
+          if (delta === null)
+            messages.push("Chưa có trọng lượng bàn giao để đối chiếu.");
+          else if (
+            typeof tolerance !== "number" ||
+            !Number.isFinite(tolerance) ||
+            tolerance < 0
+          )
+            messages.push("Chưa có dung sai hợp lệ từ cấu hình MES.");
+          else if (
+            Math.abs(Math.round(delta * factor)) >
+            Math.round(tolerance * factor)
+          )
+            messages.push("Trọng lượng thực tế ngoài dung sai cấu hình.");
+        } else if (p.weightCheck?.mode !== "measurement-only")
+          messages.push("Chưa có quy tắc đối soát trọng lượng từ MES.");
+      }
+    }
+    return {
+      ok: messages.length === 0,
+      messages: [...new Set(messages)],
+      qty,
+      weight,
+      delta,
+      policy: p,
+    };
+  }
+  function apply(s, b, form, now = Date.now()) {
+    const result = evaluate(s, b, form);
+    if (!result.ok) throw Error(result.messages.join(" "));
+    if ((b.receivingRevision ?? 0) !== form.revision)
+      throw Error("Dữ liệu bàn giao đã thay đổi. Kiểm tra lại trước IN.");
+    Sevago.Core.validateState(s, b, "ready");
+    b.state = "ready";
+    b.receivedAt = now;
+    b.receivedQty = result.qty;
+    if (result.weight !== null) b.input = result.weight;
+    b.receivingRevision = (b.receivingRevision || 0) + 1;
+    b.receivingCheck = {
+      at: now,
+      workerId: Sevago.Core.worker(s).id,
+      activeExecutionBagId: s.activeExecutionBagId || null,
+      physical: true,
+      materials: form.materials,
+      code: form.code,
+      verification: form.verification,
+      qty: result.qty,
+      weight: result.weight,
+      delta: result.delta,
+      source: form.source,
+      manualReason:
+        form.source === "manual" ? String(form.manualReason || "").trim() : "",
+      reading: form.source === "scale" ? { ...form.reading } : null,
+      policy: JSON.parse(JSON.stringify(result.policy)),
+    };
+    if (result.weight !== null)
+      b.weights.push({
+        type: "input",
+        value: result.weight,
+        unit: result.policy.unit,
+        source: form.source === "scale" ? "mock-scale" : "manual",
+        reason:
+          form.source === "manual"
+            ? String(form.manualReason || "").trim()
+            : "",
+        at: now,
+        workerId: Sevago.Core.worker(s).id,
+      });
+    b.events.push({
+      at: now,
+      text: "Đã nhận Bag vật lý · IN · " + result.qty + " chiếc",
+      type: "IN",
+      receivingCheck: b.receivingCheck,
+    });
+    return result;
+  }
+  return { incoming, policy, format, create, evaluate, apply };
+})();
+
+</script>
+    <script>
+/* One pause session can contain several business tasks; choosing a task never restarts the pause clock. */
+window.Sevago = window.Sevago || {};
+Sevago.Pause = (() => {
+  const catalog = [
+    { id: "weigh", label: "Cân Bag", icon: "scale", form: "weigh" },
+    { id: "return", label: "Đổi trả", icon: "return", form: "return" },
+    { id: "material", label: "Cấp NVL", icon: "package", form: "material" },
+    { id: "solder", label: "Cấp Solder", icon: "package", form: "solder" },
+    {
+      id: "machine-issue",
+      label: "Sự cố máy",
+      icon: "alert",
+      form: "machine-issue",
+    },
+    { id: "issue", label: "Báo phát sinh", icon: "alert", form: "issue" },
+    {
+      id: "broken-request",
+      label: "Khai báo đổi bể",
+      icon: "return",
+      form: "issue",
+    },
+    { id: "mc-weigh", label: "Xác thực cân MC", icon: "scale", form: "weigh" },
+    { id: "technical", label: "Chờ kỹ thuật", icon: "book" },
+    { id: "break", label: "Nghỉ giữa ca", icon: "clock" },
+    { id: "waiting-material", label: "Chờ nguyên liệu", icon: "clock" },
+    { id: "waiting-qc", label: "Chờ QC", icon: "clock" },
+    { id: "other", label: "Lý do khác", icon: "clipboard" },
+  ];
+  function options(s, b) {
+    const cfg = Sevago.Core.operation(s, b),
+      worker = Sevago.Core.worker(s);
+    return catalog.filter((o) => {
+      if (o.form && !cfg.actions.includes(o.id)) return false;
+      if (o.id === "mc-weigh" && !worker.permissions.includes("mcWeigh"))
+        return false;
+      if (
+        o.id === "machine-issue" &&
+        (s.settings.model !== "HUMAN_MACHINE" || !cfg.machineId)
+      )
+        return false;
+      return (
+        !o.form ||
+        worker.permissions.includes(
+          ["weigh", "mc-weigh"].includes(o.id) ? "weigh" : "request",
+        )
+      );
+    });
+  }
+  function option(s, b, id) {
+    const o = options(s, b).find((o) => o.id === id);
+    if (!o) throw Error("Tác vụ không được phép ở công đoạn / quyền hiện tại.");
+    return o;
+  }
+  function ensure(b, now = Date.now()) {
+    if (!b.pauseSession || b.pauseSession.endedAt) {
+      if (b.pauseSession) {
+        b.pauseSessions = b.pauseSessions || [];
+        if (!b.pauseSessions.some((s) => s.id === b.pauseSession.id))
+          b.pauseSessions.push(JSON.parse(JSON.stringify(b.pauseSession)));
+      }
+      b.pauseSession = {
+        id: `PS-${b.id}-${b.pauseSince || now}`,
+        startedAt: b.pauseSince || now,
+        reason: b.reason,
+        tasks: [],
+        activeTaskId: null,
+        endedAt: null,
+      };
+    }
+    return b.pauseSession;
+  }
+  function task(b) {
+    return b.pauseSession?.tasks.find(
+      (t) => t.id === b.pauseSession.activeTaskId,
+    );
+  }
+  function choose(s, b, id, note = "", now = Date.now()) {
+    Sevago.Core.assertBag(s, b, "execute");
+    if (b.state !== "pause")
+      throw Error("Chỉ mở nghiệp vụ sau khi PAUSE đã được lưu thành công.");
+    const o = option(s, b, id),
+      session = ensure(b, now);
+    let t = session.tasks.find(
+      (t) =>
+        t.action === id &&
+        ["draft", "submitted", "rejected"].includes(t.status),
+    );
+    if (!t) {
+      t = {
+        id: session.id + "-T" + (session.tasks.length + 1),
+        action: id,
+        label: o.label,
+        status: o.form ? "draft" : "completed",
+        draft: {},
+        createdAt: now,
+      };
+      session.tasks.push(t);
+    }
+    session.activeTaskId = t.id;
+    b.events.push({
+      at: now,
+      text: "PAUSE · Chọn " + o.label + (note ? " · " + note : ""),
+      pauseSessionId: session.id,
+      pauseTaskId: t.id,
+    });
+    return t;
+  }
+  function finish(b, result) {
+    const t = task(b);
+    if (t && t.status === "draft") {
+      t.status = "completed";
+      t.completedAt = Date.now();
+      t.result = result;
+      t.draft = {};
+    }
+  }
+  function request(b, r) {
+    const t = task(b);
+    if (t && t.status === "draft") {
+      t.status = "submitted";
+      t.requestId = r.id;
+      r.pauseSessionId = b.pauseSession.id;
+      r.pauseTaskId = t.id;
+      t.draft = {};
+    }
+  }
+  function syncRequest(b, r) {
+    const t = [b.pauseSession, ...(b.pauseSessions || [])]
+      .filter(Boolean)
+      .flatMap((s) => s.tasks)
+      .find((t) => t.id === r.pauseTaskId);
+    if (t) {
+      t.status =
+        r.status === "done"
+          ? "completed"
+          : r.status === "rejected"
+            ? "rejected"
+            : "submitted";
+      t.result = r.result || r.status;
+    }
+  }
+  function assertResume(s, b) {
+    Sevago.Core.assertBag(s, b, "execute");
+    if (b.state !== "pause") throw Error("Bag chưa ở trạng thái PAUSE.");
+    const policy = Sevago.Core.operation(s, b).resumeRequirements || {};
+    const blocked = s.requests.find(
+      (r) =>
+        r.bagId === b.id &&
+        (r.block ||
+          policy.waitForAllRequests === true ||
+          policy.requestTypes?.includes(r.type)) &&
+        !["done", "cancelled"].includes(r.status),
+    );
+    if (b.blockingRequest || blocked)
+      throw Error("Yêu cầu chặn Bag chưa được xử lý; chưa được tiếp tục.");
+  }
+  return {
+    catalog,
+    options,
+    option,
+    ensure,
+    task,
+    choose,
+    finish,
+    request,
+    syncRequest,
+    assertResume,
+  };
+})();
+
+</script>
+    <script>
+/* V5 state-based execution components (V4 Chevron/Drawer kept). This module renders UI; Core owns validation. */
 window.Sevago = window.Sevago || {};
 Sevago.Execution = (() => {
   const duration = (ms) => {
@@ -4836,13 +6205,14 @@ Sevago.Execution = (() => {
     return {
       active: runTime(b) + setupTime(b),
       run: runTime(b),
+      setup: setupTime(b),
       total: runTime(b) + setupTime(b) + pauseTime(b),
       ...wait,
     };
   }
   function timerText(c, type) {
     const m = metrics(c);
-    return duration(m[type] || 0);
+    return duration(type === "stopped" ? m.pause + m.pending : m[type] || 0);
   }
   function stepper(c) {
     const { b, state, esc, icon } = c,
@@ -4887,15 +6257,26 @@ Sevago.Execution = (() => {
       })
       .join("")}</ol>`;
   }
+  // Business tasks that stop production. In ON they are reached only through
+  // the Pause Action Center (PAUSE first, then the existing form opens).
+  const pauseTasks = Sevago.Pause.catalog
+    .filter((o) => o.form)
+    .map((o) => [o.id, o.label, o.icon]);
   function actionMap(c) {
-    const { b, state } = c;
+    const { b, state, other } = c;
+    if (!b.valid || (c.readOnly && b.state !== "out"))
+      return [
+        ["Thông tin Bag", "info"],
+        other && other.id !== b.id
+          ? ["Mở Bag " + other.id, "open-bag", `data-id="${other.id}"`]
+          : ["Về danh sách", "back"],
+      ];
     return {
       in: [
         ["Từ chối IN", "reject"],
         ["Nhận Bag · IN", "receive"],
       ],
       ready: [
-        ["Hướng dẫn kỹ thuật", "guide"],
         [needsSetup(b, state) ? "Chuẩn bị · SETUP" : "Bắt đầu · ON", "start"],
       ],
       setup: [
@@ -4907,8 +6288,8 @@ Sevago.Execution = (() => {
         ["Kết thúc · OFF", "finish"],
       ],
       pause: [
-        ["Xem lý do", "info"],
-        ["Tiếp tục", "resume"],
+        ["Thao tác khác", "pause-actions"],
+        ["Tiếp tục sản xuất", "resume"],
       ],
       pending: [
         ["Thông tin Bag", "info"],
@@ -4919,7 +6300,7 @@ Sevago.Execution = (() => {
         ["Bàn giao · OUT", "handoff"],
       ],
       out: [
-        ["Thông tin Bag", "info"],
+        ["Lịch sử Bag", "info"],
         ["Về danh sách", "back"],
       ],
     }[b.state];
@@ -4939,69 +6320,157 @@ Sevago.Execution = (() => {
       );
     return can("request");
   }
+  // Secondary tasks outside the main layout ("Tác vụ khác" / "Thao tác khác").
+  // ON has none: stopping tasks go through the Pause Action Center.
   function more(c) {
     const { btn, icon, esc, b } = c;
-    const secondary = actionMap(c)?.[0]?.[1];
-    const actions = [
-      ["solder", "Cấp Solder", "package"],
-      ["issue", "Báo phát sinh", "alert"],
-      ["machine-issue", "Sự cố máy", "alert"],
-      ["broken-request", "Khai báo đổi bể", "return"],
-      ["mc-weigh", "Xác thực cân MC", "scale"],
-      ["guide", "Hướng dẫn kỹ thuật", "book"],
-    ].filter(([a]) => allowed(c, a) && a !== secondary);
-    return `<p class="sub">Bag ${esc(b.id)} · Tác vụ theo công đoạn và quyền của bạn.</p><div class="execution-more-menu">${actions.map(([a, label, i]) => btn(icon(i) + esc(label), a)).join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+    const primary = (actionMap(c) || []).map(([, a]) => a);
+    const actions =
+      b.state === "on"
+        ? []
+        : pauseTasks.filter(([a]) => allowed(c, a) && !primary.includes(a));
+    const intro =
+      b.state === "pause"
+        ? "Bag đang PAUSE. Hoàn tất nghiệp vụ rồi chủ động bấm Tiếp tục sản xuất."
+        : "Tác vụ theo công đoạn và quyền của bạn.";
+    return `<p class="sub">Bag ${esc(b.id)} · ${intro}</p><div class="execution-more-menu">${actions.map(([a, label, i]) => btn(icon(i) + esc(label), a)).join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+  }
+  // Pause Action Center body: 1 reason/task → 2 confirm PAUSE → 3 form → 4 worker resumes.
+  function pauseCenter(c) {
+    const { btn, icon, esc } = c;
+    return `<div class="choice-group pause-choice-group"><input type="hidden" name="pauseAction" value=""><div class="choices pause-selection">${Sevago.Pause.options(
+      c.state,
+      c.b,
+    )
+      .map((o) =>
+        btn(
+          icon(o.icon) + esc(o.label),
+          "choice",
+          "",
+          `data-value="${o.id}" aria-pressed="false"`,
+        ),
+      )
+      .join("")}</div></div>`;
   }
   const fieldValue = (c, f) =>
     c.b[f.key] ?? c.op.values?.[f.key] ?? c.op[f.key];
+  const facts = (rows) =>
+    `<dl class="state-facts">${rows.map(([dt, dd, cls = ""]) => `<div class="${cls}"><dt>${dt}</dt><dd>${dd}</dd></div>`).join("")}</dl>`;
+  // Right column: content changes with the execution state.
+  function statePanel(c, m) {
+    const { b, esc, icon, op, time, state } = c,
+      standard = Number(op.standardMs || b.standardMs),
+      std = Number.isFinite(standard) && standard > 0 ? duration(standard) : "",
+      stopped = m.pause + m.pending;
+    const panel = (tone, eyebrow, body) =>
+      `<div class="state-panel" data-tone="${tone}"><p class="state-eyebrow">${eyebrow}</p>${body}</div>`;
+    if (!b.valid)
+      return panel(
+        "warning",
+        "Cần kiểm tra",
+        `<p class="state-title">${esc(b.invalidReason || "Bag chưa hợp lệ.")}</p><p class="state-note">Liên hệ MC trước khi thực thi.</p>`,
+      );
+    if (c.readOnly && b.state !== "out")
+      return panel(
+        "neutral",
+        "Chỉ xem",
+        `<p class="state-title">Đang thực hiện Bag ${esc(c.other?.id)}</p><p class="state-note">Hoàn tất Bag đó trước khi gia công Bag này (quy trình tuần tự).</p>`,
+      );
+    switch (b.state) {
+      case "in":
+        return panel(
+          "neutral",
+          "Chờ nhận Bag",
+          `<p class="state-title">Kiểm đếm và cân trước khi IN</p><ol class="state-checklist"><li>Đối chiếu mã Bag ${esc(b.id)}</li><li>Kiểm đếm ${b.qty} chiếc</li><li>Cân xác nhận ${Number(b.previousWeight ?? b.input ?? 0).toFixed(op.weightPrecision)} ${esc(op.weightUnit)}</li></ol>`,
+        );
+      case "ready":
+        return panel(
+          "ready",
+          "Sẵn sàng sản xuất",
+          `<p class="state-hero">${icon("check")}<span>Sẵn sàng sản xuất</span></p><p class="state-note">Đã IN lúc ${time(b.receivedAt)} · ${b.receivedQty ?? b.qty} chiếc${needsSetup(b, state) ? " · Công đoạn yêu cầu SETUP trước ON" : ""}${std ? " · Tiêu chuẩn " + std : ""}</p>`,
+        );
+      case "setup":
+        return panel(
+          "active",
+          "Đang chuẩn bị · SETUP",
+          `<p class="timer-label">Thời gian chuẩn bị</p><strong class="execution-timer" data-execution-timer="setup">${duration(m.setup)}</strong><p class="state-note">Hoàn tất chuẩn bị rồi bấm Bắt đầu · ON.</p>`,
+        );
+      case "on":
+        return panel(
+          "active",
+          "Đang gia công · ON",
+          `<p class="timer-label">Thời gian gia công</p><strong class="execution-timer" data-execution-timer="active">${duration(m.active)}</strong><p class="state-note">ON từ ${time(b.startedAt)}${std ? " · Tiêu chuẩn " + std : ""}${stopped ? ` · Đã dừng <span data-execution-timer="stopped">${duration(stopped)}</span>` : ""}</p>`,
+        );
+      case "pause":
+        return panel(
+          "warning",
+          "Đang tạm dừng · PAUSE",
+          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><p class="timer-label">Thời gian tạm dừng</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Gia công đã chạy <span data-execution-timer="active">${duration(m.active)}</span> · Không tự tiếp tục</p>`,
+        );
+      case "pending": {
+        const r = c.requests.find((r) => r.id === b.blockingRequest);
+        const conditions = [
+          [
+            r
+              ? `${esc(r.id)} · ${esc(r.title)} — ${esc(c.requestStatus[r.status] || r.status)}`
+              : "Yêu cầu xử lý",
+            false,
+          ],
+          ["Kết nối MES", c.online],
+        ];
+        return panel(
+          "warning",
+          "Chờ xử lý · PENDING",
+          `<p class="state-title">${esc(b.reason || "Chờ bộ phận phụ trách")}</p><p class="state-note">Chờ <span data-execution-timer="pending">${duration(m.pending)}</span></p><p class="choice-heading">Điều kiện trước khi tiếp tục</p><ul class="state-conditions">${conditions.map(([t, ok]) => `<li data-ok="${ok}">${icon(ok ? "check" : "clock")}<span>${t}</span></li>`).join("")}</ul>`,
+        );
+      }
+      case "off":
+        return panel(
+          "ready",
+          "Đã kết thúc · Chờ bàn giao",
+          facts([
+            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
+            [
+              "Lỗi",
+              `${b.ng ?? 0} <small>chiếc</small>`,
+              b.ng ? "is-warning" : "",
+            ],
+            ["Gia công", duration(m.active)],
+          ]) +
+            `<p class="state-note${!b.weighing && state.settings.requireOutputScale ? " warning-text" : ""}">${b.weighing ? `Cân đầu ra ${Number(b.weighing.output).toFixed(op.weightPrecision)} ${esc(op.weightUnit)} · Đã đối soát` : state.settings.requireOutputScale ? "Bắt buộc cân đầu ra trước khi OUT" : "Cân / đối soát nếu công đoạn yêu cầu"}</p>`,
+        );
+      case "out":
+        return panel(
+          "done",
+          "Đã bàn giao · Chỉ xem",
+          facts([
+            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
+            ["Lỗi", `${b.ng ?? 0} <small>chiếc</small>`],
+            ["Gia công", duration(m.active)],
+          ]) +
+            `<p class="state-note">OUT lúc ${time(b.outAt)}${stopped ? " · Tổng dừng " + duration(stopped) : ""}</p>`,
+        );
+    }
+    return "";
+  }
   function page(c) {
     const { b, state, esc, icon, btn, badge, op, readOnly } = c,
-      metricsData = metrics(c),
-      incoming = Sevago.Core.assigned(state).filter(
-        (x) => x.state === "in",
-      ).length;
+      m = metrics(c),
+      incoming = Sevago.Receiving.incoming(state).length;
     const amount = Number(b.input || 0).toFixed(op.weightPrecision),
-      isWarning = ["pause", "pending"].includes(b.state),
-      standard = Number(op.standardMs || b.standardMs),
-      validStandard = Number.isFinite(standard) && standard > 0;
-    const fields = op.fields
-      .filter(
-        (f) =>
-          fieldValue(c, f) !== undefined &&
-          fieldValue(c, f) !== null &&
-          fieldValue(c, f) !== "",
-      )
-      .slice(0, 2);
-    let warning = !b.valid
-      ? b.invalidReason
-      : readOnly && b.state !== "out"
-        ? `Đang thực hiện Bag ${c.other?.id}. Hoàn tất Bag đó trước khi gia công Bag này.`
-        : isWarning
-          ? b.reason
-          : "";
-    const mainActions =
-      readOnly && b.state !== "out"
-        ? [
-            ["Thông tin Bag", "info"],
-            ["Về danh sách", "back"],
-          ]
-        : actionMap(c);
-    return `<main class="work exec-v4" data-state="${b.state}"><header class="bag-page-header">${btn('<span aria-hidden="true">←</span>', "back", "icon", 'aria-label="Về danh sách Bag"')}<h1>Bag ${esc(b.id)}</h1>${badge(b)}${btn('+ Nhận Bag <span class="receive-count">' + incoming + "</span>", "incoming", "quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + '"')}</header><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product"><div class="execution-product-top"><button class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}">` : icon("gem")}</button><div class="product-copy"><h2>${esc(b.name)}</h2><p class="product-item">${esc(b.item)}</p><p class="product-secondary">${esc(b.mo)} · ${esc(b.purity)} · ${esc(b.color)}</p>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</div></div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "Số lượng bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "Trọng lượng OUT trước"}</dt><dd>${amount} <small>${esc(op.weightUnit)}</small></dd></div></dl></div><div class="execution-information"><div class="operation-heading"><h2>${esc(op.name)} · ${esc(b.wc)}</h2><p>${state.settings.model === "HUMAN_MACHINE" && op.machineId ? "Máy " + esc(op.machineId) : "Seat 08 · Chỉ người"}${fields.map((f) => " · " + esc(f.label) + ": " + esc(fieldValue(c, f)) + (f.unit ? " " + esc(f.unit) : "")).join("")}</p></div><div class="execution-clock"><p class="timer-label">THỜI GIAN THỰC THI</p><strong class="execution-timer" data-execution-timer="active">${duration(metricsData.active)}</strong><p class="timer-state ${isWarning ? "warning-text" : ""}">${esc(titles[b.state] + (isWarning && b.reason ? " · " + b.reason : ""))}</p><p class="execution-clock-detail">Gia công <span data-execution-timer="run">${duration(metricsData.run)}</span> · Thực tế <span data-execution-timer="total">${duration(metricsData.total)}</span></p></div><dl class="execution-time-metrics"><div><dt>Tạm dừng</dt><dd data-execution-timer="pause">${duration(metricsData.pause)}</dd></div><div><dt>Pending</dt><dd data-execution-timer="pending">${duration(metricsData.pending)}</dd></div><div><dt>Tiêu chuẩn</dt><dd>${validStandard ? duration(standard) : "—"}</dd></div></dl></div></section><div class="execution-quick-row" aria-label="Tác vụ Bag">${
-      b.state !== "out" && !readOnly
-        ? [
-            ["weigh", "Cân Bag", "scale"],
-            ["return", "Đổi trả", "return"],
-            ["material", "Cấp NVL", "package"],
-          ]
-            .filter(([a]) => allowed(c, a))
-            .map(([a, label, i]) => btn(icon(i) + label, a))
-            .join("") +
-          btn(
-            '<span class="more-icon" aria-hidden="true">•••</span> Thêm',
-            "more",
-          )
-        : `<p class="read-only-summary">${b.state === "out" ? `Đã OUT · ${b.good ?? 0} chiếc đạt · ${b.ng ?? 0} chiếc lỗi` : esc(warning || "Chỉ xem thông tin cho đến khi đủ điều kiện thực thi.")}</p>`
-    }</div><div class="actions execution-action-bar">${mainActions.map(([t, a], i) => btn((i && a === "start" ? icon("play") : "") + t, a, i ? "primary" : "")).join("")}</div></main>`;
+      fields = op.fields
+        .filter((f) => ![undefined, null, ""].includes(fieldValue(c, f)))
+        .slice(0, 2);
+    const actions = actionMap(c) || [];
+    const showMore =
+      !readOnly &&
+      ["ready", "setup", "off"].includes(b.state) &&
+      more(c).includes("data-action=");
+    const machine =
+      state.settings.model === "HUMAN_MACHINE" && op.machineId
+        ? "Máy " + esc(op.machineId)
+        : "Chỉ người";
+    return `<main class="work exec-v4 exec-v5" data-state="${b.state}"><header class="bag-page-header">${btn('<span aria-hidden="true">←</span>', "back", "icon", 'aria-label="Về danh sách Bag"')}<h1>Bag ${esc(b.id)}</h1>${badge(b)}${btn('+ Nhận Bag <span class="receive-count">' + incoming + "</span>", "incoming", "quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + '"')}</header><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product"><div class="execution-product-top"><button class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}">` : icon("gem")}</button><div class="product-copy"><h2>${esc(b.name)}</h2><p class="product-item">${esc(b.item)}</p><p class="product-secondary">${esc(b.mo)} · ${esc(b.purity)} · ${esc(b.color)}</p></div></div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng" : "SL bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd>${amount} <small>${esc(op.weightUnit)}</small></dd></div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</dl><div class="product-guide">${icon("book")}<div><strong>Hướng dẫn kỹ thuật</strong><p>${esc(b.technical || "Chưa có hướng dẫn kỹ thuật.")}</p></div>${btn("Xem " + icon("chevron"), "guide", "guide-button", 'aria-label="Xem hướng dẫn kỹ thuật"')}</div></div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(op.name)} · ${esc(b.wc)}</h2><p>${machine}${fields.map((f) => " · " + esc(f.label) + ": " + esc(fieldValue(c, f)) + (f.unit ? " " + esc(f.unit) : "")).join("")}</p></div>${showMore ? btn('<span class="more-icon" aria-hidden="true">•••</span>Tác vụ khác', "more", "more-button") : ""}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}">${actions.map(([t, a, attrs = ""], i) => btn((["start", "resume"].includes(a) ? icon("play") : a === "pause" ? icon("pause") : "") + t, a, i === actions.length - 1 ? "primary" : "", attrs)).join("")}</div></main>`;
   }
   function info(c) {
     const { b, esc, badge, op, time } = c,
@@ -5083,6 +6552,8 @@ Sevago.Execution = (() => {
     timerText,
     allowed,
     needsSetup,
+    pauseCenter,
+    pauseTasks,
   };
 })();
 
@@ -5137,6 +6608,12 @@ Sevago.Execution = (() => {
     wifi: '<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4h.01"/>',
     settings:
       '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3" fill="white"/><circle cx="16" cy="17" r="3" fill="white"/>',
+    refresh:
+      '<path d="M20 11a8 8 0 0 0-14.8-4.2L3 9m0-5v5h5M4 13a8 8 0 0 0 14.8 4.2L21 15m0 5v-5h-5"/>',
+    keyboard:
+      '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 15h6"/>',
+    backspace:
+      '<path d="M21 5H8l-6 7 6 7h13V5Z"/><path d="m11 9 6 6m0-6-6 6"/>',
     book: '<path d="M12 5v16M3 3h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v16h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3V3Z"/>',
   };
   const icon = (name) =>
@@ -5159,7 +6636,7 @@ Sevago.Execution = (() => {
   };
   const labels = {
     setup: "Đang chuẩn bị · SETUP",
-    in: "Chờ nhận · IN",
+    in: "Đã phân công · Chờ nhận",
     ready: "Đã nhận · Chờ làm",
     on: "Đang gia công · ON",
     pause: "Tạm dừng · PAUSE",
@@ -5268,7 +6745,11 @@ Sevago.Execution = (() => {
     scanAt = 0,
     lastScan = "",
     drawerState = null,
-    incomingWeight = { stable: false, tared: false, value: null };
+    receivingBagId = null,
+    receivingFormState = null,
+    receivingDrafts = {},
+    pauseFormContext = null,
+    pendingAssignments = [];
   const worker = () => Core.worker(state),
     assigned = () => Core.assigned(state),
     bag = (id = selectedId) => state.bags.find((b) => b.id === id);
@@ -5347,11 +6828,33 @@ Sevago.Execution = (() => {
       );
   }
   function closeDialog() {
+    capturePauseDraft();
+    if (pauseFormContext) {
+      const b = bag(pauseFormContext.bagId),
+        t = b?.pauseSession?.tasks.find(
+          (t) => t.id === pauseFormContext.taskId,
+        );
+      if (t?.status === "draft") {
+        t.lastClosedAt = Date.now();
+        b.events.push({
+          at: t.lastClosedAt,
+          text: "Tạm gác form " + t.label + " · Bag vẫn PAUSE",
+          pauseSessionId: b.pauseSession.id,
+          pauseTaskId: t.id,
+        });
+        save();
+      }
+    }
+    if (receivingBagId && receivingFormState)
+      receivingDrafts[receivingBagId] = receivingFormState;
     Keyboard.close();
     if (dialog.open) dialog.close();
     dialog.innerHTML = "";
     modalBagId = null;
     drawerState = null;
+    pauseFormContext = null;
+    receivingBagId = null;
+    receivingFormState = null;
     delete dialog.dataset.drawer;
     dialog.removeAttribute("aria-label");
   }
@@ -5411,9 +6914,14 @@ Sevago.Execution = (() => {
         );
       })
       .join("")}</div></div>`;
-  async function commit(change, message, { local = false, guard = true } = {}) {
+  async function commit(
+    change,
+    message,
+    { local = false, guard = true, afterSuccess = null } = {},
+  ) {
     if (busy) return;
-    let before;
+    let before,
+      succeeded = false;
     const beforeView = view,
       beforeSelected = selectedId;
     try {
@@ -5435,6 +6943,7 @@ Sevago.Execution = (() => {
       closeDialog();
       render();
       if (message) toast(message);
+      succeeded = true;
     } catch (e) {
       if (before) state = JSON.parse(before);
       view = beforeView;
@@ -5444,13 +6953,29 @@ Sevago.Execution = (() => {
       busy = false;
       document.body.classList.remove("is-busy");
       $("#saving").hidden = true;
+      flushAssignments();
     }
+    if (succeeded && afterSuccess) {
+      try {
+        await afterSuccess();
+      } catch (e) {
+        error(e.message);
+      }
+    }
+    return succeeded;
   }
   function transition(b, next, text) {
     Core.validateState(state, b, next);
     b.state = next;
     event(b, text);
     state.currentId = b.id;
+    if (
+      ["setup", "on", "pause", "pending", "off"].includes(next) &&
+      (next !== "pending" || b.receivedAt)
+    )
+      state.activeExecutionBagId = b.id;
+    else if (next === "out" && state.activeExecutionBagId === b.id)
+      state.activeExecutionBagId = null;
   }
   function fullViewButton() {
     if (window.__MES_BROWSER_URL__)
@@ -5475,7 +7000,37 @@ Sevago.Execution = (() => {
   function header() {
     return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>XSX · Line 01 · B4</strong><small>Seat 08${state.settings.model === "HUMAN_MACHINE" ? " · M-1233" : " · Chỉ người"}</small></div></div>${btn(icon("scan") + "Quét mã Bag", "scan", "scan-button")}<div class="worker">${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}<button class="profile" data-action="account"><span><strong>${esc(worker().name)}</strong><small>${worker().id} · Công nhân</small></span>${icon("user")}</button></div></header>`;
   }
+  function deviceStatus(k) {
+    const v = state.devices[k];
+    return v === "connected"
+      ? ["ok", "Sẵn sàng"]
+      : v === "connecting"
+        ? ["warn", "Đang nối"]
+        : ["error", "Mất kết nối"];
+  }
+  function visibleCount() {
+    const shown = filtered().length,
+      total = assigned().length;
+    return shown === total ? `${total} Bag` : `${shown}/${total} Bag`;
+  }
+  function listFooter() {
+    const done = assigned().filter((b) => b.state === "out"),
+      good = done.reduce((s, b) => s + (b.good || 0), 0);
+    return `<footer class="footer list-footer"><span class="today-total"><strong>${done.length} Bag</strong> đã bàn giao · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v3</button></footer>`;
+  }
+  function systemFooter() {
+    const mes = online() ? ["ok", "Mô phỏng"] : ["error", "Ngoại tuyến"],
+      devices = [
+        ["MES", mes],
+        ["Scanner", deviceStatus("scanner")],
+        ["Cân", deviceStatus("scale")],
+      ];
+    return `<button type="button" class="device-strip" data-action="devices" aria-label="Mở Device Center · ${devices.map(([n, [, t]]) => n + ": " + t).join(" · ")}">${devices.map(([n, [tone, t]]) => `<span class="device-pill" data-tone="${tone}"><i aria-hidden="true"></i>${n}<b>${t}</b></span>`).join("")}</button>${Core.persistent ? "" : '<span class="storage-note">Chỉ lưu phiên</span>'}`;
+  }
   function footer() {
+    if (view === "list") return listFooter();
+    if (view === "work")
+      return `<footer class="footer system-footer">${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v5</button></footer>`;
     const status = (k) =>
       state.devices[k] === "connected"
         ? "Sẵn sàng mẫu"
@@ -5506,14 +7061,7 @@ Sevago.Execution = (() => {
       out: 3,
     };
     return assigned()
-      .filter(
-        (b) =>
-          filter === "all" ||
-          (filter === "waiting" && ["in", "ready"].includes(b.state)) ||
-          (filter === "active" &&
-            ["setup", "on", "pause", "pending"].includes(b.state)) ||
-          b.state === filter,
-      )
+      .filter((b) => filter === "all" || Core.bagGroup(b) === filter)
       .filter((b) =>
         (b.id + " " + b.item).toLowerCase().includes(query.toLowerCase()),
       )
@@ -5537,25 +7085,25 @@ Sevago.Execution = (() => {
   }
   function listView() {
     const rows = assigned(),
-      completed = rows.filter((b) => b.state === "out");
+      count = (states) => rows.filter((b) => states.includes(b.state)).length;
+    // [filter, full label, short label (narrow widths), count]
     const tabs = [
-      ["all", "Tất cả", rows.length],
-      [
-        "waiting",
-        "Chờ làm",
-        rows.filter((b) => ["in", "ready"].includes(b.state)).length,
-      ],
+      ["all", "Tất cả", "", rows.length],
+      ["in", "Chờ nhận", "", Sevago.Receiving.incoming(state).length],
+      ["waiting", "Chờ làm", "", count(["ready"])],
       [
         "active",
         "Đang xử lý",
-        rows.filter((b) =>
-          ["setup", "on", "pause", "pending"].includes(b.state),
-        ).length,
+        "",
+        rows.filter((b) => Core.bagGroup(b) === "active").length,
       ],
-      ["off", "Chờ bàn giao", rows.filter((b) => b.state === "off").length],
-      ["out", "Đã bàn giao", completed.length],
+      ["off", "Chờ bàn giao", "Chờ OUT", count(["off"])],
+      ["out", "Đã bàn giao", "Đã OUT", count(["out"])],
     ];
-    return `<main class="today">${pageHeader("Danh sách Bag")}<div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${filter === k}" aria-pressed="${filter === k}" data-action="filter" data-filter="${k}">${l} · ${n}</button>`).join("")}</div><div class="list-tools"><label class="table-search">${icon("search")}<input id="bag-search" data-keyboard="code" aria-label="Tìm mã Bag hoặc sản phẩm" placeholder="Tìm mã Bag, sản phẩm…" inputmode="none" value="${esc(query)}">${btn("⌫", "clear-search", "icon", 'aria-label="Xóa tìm kiếm"')}${btn("⌨", "search-keyboard", "icon", 'aria-label="Mở bàn phím tìm kiếm"')}</label>${btn("↻ Làm mới", "refresh")}</div><p class="page-error" role="alert" hidden></p><div class="table-wrap">${listLoading ? '<div class="empty" role="status">Đang tải danh sách Bag…</div>' : listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table><thead><tr><th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div><div class="today-foot"><span class="today-total"><strong>${completed.length} Bag</strong> đã bàn giao · <strong>${completed.reduce((s, b) => s + b.good, 0)} chiếc đạt</strong></span><span id="visible-count">${filtered().length} Bag hiển thị · Chạm dòng để mở</span></div></main>`;
+    const tab = ([k, l, short, n]) =>
+      `<button type="button" role="tab" aria-selected="${filter === k}" aria-pressed="${filter === k}" aria-label="${l} · ${n} Bag" data-action="filter" data-filter="${k}">${short ? `<span class="label-long">${l}</span><span class="label-short" aria-hidden="true">${short}</span>` : `<span>${l}</span>`}<span class="tab-count">${n}</span></button>`;
+    const requests = activeRequests().length;
+    return `<main class="today list-page"><h1 class="sr-only">Danh sách Bag</h1><div class="list-toolbar"><div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(tab).join("")}</div><div class="list-tools"><label class="table-search">${icon("search")}<input id="bag-search" data-keyboard="code" aria-label="Tìm mã Bag hoặc sản phẩm" placeholder="Tìm Bag…" inputmode="none" value="${esc(query)}">${btn(icon("backspace"), "clear-search", "icon", `aria-label="Xóa tìm kiếm"${query ? "" : " hidden"}`)}${btn(icon("keyboard"), "search-keyboard", "icon", 'aria-label="Mở bàn phím tìm kiếm"')}</label>${btn(icon("refresh"), "refresh", "icon", `aria-label="Làm mới danh sách"${listLoading ? " disabled" : ""}`)}${btn(icon("clipboard") + '<span class="label-long">Yêu cầu của tôi</span><span class="label-short" aria-hidden="true">Yêu cầu</span><span class="tab-count">' + requests + "</span>", "requests", "requests-button", `aria-label="Yêu cầu của tôi · ${requests} đang mở"`)}</div></div><p class="page-error" role="alert" hidden></p><div class="table-wrap">${listLoading ? '<div class="empty" role="status">Đang tải danh sách Bag…</div>' : listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table><thead><tr><th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div></main>`;
   }
   function executionContext(b = bag()) {
     const other = Core.active(state),
@@ -5578,6 +7126,7 @@ Sevago.Execution = (() => {
       time,
       requests: ownRequests(),
       requestStatus,
+      online: online(),
     };
   }
   function executionView() {
@@ -5646,6 +7195,11 @@ Sevago.Execution = (() => {
       state.auth.workspaceConfirmed &&
       !state.auth.locked;
     app.classList.toggle("is-execution", Boolean(ready && view === "work"));
+    app.classList.toggle("is-list", Boolean(ready && view === "list"));
+    app.classList.toggle(
+      "compact-shell",
+      Boolean(ready && ["list", "work"].includes(view)),
+    );
     document.body.classList.toggle(
       "execution-open",
       Boolean(ready && view === "work"),
@@ -5761,64 +7315,137 @@ Sevago.Execution = (() => {
       Sevago.Execution.info(executionContext()),
     );
   }
+  function incomingRows() {
+    return (
+      Sevago.Receiving.incoming(state)
+        .map((b) => {
+          const p = Sevago.Receiving.policy(state, b);
+          let problem = "";
+          try {
+            Core.assertReceive(state, b);
+          } catch (e) {
+            problem = e.message;
+          }
+          return `<article class="incoming-bag"><div><strong>Bag ${esc(b.id)}</strong><p>${esc(b.item)}</p><small>${esc(b.wc)} · ${b.qty} chiếc · ${Sevago.Receiving.format(b.previousWeight, p)} ${esc(p.unit)}</small><small>Phân công: ${b.assignedAt ? new Date(b.assignedAt).toLocaleString("vi-VN") : "Chưa có dữ liệu"}</small></div>${b.blockingRequest ? btn("Xem yêu cầu", "request-detail", "", `data-id="${b.blockingRequest}"`) : btn("Kiểm tra & Nhận", "incoming-select", "", `data-id="${b.id}" ${problem ? "disabled" : ""}`)}${problem ? `<p class="incoming-restriction">${esc(problem)}</p>` : ""}</article>`;
+        })
+        .join("") || '<p class="context-note">Không còn Bag chờ nhận.</p>'
+    );
+  }
+  const qcButton = () =>
+    btn("QC phân công thêm · Demo", "qc-assign", "demo-qc");
   function incomingList() {
-    const rows = assigned().filter((b) => b.state === "in");
-    const count = assigned().filter(
-      (b) => !["in", "out"].includes(b.state),
-    ).length;
+    const rows = Sevago.Receiving.incoming(state);
     showDrawer(
-      "Nhận thêm Bag · " + rows.length,
-      `<p class="context-note">Bag đang làm vẫn giữ nguyên. Nhận thêm không tự ON Bag mới.</p><p class="sub">Multi-IN mô phỏng · Đã nhận ${count}/${state.settings.maxReceivedBags} Bag. Quyền Multi-ON không được mở.</p>${btn(icon("scan") + "Quét Bag chờ nhận", "incoming-scan")}<div class="incoming-bags">${
-        rows
-          .map((b) => {
-            let reason = "";
-            try {
-              Core.assertReceive(state, b);
-            } catch (e) {
-              reason = e.message;
-            }
-            return `<article class="incoming-bag"><div><strong>Bag ${b.id}</strong><p>${esc(b.item)}</p><small>${b.wc} · ${b.qty} chiếc · Chưa IN</small></div>${btn("Nhận Bag", "incoming-select", "", `data-id="${b.id}" ${reason ? "disabled" : ""}`)}${reason ? `<p class="incoming-restriction">${esc(reason)}</p>` : ""}</article>`;
-          })
-          .join("") ||
-        '<p class="context-note">Không còn Bag chờ nhận trong phạm vi của bạn.</p>'
-      }</div>`,
-      btn("Tiếp tục Bag hiện tại", "close"),
+      "Chờ nhận · " + rows.length,
+      `<p class="context-note">QC phân công chưa phải IN. Chỉ xác nhận sau khi kiểm tra Bag vật lý.</p><div class="incoming-tools">${btn(icon("scan") + "Quét Bag vật lý", "incoming-scan")}${qcButton()}</div><div class="incoming-bags">${incomingRows()}</div>`,
+      btn("Đóng · Giữ Bag đang làm", "close"),
       "",
       selectedId,
       "incoming-list",
     );
   }
-  function incomingReceive(id) {
-    const b = bag(id);
-    Core.assertReceive(state, b);
-    const op = Core.operation(state, b),
-      step = Number((10 ** -op.weightPrecision).toFixed(op.weightPrecision));
-    incomingWeight = { stable: false, tared: false, value: null };
-    const scaleUI = op.requireInScale
-      ? `<div class="incoming-scale"><p id="incoming-scale-status">Công đoạn yêu cầu cân IN ổn định.</p>${field("Giá trị đặt lên cân mô phỏng", "simIncomingWeight", Number(b.previousWeight).toFixed(op.weightPrecision), "number", `min="${step}" step="${step}" data-precision="${op.weightPrecision}" data-unit="${esc(op.weightUnit)}"`)}<div class="scale-controls">${btn("TARE", "incoming-tare")}${btn("Đọc cân IN", "incoming-read")}</div></div>`
-      : "";
+  function incomingReceive(id, scanned = false) {
+    const target = bag(id);
+    Core.assertReceive(state, target);
+    const policy = Sevago.Receiving.policy(state, target);
+    let draft = receivingDrafts[id];
+    if (!draft || draft.revision !== (target.receivingRevision ?? 0))
+      draft = Sevago.Receiving.create(target, policy);
+    if (draft.source === "scale") draft.reading = null;
+    if (scanned) {
+      draft.code = id;
+      draft.verification = "barcode";
+    }
+    const step = Number((10 ** -policy.precision).toFixed(policy.precision));
     showDrawer(
-      "Kiểm tra và nhận Bag",
-      context(b) +
-        `<div class="fields">${field("Số lượng kiểm đếm *", "qty", b.qty, "number", 'min="1" step="1" required data-unit="chiếc"')}${field("Trọng lượng IN *", "weight", Number(b.previousWeight).toFixed(op.weightPrecision), "number", `min="${step}" step="${step}" data-precision="${op.weightPrecision}" required data-unit="${esc(op.weightUnit)}" ${op.requireInScale ? "readonly" : ""}`)}</div>${scaleUI}<label class="check"><input type="checkbox" name="physical" required>Tôi đã nhận Bag vật lý và đối chiếu mã / số lượng.</label><p class="sub">Xác nhận IN chuyển Bag này sang Chờ làm. Bag ${selectedId} tiếp tục giữ nguyên trạng thái.</p>`,
-      btn("Danh sách chờ nhận", "incoming") + submit("Xác nhận IN"),
+      "Kiểm tra tiếp nhận · " + id,
+      context(target) +
+        `<div class="receiving-assignment"><span>Được phân công · Chưa IN</span><span class="receiving-incoming-count">${Sevago.Receiving.incoming(state).length} Bag chờ nhận</span></div><dl class="receiving-reference"><div><dt>Số lượng bàn giao</dt><dd>${target.qty} chiếc</dd></div><div><dt>Trọng lượng bàn giao</dt><dd>${Sevago.Receiving.format(target.previousWeight, policy)} ${esc(policy.unit)}</dd></div></dl><div class="receiving-code"><span id="receiving-code-result">${draft.code === id ? "Đã đối chiếu mã" : "Cần đối chiếu mã Bag vật lý"}</span>${btn("Đúng mã Bag này", "receiving-visual")}</div><div class="fields">${field("Số lượng thực nhận *", "qty", draft.qty, "number", 'min="1" step="1" required data-unit="chiếc"')}${field("Trọng lượng cân thực tế" + (policy.weightRequired ? " *" : ""), "weight", draft.weight, "number", `min="0" step="${step}" data-precision="${policy.precision}" data-unit="${esc(policy.unit)}" ${draft.source === "manual" ? "" : "readonly"}`)}</div><div class="receiving-scale"><p id="incoming-scale-status">${draft.source === "manual" ? "Nhập thủ công · Cần lý do" : "Lấy dữ liệu từ cân điện tử"}</p>${field("Giá trị đặt lên cân · Mô phỏng", "simIncomingWeight", draft.simWeight, "number", `min="0" step="${step}" data-precision="${policy.precision}" data-unit="${esc(policy.unit)}"`)}<div class="scale-controls">${btn("TARE", "incoming-tare")}${btn("Đọc cân IN", "incoming-read")}${policy.manualAllowed && !policy.requireScale && can("manualWeight") ? btn("Nhập thủ công", "incoming-manual") : ""}</div><div id="incoming-manual-reason" ${draft.source === "manual" ? "" : "hidden"}>${field("Lý do nhập cân thủ công *", "manualReason", draft.manualReason)}</div></div><div class="receiving-difference">Chênh lệch <strong id="receiving-delta">—</strong></div><div class="receiving-materials"><strong>Nguyên liệu / thông số bàn giao</strong><p>${esc(target.purity)} · ${esc(target.color)}${target.materials?.length ? " · " + target.materials.map((m) => esc(m.name || m.id)).join(", ") : " · Đối chiếu nguyên liệu trên Bag vật lý"}</p>${Core.operation(
+          state,
+          target,
+        )
+          .fields.map(
+            (f) =>
+              `<p>${esc(f.label)}: ${esc(target[f.key] ?? Core.operation(state, target).values?.[f.key] ?? "—")} ${esc(f.unit || "")}</p>`,
+          )
+          .join(
+            "",
+          )}</div><label class="check"><input type="checkbox" name="physical" ${draft.physical ? "checked" : ""}>Tôi đã nhận Bag vật lý và kiểm tra mã Bag.</label>${policy.materialCheckRequired ? `<label class="check"><input type="checkbox" name="materials" ${draft.materials ? "checked" : ""}>Đã kiểm tra nguyên liệu và thông số bàn giao.</label>` : ""}<div id="receiving-result" class="receiving-result" role="status"></div><div class="incoming-tools">${qcButton()}</div>`,
+      btn("Quay lại", "incoming") +
+        btn("Chưa đủ điều kiện nhận", "receiving-reject") +
+        '<button type="submit" class="btn primary" id="confirm-receive" disabled>Xác nhận IN</button>',
       "incoming-receive",
-      b.id,
+      id,
       "incoming-receive",
     );
+    receivingBagId = id;
+    receivingFormState = draft;
+    receivingDrafts[id] = draft;
+    updateReceiving();
+  }
+  function updateReceiving() {
+    if (
+      !receivingBagId ||
+      !receivingFormState ||
+      !dialog.querySelector("[data-form=incoming-receive]")
+    )
+      return;
+    const data = new FormData(dialog.querySelector("form"));
+    for (const n of ["qty", "weight", "simIncomingWeight", "manualReason"])
+      if (data.has(n))
+        receivingFormState[n === "simIncomingWeight" ? "simWeight" : n] =
+          String(data.get(n) || "");
+    receivingFormState.physical = !!data.get("physical");
+    receivingFormState.materials = !!data.get("materials");
+    const result = Sevago.Receiving.evaluate(
+      state,
+      bag(receivingBagId),
+      receivingFormState,
+    );
+    $("#receiving-delta").textContent =
+      result.delta === null
+        ? "—"
+        : (result.delta > 0 ? "+" : "") +
+          result.delta.toFixed(result.policy.precision) +
+          " " +
+          result.policy.unit;
+    $("#receiving-result").classList.toggle("is-valid", result.ok);
+    $("#receiving-result").innerHTML = result.ok
+      ? "Đủ điều kiện tiếp nhận · Chưa IN"
+      : result.messages.map((m) => "<p>" + esc(m) + "</p>").join("");
+    $("#confirm-receive").disabled = !result.ok;
+    receivingDrafts[receivingBagId] = receivingFormState;
   }
   function incomingScan(code) {
     try {
-      const b = bag(code);
-      if (!b) throw Error("Không tìm thấy Bag " + code + ".");
-      incomingReceive(code);
+      if (receivingBagId) {
+        if (code !== receivingBagId)
+          throw Error(
+            "Đang kiểm tra Bag " +
+              receivingBagId +
+              ". Quay lại danh sách chờ nhận để chọn Bag khác.",
+          );
+        receivingFormState.code = code;
+        receivingFormState.verification = "barcode";
+        $("#receiving-code-result").textContent = "Đã đối chiếu mã từ Barcode";
+        updateReceiving();
+        return;
+      }
+      const target = Sevago.Receiving.incoming(state).find(
+        (b) => b.id === code,
+      );
+      if (!target)
+        throw Error(
+          "Mã không thuộc danh sách Bag chờ nhận trong phạm vi công nhân.",
+        );
+      incomingReceive(code, true);
     } catch (e) {
       error(e.message);
     }
   }
   function incomingScanForm() {
     showDrawer(
-      "Quét Bag chờ nhận",
+      "Quét Bag vật lý",
       field(
         "Mã Bag",
         "code",
@@ -5826,21 +7453,91 @@ Sevago.Execution = (() => {
         "text",
         'data-keyboard="code" required maxlength="30"',
       ) +
-        '<p class="sub">Quét hoặc nhập mã chỉ mở bước kiểm tra, không tự IN.</p>',
-      btn("Danh sách chờ nhận", "incoming") + submit("Kiểm tra Bag"),
+        '<p class="sub">Quét mã chỉ mở bước kiểm tra, không tự IN hoặc ON.</p>',
+      btn("Quay lại", "incoming") + submit("Kiểm tra Bag"),
       "incoming-scan",
       selectedId,
       "incoming-scan",
     );
   }
   function receive() {
-    const b = bag();
-    showDialog(
-      "Kiểm tra và nhận Bag · IN",
-      context(b) +
-        `<p class="context-note">Đầu vào lấy từ OUT công đoạn trước. Công nhân kiểm đếm lại. Nếu lệch, gửi yêu cầu kiểm tra.</p><div class="fields">${field("Số lượng kiểm đếm *", "qty", b.qty, "number", 'min="1" step="1" required data-unit="chiếc"')}${field("Trọng lượng IN *", "weight", grams(b.previousWeight), "number", 'min="0.001" step="0.001" required data-unit="g"')}</div>`,
-      btn("Từ chối IN", "reject") + submit("Xác nhận IN"),
-      "receive",
+    incomingReceive(selectedId);
+  }
+  function onQcAssignment(record) {
+    if (busy) {
+      pendingAssignments.push(record);
+      return;
+    }
+    applyAssignment(record);
+  }
+  function applyAssignment(record) {
+    if (state.bags.some((b) => b.id === record.id)) return;
+    state.bags.push(record);
+    state.revision++;
+    save();
+    refreshAssignmentUI();
+    toast("QC phân công thêm Bag " + record.id + " · Chưa IN.");
+  }
+  function flushAssignments() {
+    const queued = pendingAssignments.splice(0);
+    for (const record of queued) applyAssignment(record);
+  }
+  function refreshAssignmentUI() {
+    const count = Sevago.Receiving.incoming(state).length;
+    document
+      .querySelectorAll(".receive-count")
+      .forEach((el) => (el.textContent = count));
+    const header = app.querySelector("[data-action=incoming]");
+    header?.setAttribute("aria-label", "Nhận thêm Bag · " + count);
+    if (drawerState?.kind === "incoming-list") {
+      dialog.querySelector(".incoming-bags").innerHTML = incomingRows();
+      dialog.querySelector("#dialog-title").textContent = "Chờ nhận · " + count;
+    }
+    dialog
+      .querySelectorAll(".receiving-incoming-count")
+      .forEach((el) => (el.textContent = count + " Bag chờ nhận"));
+    if (view === "list") {
+      if ($("#bag-rows")) $("#bag-rows").innerHTML = rowsHtml();
+      const counts = {
+        all: assigned().length,
+        in: count,
+        waiting: assigned().filter((b) => b.state === "ready").length,
+        active: assigned().filter((b) => Core.bagGroup(b) === "active").length,
+        off: assigned().filter((b) => b.state === "off").length,
+        out: assigned().filter((b) => b.state === "out").length,
+      };
+      for (const [k, n] of Object.entries(counts)) {
+        const el = app.querySelector(`[data-filter="${k}"] .tab-count`);
+        if (el) el.textContent = n;
+      }
+      if ($("#visible-count")) $("#visible-count").textContent = visibleCount();
+    }
+  }
+  function receivingReject() {
+    const target = bag(receivingBagId);
+    if (!target) return;
+    updateReceiving();
+    showDrawer(
+      "Chưa đủ điều kiện nhận",
+      context(target) +
+        '<p class="context-note">Sử dụng yêu cầu kiểm tra / từ chối IN hiện có. Bag này chưa được IN, Bag đang sản xuất tiếp tục giữ nguyên.</p>' +
+        choices("reason", [
+          "Sai số lượng",
+          "Sai trọng lượng",
+          "Sai mã Bag",
+          "Nguyên liệu không đúng",
+          "Khác",
+        ]) +
+        noteField(),
+      btn(
+        "Quay lại kiểm tra",
+        "receiving-return",
+        "",
+        `data-id="${target.id}"`,
+      ) + submit("Gửi yêu cầu kiểm tra"),
+      "receiving-reject",
+      target.id,
+      "incoming-reject",
     );
   }
   function showStart() {
@@ -5855,21 +7552,100 @@ Sevago.Execution = (() => {
       "start",
     );
   }
+  // Pause Action Center: choose reason or business task → confirm PAUSE →
+  // the existing form for that task opens. Resume stays a manual worker action.
   function showPause() {
-    showDialog(
-      "Tạm dừng gia công",
-      context(bag()) +
-        choices("reason", [
-          "Nghỉ giữa ca",
-          "Chờ nguyên liệu",
-          "Chờ QC",
-          "Sự cố máy",
-          "Khác",
-        ]) +
+    const b = bag(),
+      paused = b.state === "pause";
+    if (!["on", "pause"].includes(b.state))
+      throw Error("Chỉ lựa chọn tác vụ khi đang ON hoặc PAUSE.");
+    const tasks = b.pauseSession?.tasks || [];
+    showDrawer(
+      paused
+        ? "Thao tác trong phiên PAUSE"
+        : "Tạm dừng · Chọn lý do / nghiệp vụ",
+      context(b) +
+        `<p class="context-note">${paused ? "Bag vẫn đang PAUSE. Mở hoặc đổi tác vụ không tạo phiên dừng mới." : "Chỉ mở form sau khi xác nhận PAUSE đã lưu thành công."}</p>${paused && tasks.length ? `<div class="pause-task-history">${tasks.map((t) => `<p>${esc(t.label)} · ${esc({ draft: "Chưa hoàn thành", submitted: "Đã gửi yêu cầu", completed: "Hoàn tất", rejected: "Yêu cầu bị từ chối" }[t.status] || t.status)}</p>`).join("")}</div>` : ""}` +
+        Sevago.Execution.pauseCenter(executionContext()) +
         noteField(),
-      cancel() + submit("Xác nhận tạm dừng"),
-      "pause",
+      cancel() + submit(paused ? "Mở tác vụ" : "Xác nhận PAUSE"),
+      paused ? "pause-task" : "pause",
+      b.id,
+      "pause-center",
     );
+  }
+  function capturePauseDraft() {
+    if (!pauseFormContext) return;
+    const b = bag(pauseFormContext.bagId),
+      t = b?.pauseSession?.tasks.find((t) => t.id === pauseFormContext.taskId);
+    if (!t || t.status !== "draft") return;
+    const form = dialog.querySelector("form");
+    if (!form) return;
+    t.draft = {};
+    for (const input of form.querySelectorAll("input[name],textarea[name]"))
+      t.draft[input.name] =
+        input.type === "checkbox" ? input.checked : input.value;
+    save();
+  }
+  function syncMaterialFields(id) {
+    const m = Mock.materials.find((m) => m.id === id);
+    if (!m || !$("#material-meta")) return;
+    $("#material-meta").textContent = `${m.unit} · ${m.purity} · ${m.color}`;
+    const n = dialog.querySelector("[name=amount]");
+    if (n) {
+      n.step = m.unit === "g" ? "0.001" : "1";
+      n.min = m.unit === "g" ? "0.001" : "1";
+      n.dataset.unit = m.unit;
+    }
+  }
+  function restorePauseDraft() {
+    if (!pauseFormContext) return;
+    const b = bag(pauseFormContext.bagId),
+      t = b?.pauseSession?.tasks.find((t) => t.id === pauseFormContext.taskId);
+    for (const [name, value] of Object.entries(t?.draft || {})) {
+      const el = dialog.querySelector(`[name="${name}"]`);
+      if (!el) continue;
+      if (el.type === "checkbox") el.checked = !!value;
+      else el.value = value;
+      if (el.type === "hidden")
+        el.closest(".choice-group")
+          ?.querySelectorAll("[data-action=choice]")
+          .forEach((x) =>
+            x.setAttribute("aria-pressed", x.dataset.value === value),
+          );
+    }
+    const material = dialog.querySelector("[name=material]");
+    if (material) syncMaterialFields(material.value);
+  }
+  async function openPauseBusiness(actionId) {
+    const b = bag();
+    if (b.state !== "pause")
+      throw Error("Nghiệp vụ chỉ mở sau khi PAUSE được lưu.");
+    const t = Sevago.Pause.task(b);
+    if (!t) return;
+    if (t.requestId && ["submitted", "rejected"].includes(t.status)) {
+      requestDetail(t.requestId);
+      return;
+    }
+    const option = Sevago.Pause.option(state, b, actionId);
+    if (!option.form) return;
+    const ctx = { bagId: b.id, taskId: t.id, sessionId: b.pauseSession.id };
+    if (["weigh", "mc-weigh"].includes(actionId)) {
+      showWeigh();
+      if (actionId === "mc-weigh") {
+        dialog.querySelector("[name=weightType]").value = "mc";
+        dialog
+          .querySelectorAll("[data-value]")
+          .forEach((x) =>
+            x.setAttribute("aria-pressed", x.dataset.value === "mc"),
+          );
+      }
+    } else if (actionId === "broken-request")
+      newRequest("issue", "Sản phẩm lỗi");
+    else if (actionId === "machine-issue") newRequest("issue", "Sự cố máy");
+    else newRequest(actionId);
+    pauseFormContext = ctx;
+    restorePauseDraft();
   }
   function showFinish() {
     const b = bag();
@@ -5887,16 +7663,23 @@ Sevago.Execution = (() => {
   }
   function showWeigh() {
     const b = bag();
+    if (b.state === "on")
+      throw Error("Xác nhận PAUSE trước khi cân kiểm tra trong lúc sản xuất.");
     scale = { stable: false, tared: false, value: null, source: "mock-scale" };
-    const type = b.state === "off" ? "output" : "input";
+    const type = b.state === "off" ? "output" : "process";
+    if (b.state === "in") {
+      receive();
+      return;
+    }
     showDialog(
       "Cân Bag",
       context(b) +
         choices(
           "weightType",
           [
-            ["input", "Đầu vào"],
-            ["output", "Đầu ra"],
+            ...(b.state === "off"
+              ? [["output", "Đầu ra"]]
+              : [["process", "Cân kiểm tra"]]),
             ["residual", "Nguyên liệu dư"],
             ["recovery", "Thu hồi"],
             ...(can("mcWeigh") ? [["mc", "Cân MC"]] : []),
@@ -5937,6 +7720,8 @@ Sevago.Execution = (() => {
     );
   }
   function newRequest(type, reason = "") {
+    if (bag().state === "on")
+      throw Error("Xác nhận PAUSE trước khi mở nghiệp vụ trong lúc sản xuất.");
     if (!can("request")) {
       error("Chưa được cấp quyền gửi yêu cầu.");
       return;
@@ -5952,7 +7737,7 @@ Sevago.Execution = (() => {
               type === "solder" ? "SOLDER-18K" : Mock.materials[0].id,
             )}<div class="fields">${field("Số lượng / Trọng lượng *", "amount", "", "number", type === "solder" ? 'min="0.001" step="0.001" required data-unit="g"' : 'min="1" step="1" required data-unit="viên"')}<div class="field"><label>Đơn vị · Hàm lượng · Màu</label><p id="material-meta">${type === "solder" ? "g · 18K · Vàng" : "viên · Không áp dụng · Trắng"}</p></div></div>`
           : "") +
-        `<p class="choice-heading">Lý do</p>${choices("reason", type === "reject" ? ["Sai số lượng", "Sai trọng lượng", "Sai mã sản phẩm", "Khác"] : material ? ["Thiếu nguyên liệu", "Nguyên liệu lỗi", "Bổ sung sản xuất", "Khác"] : Mock.reasons, reason)}${noteField()}${type === "issue" && ["on", "ready", "setup"].includes(bag().state) ? '<label class="check"><input type="checkbox" name="block">Cần dừng Bag và chờ bộ phận phụ trách xử lý</label>' : ""}<p class="sub">Thông tin Worker, Seat, Bag, MO, Item và công đoạn được điền sẵn. Tách Bag / điều chuyển / hàng hồi chỉ gửi yêu cầu.</p>`,
+        `<p class="choice-heading">Lý do</p>${choices("reason", type === "reject" ? ["Sai số lượng", "Sai trọng lượng", "Sai mã sản phẩm", "Khác"] : material ? ["Thiếu nguyên liệu", "Nguyên liệu lỗi", "Bổ sung sản xuất", "Khác"] : Mock.reasons, reason)}${noteField()}${type === "issue" && ["on", "ready", "setup", "pause"].includes(bag().state) ? '<label class="check"><input type="checkbox" name="block">Cần dừng Bag và chờ bộ phận phụ trách xử lý</label>' : ""}<p class="sub">Thông tin Worker, Seat, Bag, MO, Item và công đoạn được điền sẵn. Tách Bag / điều chuyển / hàng hồi chỉ gửi yêu cầu.</p>`,
       cancel() + submit("Gửi yêu cầu"),
       "request-" + type,
       true,
@@ -5978,14 +7763,20 @@ Sevago.Execution = (() => {
   }
   function releaseRequest(r) {
     const b = bag(r.bagId);
+    Sevago.Pause.syncRequest(b, r);
     if (b.blockingRequest === r.id) {
       const previous = b.beforePending || "in";
       stopPause(b);
-      transition(
-        b,
-        previous === "on" ? "pause" : previous,
-        "Đã xử lý yêu cầu " + r.id + " · Chờ công nhân tiếp tục",
-      );
+      if (previous === "in" && !b.receivedAt) {
+        Core.validateState(state, b, "in");
+        b.state = "in";
+        event(b, "Đã xử lý yêu cầu " + r.id + " · Chờ kiểm tra lại trước IN");
+      } else
+        transition(
+          b,
+          previous === "on" ? "pause" : previous,
+          "Đã xử lý yêu cầu " + r.id + " · Chờ công nhân tiếp tục",
+        );
       if (b.state === "pause") {
         b.pauseSince = Date.now();
         b.reason = "Yêu cầu đã xử lý · Chờ tiếp tục";
@@ -6019,7 +7810,7 @@ Sevago.Execution = (() => {
   function showDemo() {
     showDialog(
       "Chế độ thử nghiệm",
-      `<p class="context-note">36 Bag trong registry · 30 Bag thuộc NV001 · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div><h3>Nạp tình huống cho Bag 381746438</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
+      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${qcButton()}<h3>Nạp tình huống cho Bag 381746438</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
       btn("Đóng", "close"),
       "",
       true,
@@ -6061,10 +7852,25 @@ Sevago.Execution = (() => {
         "reject",
       ];
       if (guarded.includes(a)) Core.assertBag(state, b, "execute");
+      if (
+        b?.state === "on" &&
+        [
+          "weigh",
+          "return",
+          "material",
+          "solder",
+          "issue",
+          "machine-issue",
+          "broken-request",
+          "mc-weigh",
+          "more",
+        ].includes(a)
+      )
+        throw Error("Chọn Tạm dừng và xác nhận PAUSE trước khi mở nghiệp vụ.");
       switch (a) {
         case "more":
           showDrawer(
-            "Thêm tác vụ",
+            b?.state === "pause" ? "Thao tác khác" : "Tác vụ khác",
             Sevago.Execution.more(executionContext()),
             btn("Đóng", "close"),
             "",
@@ -6091,37 +7897,81 @@ Sevago.Execution = (() => {
                 : "smooth",
             });
           break;
+        case "receiving-visual":
+          receivingFormState.code = receivingBagId;
+          receivingFormState.verification = "visual";
+          $("#receiving-code-result").textContent = "Đã đối chiếu mã bằng mắt";
+          updateReceiving();
+          break;
+        case "incoming-manual": {
+          const target = bag(receivingBagId),
+            p = Sevago.Receiving.policy(state, target);
+          if (!can("manualWeight") || !p.manualAllowed || p.requireScale)
+            throw Error("Không có quyền nhập cân thủ công.");
+          receivingFormState.source = "manual";
+          receivingFormState.reading = null;
+          dialog.querySelector("[name=weight]").readOnly = false;
+          $("#incoming-manual-reason").hidden = false;
+          $("#incoming-scale-status").textContent =
+            "Nhập thủ công · Bắt buộc lý do";
+          updateReceiving();
+          break;
+        }
         case "incoming-tare":
           await Services.scale.tare(state);
-          incomingWeight = { stable: false, tared: true, value: null };
+          receivingFormState.tared = true;
+          receivingFormState.reading = null;
+          receivingFormState.source = "scale";
+          receivingFormState.weight = "";
+          receivingFormState.manualReason = "";
+          if (dialog.querySelector("[name=manualReason]"))
+            dialog.querySelector("[name=manualReason]").value = "";
+          $("#incoming-manual-reason").hidden = true;
+          dialog.querySelector("[name=weight]").value = "";
+          dialog.querySelector("[name=weight]").readOnly = true;
           $("#incoming-scale-status").textContent =
             "Đã TARE · Đặt Bag lên cân rồi đọc.";
+          updateReceiving();
           break;
         case "incoming-read": {
-          if (!incomingWeight.tared) throw Error("TARE trước khi đọc cân IN.");
-          const target = bag(modalBagId),
-            op = Core.operation(state, target),
-            value = Core.numeric(
-              dialog.querySelector("[name=simIncomingWeight]").value,
-              { min: 10 ** -op.weightPrecision, precision: op.weightPrecision },
-            ),
-            ctx = modalBagId;
+          if (!receivingFormState.tared)
+            throw Error("TARE trước khi đọc cân IN.");
+          const targetId = receivingBagId,
+            p = Sevago.Receiving.policy(state, bag(targetId)),
+            value = Core.numeric(receivingFormState.simWeight, {
+              min: 0,
+              precision: p.precision,
+            });
           el.disabled = true;
+          receivingFormState.reading = null;
+          updateReceiving();
           $("#incoming-scale-status").textContent = "Đang chờ cân ổn định…";
           try {
             const reading = await Services.scale.read(state, value);
-            if (modalBagId !== ctx || !$("#incoming-scale-status")) break;
-            incomingWeight = { ...incomingWeight, ...reading };
-            dialog.querySelector("[name=weight]").value = value.toFixed(
-              op.weightPrecision,
-            );
+            if (receivingBagId !== targetId) break;
+            receivingFormState.reading = reading;
+            receivingFormState.source = "scale";
+            receivingFormState.weight = reading.value.toFixed(p.precision);
+            dialog.querySelector("[name=weight]").value =
+              receivingFormState.weight;
+            dialog.querySelector("[name=weight]").readOnly = true;
             $("#incoming-scale-status").textContent =
-              "Cân IN ổn định · Mô phỏng";
+              "Ổn định · Dữ liệu cân mô phỏng";
+            updateReceiving();
           } finally {
             if (el.isConnected) el.disabled = false;
           }
           break;
         }
+        case "qc-assign":
+          await Services.qc.assign(state, worker());
+          break;
+        case "receiving-reject":
+          receivingReject();
+          break;
+        case "receiving-return":
+          incomingReceive(el.dataset.id);
+          break;
         case "broken-request":
           Core.assertBag(state, b, "execute");
           if (!Sevago.Execution.allowed(executionContext(), a))
@@ -6272,9 +8122,15 @@ Sevago.Execution = (() => {
         case "pause":
           if (b.state === "on") showPause();
           break;
+        case "pause-actions":
+          showPause();
+          break;
         case "resume":
+          Sevago.Pause.assertResume(state, b);
           if (b.state === "pause")
             await commit(() => {
+              Sevago.Pause.assertResume(state, b);
+              if (b.pauseSession) b.pauseSession.endedAt = Date.now();
               stopPause(b);
               b.runSince = Date.now();
               transition(b, "on", "Tiếp tục gia công · ON");
@@ -6294,10 +8150,15 @@ Sevago.Execution = (() => {
         case "material":
         case "solder":
         case "issue":
-        case "reject":
-          if (a === "reject" && b.state !== "in")
-            throw Error("Chỉ từ chối IN trước khi nhận.");
           newRequest(a);
+          break;
+        case "reject":
+          if (b.state !== "in") throw Error("Chỉ từ chối IN trước khi nhận.");
+          receivingBagId = b.id;
+          receivingFormState =
+            receivingDrafts[b.id] ||
+            Sevago.Receiving.create(b, Sevago.Receiving.policy(state, b));
+          receivingReject();
           break;
         case "machine-issue":
           newRequest("issue", "Sự cố máy");
@@ -6314,20 +8175,13 @@ Sevago.Execution = (() => {
           group
             .querySelectorAll("button")
             .forEach((x) => x.setAttribute("aria-pressed", x === el));
-          if (input.name === "material") {
-            const m = Mock.materials.find((m) => m.id === input.value);
-            $("#material-meta").textContent =
-              `${m.unit} · ${m.purity} · ${m.color}`;
-            const n = dialog.querySelector("[name=amount]");
-            n.step = m.unit === "g" ? "0.001" : "1";
-            n.min = m.unit === "g" ? "0.001" : "1";
-            n.dataset.unit = m.unit;
-          }
+          if (input.name === "material") syncMaterialFields(input.value);
           if (input.name === "weightType") {
             scale.stable = false;
             $("#scale-status").textContent =
               "Loại cân đã đổi · Đọc lại cân trước khi lưu";
           }
+          capturePauseDraft();
           break;
         }
         case "tare":
@@ -6412,6 +8266,7 @@ Sevago.Execution = (() => {
                 r.result = "Đã xử lý · Phản hồi mẫu";
                 if (r.status === "done") releaseRequest(r);
               } else throw Error("Trạng thái yêu cầu đã thay đổi.");
+              Sevago.Pause.syncRequest(bag(r.bagId), r);
               event(bag(r.bagId), r.id + " · " + requestStatus[r.status]);
             },
             "Đã lưu phản hồi mẫu.",
@@ -6530,6 +8385,35 @@ Sevago.Execution = (() => {
           closeDialog();
           render();
           break;
+        case "receiving-case":
+        case "receiving-assigned-case":
+          await commit(
+            () => {
+              const rows = Mock.receivingCase(
+                state,
+                worker(),
+                a === "receiving-assigned-case",
+              );
+              state.bags = state.bags
+                .filter((x) => x.ownerId !== worker().id)
+                .concat(rows);
+              state.requests = state.requests.filter(
+                (r) => r.workerId !== worker().id,
+              );
+              state.settings.maxReceivedBags = 10;
+              state.settings.demoMultiIn = true;
+              state.currentId =
+                rows.find((b) => b.state === "on")?.id || rows[0].id;
+              state.activeExecutionBagId =
+                rows.find((b) => b.state === "on")?.id || null;
+              selectedId = state.currentId;
+              receivingDrafts = {};
+              view = "work";
+            },
+            "Đã nạp ca QC mô phỏng.",
+            { local: true, guard: false },
+          );
+          break;
         case "scenario":
           await commit(
             () => {
@@ -6619,6 +8503,7 @@ Sevago.Execution = (() => {
       state.currentId =
         Core.active(state)?.id || assigned().find((b) => b.state !== "out")?.id;
       selectedId = state.currentId;
+      state.activeExecutionBagId = Core.active(state)?.id || null;
       save();
       closeDialog();
       view = "list";
@@ -6703,51 +8588,69 @@ Sevago.Execution = (() => {
         incomingScan(value("code"));
         return;
       }
-      if (type === "incoming-receive") {
+      if (type === "receiving-reject") {
         const target = bag(modalBagId),
-          op = Core.operation(state, target);
-        Core.assertReceive(state, target);
-        const qty = Core.numeric(value("qty"), { integer: true, min: 1 }),
-          weight = Core.numeric(value("weight"), {
-            min: 10 ** -op.weightPrecision,
-            precision: op.weightPrecision,
-          });
-        if (!data.get("physical"))
-          throw Error("Xác nhận bạn đã nhận Bag vật lý.");
-        if (qty !== target.qty || weight !== target.previousWeight)
+          reason = value("reason");
+        Core.assertBag(state, target, "view");
+        if (target.state !== "in" || !can("request"))
           throw Error(
-            "Có sai lệch với dữ liệu bàn giao. Chưa nhận Bag; cần MC kiểm tra.",
+            "Không được gửi yêu cầu từ chối nhận ở trạng thái hiện tại.",
           );
-        if (
-          op.requireInScale &&
-          (!incomingWeight.stable ||
-            state.devices.scale !== "connected" ||
-            incomingWeight.value !== weight)
-        )
-          throw Error("Cân IN chưa ổn định hoặc mất kết nối.");
+        if (!reason || (reason === "Khác" && !value("note")))
+          throw Error("Chọn lý do, lý do khác cần ghi chú.");
         await commit(
           () => {
-            Core.assertReceive(state, target);
-            Core.validateState(state, target, "ready");
-            target.receivedQty = qty;
-            target.input = weight;
-            target.receivedAt = Date.now();
-            target.state = "ready";
-            if (op.requireInScale)
-              target.weights.push({
-                type: "input",
-                value: weight,
-                source: "mock-scale",
-                at: Date.now(),
-                workerId: worker().id,
-              });
-            event(
-              target,
-              "Nhận Bag · IN · " + qty + " chiếc · Quick Receive demo",
-            );
+            const r = {
+              id: "YC-" + String(state.nextRequest++).padStart(3, "0"),
+              workerId: worker().id,
+              bagId: target.id,
+              type: "reject",
+              title: requestNames.reject,
+              reason,
+              note: value("note"),
+              at: Date.now(),
+              status: "waiting",
+              block: true,
+            };
+            state.requests.push(r);
+            Core.validateState(state, target, "pending");
+            target.beforePending = "in";
+            target.state = "pending";
+            target.reason = reason;
+            target.blockingRequest = r.id;
+            event(target, "Từ chối IN · " + r.id + " · " + reason);
           },
-          "Đã nhận Bag " + target.id + " · Chờ làm. Bag hiện tại giữ nguyên.",
-          { guard: () => Core.assertReceive(state, bag(modalBagId)) },
+          "Đã gửi yêu cầu kiểm tra. Bag chưa IN.",
+          { guard: () => Core.assertBag(state, bag(modalBagId), "view") },
+        );
+        return;
+      }
+      if (type === "incoming-receive") {
+        updateReceiving();
+        const target = bag(receivingBagId),
+          draft = receivingFormState,
+          checked = Sevago.Receiving.evaluate(state, target, draft);
+        if (!checked.ok) throw Error(checked.messages.join(" "));
+        const id = target.id;
+        await commit(
+          () => {
+            Sevago.Receiving.apply(state, target, draft);
+            delete receivingDrafts[id];
+          },
+          "Đã IN Bag " + id + " · Đã nhận, chờ làm.",
+          {
+            guard: () => Core.assertReceive(state, bag(id)),
+            afterSuccess: () => {
+              showDrawer(
+                "Đã nhận Bag " + id,
+                '<p class="context-note success">Đã lưu IN thành công. Bag mới chờ làm, chưa ON. Bag đang sản xuất giữ nguyên trạng thái và Timer.</p>',
+                btn("Nhận tiếp Bag khác", "incoming") + btn("Đóng", "close"),
+                "",
+                selectedId,
+                "incoming-success",
+              );
+            },
+          },
         );
         return;
       }
@@ -6756,21 +8659,7 @@ Sevago.Execution = (() => {
       const b = bag();
       Core.assertBag(state, b, "execute");
       if (type === "receive") {
-        Core.assertReceive(state, b);
-        if (b.state !== "in")
-          throw Error("Bag đã nhận hoặc trạng thái đã đổi.");
-        const qty = Core.numeric(value("qty"), { integer: true, min: 1 }),
-          weight = Core.numeric(value("weight"), { min: 0.001 });
-        if (qty !== b.qty || weight !== b.previousWeight)
-          throw Error(
-            "Có sai lệch với số bàn giao mẫu. Gửi Từ chối IN để MC kiểm tra trước khi nhận.",
-          );
-        await commit(() => {
-          b.receivedQty = qty;
-          b.input = weight;
-          b.receivedAt = Date.now();
-          transition(b, "ready", "Nhận Bag · IN · " + qty + " chiếc");
-        }, "Đã nhận Bag · IN.");
+        throw Error("Tiếp nhận Bag qua Drawer kiểm tra và cân IN.");
       } else if (type === "start") {
         if (b.state !== "ready") throw Error("Bag chưa sẵn sàng ON.");
         await commit(() => {
@@ -6783,16 +8672,31 @@ Sevago.Execution = (() => {
             transition(b, "on", "Bắt đầu gia công · ON");
           }
         }, "Đã bắt đầu.");
-      } else if (type === "pause") {
-        const reason = value("reason");
-        if (!reason || (reason === "Khác" && !value("note")))
-          throw Error("Chọn lý do; lý do khác cần ghi chú.");
-        await commit(() => {
-          stopRunning(b);
-          b.reason = reason + (value("note") ? " · " + value("note") : "");
-          b.pauseSince = Date.now();
-          transition(b, "pause", "Tạm dừng · " + b.reason);
-        }, "Đã tạm dừng.");
+      } else if (type === "pause" || type === "pause-task") {
+        const id = value("pauseAction"),
+          option = Sevago.Pause.option(state, b, id),
+          note = value("note");
+        if (id === "other" && !note) throw Error("Lý do khác cần ghi chú.");
+        if (type === "pause" && b.state !== "on")
+          throw Error("Bag đã đổi trạng thái, không tạo trùng PAUSE.");
+        if (type === "pause-task" && b.state !== "pause")
+          throw Error("Bag không ở PAUSE.");
+        await commit(
+          () => {
+            if (type === "pause") {
+              stopRunning(b);
+              b.reason = option.label + (note ? " · " + note : "");
+              b.pauseSince = Date.now();
+              transition(b, "pause", "Tạm dừng · " + b.reason);
+              Sevago.Pause.ensure(b);
+            }
+            Sevago.Pause.choose(state, b, id, note);
+          },
+          "Đã ghi nhận " +
+            (type === "pause" ? "PAUSE" : "tác vụ trong phiên PAUSE") +
+            ".",
+          { afterSuccess: () => openPauseBusiness(id) },
+        );
       } else if (type === "finish") {
         const good = Core.numeric(value("good"), {
             integer: true,
@@ -6822,6 +8726,15 @@ Sevago.Execution = (() => {
         const kind = value("weightType");
         if (kind === "mc" && !can("mcWeigh"))
           throw Error("Không có quyền xác thực cân MC.");
+        if (kind === "input")
+          throw Error("Cân đầu vào thuộc quy trình tiếp nhận IN.");
+        if (b.state === "on")
+          throw Error("Cần xác nhận PAUSE trước nghiệp vụ cân kiểm tra.");
+        if (
+          b.state === "pause" &&
+          !["process", "residual", "recovery", "mc"].includes(kind)
+        )
+          throw Error("Loại cân không thuộc nghiệp vụ PAUSE.");
         if (kind === "output" && b.state !== "off")
           throw Error(
             "Cân đầu ra để bàn giao chỉ được lưu sau OFF trong luồng mẫu.",
@@ -6842,6 +8755,8 @@ Sevago.Execution = (() => {
             workerId: worker().id,
           };
           b.weights.push(w);
+          if (b.state === "pause")
+            Sevago.Pause.finish(b, { kind: "weight", at: w.at });
           if (kind === "output")
             b.weighing = { output: scale.value, at: w.at, source: w.source };
           event(
@@ -6895,10 +8810,12 @@ Sevago.Execution = (() => {
             block: rt === "reject" || !!data.get("block"),
           };
           state.requests.push(r);
+          if (b.state === "pause") Sevago.Pause.request(b, r);
           event(b, "Tạo " + r.id + " · " + r.title + " · " + reason);
           if (r.block) {
             if (b.blockingRequest) throw Error("Bag đã có yêu cầu chặn.");
             b.beforePending = b.state;
+            if (b.state === "pause") stopPause(b);
             stopRunning(b);
             if (b.state === "setup") stopSetup(b);
             b.pauseSince = Date.now();
@@ -6934,6 +8851,9 @@ Sevago.Execution = (() => {
     }
   });
   document.addEventListener("input", (e) => {
+    if (e.target.closest("[data-form=incoming-receive]")) updateReceiving();
+    if (e.target.closest('[data-form^="request-"],[data-form=weigh]'))
+      capturePauseDraft();
     if (e.target.id === "bag-search") {
       query = e.target.value;
       state.ui.query = query;
@@ -6941,14 +8861,16 @@ Sevago.Execution = (() => {
       save();
       $("#bag-rows")?.replaceChildren();
       if ($("#bag-rows")) $("#bag-rows").innerHTML = rowsHtml();
-      $("#visible-count").textContent =
-        filtered().length + " Bag hiển thị · Chạm dòng để mở";
+      if ($("#visible-count")) $("#visible-count").textContent = visibleCount();
+      const clear = $("[data-action=clear-search]");
+      if (clear) clear.hidden = !query;
     }
     if (e.target.name === "simIncomingWeight") {
-      incomingWeight.stable = false;
+      if (receivingFormState) receivingFormState.reading = null;
       if ($("#incoming-scale-status"))
         $("#incoming-scale-status").textContent =
           "Giá trị đã đổi · Đọc lại cân IN.";
+      updateReceiving();
     }
     if (e.target.name === "simWeight" && $("#scale-status")) {
       scale.stable = false;
@@ -6980,6 +8902,11 @@ Sevago.Execution = (() => {
     e.preventDefault();
     closeDialog();
   });
+  document.addEventListener("change", (e) => {
+    if (e.target.closest("[data-form=incoming-receive]")) updateReceiving();
+    else capturePauseDraft();
+  });
+  Services.qc.subscribe(onQcAssignment);
   const scanner = new Services.HidScannerAdapter(scan);
   scanner.connect();
   for (const kind of ["pointerdown", "keydown"])
