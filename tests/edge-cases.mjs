@@ -1,18 +1,28 @@
-import { createRequire } from "node:module";
+import { loadPlaywright } from "./playwright.mjs";
 import assert from "node:assert/strict";
-const require = createRequire(
-  process.env.PW_PACKAGE || process.env.TMPDIR + "evon-probe/package.json",
+const { chromium } = loadPlaywright();
+const browser = await chromium.launch(
+  process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {},
 );
-const { chromium } = require("playwright");
-const browser = await chromium.launch();
 const page = await browser.newPage({
   viewport: { width: 1024, height: 600 },
   hasTouch: true,
 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-const click = async (action) =>
-  page.locator(`[data-action=${action}]`).first().click();
+const click = async (action) => {
+  if (
+    action === "requests" &&
+    (await page.locator("[data-action=requests]").count()) === 0
+  )
+    await page.locator("[data-action=account]").click();
+  if (
+    ["issue", "solder", "machine-issue"].includes(action) &&
+    (await page.locator(`[data-action=${action}]`).count()) === 0
+  )
+    await page.locator("[data-action=more]").click();
+  await page.locator(`[data-action=${action}]`).first().click();
+};
 const sleep = (ms) => page.waitForTimeout(ms);
 await page.goto(process.env.APP_URL || "http://127.0.0.1:4173/");
 await page.evaluate(() => localStorage.clear());
@@ -54,7 +64,7 @@ await page.keyboard.type("381746438", { delay: 8 });
 await page.keyboard.press("Enter");
 assert.equal(await page.locator("h1").innerText(), "Bag 381746438");
 assert.match(
-  await page.locator(".work-context>.badge").innerText(),
+  await page.locator(".bag-page-header>.badge").innerText(),
   /Chờ nhận/,
 );
 // Numeric input accepts decimals and hide/cancel preserves or restores intended values.
@@ -115,7 +125,7 @@ assert.equal(await page.locator("h1").innerText(), "Bag 381746438");
 await page.emulateMedia({ reducedMotion: "reduce" });
 assert.equal(
   await page
-    .locator(".flow-node")
+    .locator(".chevron-step")
     .first()
     .evaluate((el) => getComputedStyle(el, "::after").animationName),
   "none",

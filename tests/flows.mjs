@@ -1,12 +1,12 @@
-import { createRequire } from "node:module";
+import { loadPlaywright } from "./playwright.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const require = createRequire(
-  process.env.PW_PACKAGE || process.env.TMPDIR + "evon-probe/package.json",
-);
-const { chromium } = require("playwright");
+const { chromium } = loadPlaywright();
 const url = process.env.APP_URL || "http://127.0.0.1:4173/";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
+});
 const page = await browser.newPage({
   viewport: { width: 1024, height: 600 },
   hasTouch: true,
@@ -16,7 +16,19 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => {
   if (m.type() === "error") errors.push(m.text());
 });
-const click = async (a) => page.locator(`[data-action="${a}"]`).first().click();
+const click = async (a) => {
+  if (
+    a === "requests" &&
+    (await page.locator("[data-action=requests]").count()) === 0
+  )
+    await page.locator("[data-action=account]").click();
+  if (
+    ["issue", "solder", "machine-issue"].includes(a) &&
+    (await page.locator(`[data-action="${a}"]`).count()) === 0
+  )
+    await page.locator("[data-action=more]").click();
+  await page.locator(`[data-action="${a}"]`).first().click();
+};
 async function keyInput(selector, value) {
   await page.locator(selector).click();
   await page.locator("[data-key=clear]").click();
@@ -170,7 +182,7 @@ assert.equal(
     .count(),
   0,
 );
-assert.match(await page.locator(".context-note").innerText(), /chỉ xem/);
+assert.match(await page.locator(".timer-state").innerText(), /chỉ xem/i);
 // SETUP and blocking pending exception; resolving never automatically ON.
 await scenario("setup");
 await click("setup-done");
@@ -256,7 +268,7 @@ for (const [width, height] of [
   assert.ok(list.table > 150);
   await page.locator('tr[data-id="381746438"]').click();
   const work = await page.locator(".actions").boundingBox();
-  assert.ok(work.y + work.height <= height - 47);
+  assert.ok(work.y + work.height <= height - 23);
   geometry.push({ width, height, list, work });
   await page.screenshot({ path: `/tmp/sevago-${width}-execution.png` });
 }

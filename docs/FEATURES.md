@@ -36,3 +36,7 @@
 - Security hardening, penetration / accessibility audit đầy đủ và thử nghiệm găng tay / thiết bị / mạng thật tại xưởng.
 
 Chỉ khu vực mô phỏng phản hồi mới có nút thay trạng thái request mẫu. Không có nút công nhân trực tiếp phê duyệt, tách Bag, xử lý hàng hồi hoặc điều chuyển vật tư thật.
+
+## Execution V4
+
+Xem [phạm vi V4](EXECUTION_V4.md): bốn quick action, Right Drawer chung, Chevron 4/5 bước read-only, HH:MM:SS, Multi-IN demo không đổi Active Bag, cấu hình theo WC. Adapter và Virtual Keyboard giữ nguyên source.

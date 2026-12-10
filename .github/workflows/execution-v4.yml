@@ -1,0 +1,55 @@
+name: Execution V4 browser checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  execution:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Firefox Linux
+            browser: firefox
+            install: firefox
+            channel: ""
+          - name: Chrome Linux
+            browser: chromium
+            install: chrome
+            channel: chrome
+          - name: Edge Linux
+            browser: chromium
+            install: msedge
+            channel: msedge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sevago-qa" playwright@1.62.1
+          node "$RUNNER_TEMP/sevago-qa/node_modules/playwright/cli.js" install --with-deps ${{ matrix.install }}
+      - name: Run Core and V4 scenarios
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PW_CHANNEL: ${{ matrix.channel }}
+        run: |
+          export PW_PACKAGE="$RUNNER_TEMP/sevago-qa/node_modules/playwright/package.json"
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/sevago-server.log" 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/core.mjs
+          node tests/execution-v4.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: execution-v4-${{ matrix.browser }}-${{ matrix.install }}
+          path: /tmp/sevago-v4-*
+          retention-days: 7

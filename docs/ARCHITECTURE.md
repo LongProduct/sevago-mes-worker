@@ -14,6 +14,8 @@ Giữ stack HTML / CSS / JavaScript thuần của dự án. Không thêm framewo
 | `src/services.js` | Mock MES API bất đồng bộ, mock authentication / scale, HID adapter |
 | `src/keyboard.js` | Một bàn phím dùng chung, numeric / decimal / code / password / text / ký tự Việt |
 | `app.js` | Component render, navigation, transaction orchestration, form nghiệp vụ và hỗ trợ |
+| `src/execution-view.js` | V4 controlled Chevron, surface 50/50, timer, contextual actions, Bag Information |
+| `execution.css` | Scoped execution / Drawer layout, không đổi list / login |
 | `tests/flows.mjs` | Kiểm thử tương tác và responsive bằng Playwright |
 
 ## Component tái sử dụng
@@ -45,3 +47,7 @@ Lưu mốc bắt đầu và thời gian tích lũy thay vì tăng mỗi giây. K
 - Kiosk / Auto Lock → chính sách thật, MDM / OS lockdown, hardening browser và session.
 
 Không có secret hoặc mật khẩu người dùng được lưu vào state. Mật khẩu demo `123456` nằm trong adapter công khai để thử nghiệm; không phải cơ chế bảo mật Production.
+
+## V4
+
+Chi tiết layout, thành phần tái sử dụng, Multi-IN demo và giới hạn dữ liệu thời gian: [EXECUTION_V4.md](EXECUTION_V4.md). UI Drawer dùng `drawerState`, tách khỏi business state; Quick Receive dùng `Core.assertReceive` và cùng transaction / adapter hiện có, không cập nhật Active Bag.

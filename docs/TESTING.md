@@ -36,3 +36,11 @@ Probe UI/UX đã chạy ở 375, 1024, 1280, 1440 và 1920 px, kèm sweep 1440�
 - Chưa kiểm thử chính sách offline, API thật, phân quyền server, kiosk OS, dữ liệu đa ca và độ lệch đồng hồ MES.
 - Chưa có bản State Machine chính thức để xác nhận mọi transition Production.
 - Các kịch bản test xóa LocalStorage của demo tại origin đang chạy. Không chạy vào môi trường thật.
+
+## V4 — 10/12/2026
+
+Bổ sung `tests/execution-v4.mjs` (6 nhóm scenario theo brief) và Core assertions về Multi-IN, giới hạn, quyền, không nới Multi-ON, phân loại thời gian và format 31:01:02. Đã chạy Chromium và Firefox local; Chrome / Firefox / Edge Linux được cấu hình trong workflow `execution-v4.yml`.
+
+Kiểm tra hình học thêm các điều kiện không chồng lấn giữa Product / Metrics và Heading / Timer / Metrics, không chỉ kiểm tra overflow của document. Tại 1024×600, mọi trạng thái IN / ready / SETUP / ON / PAUSE / PENDING / OFF / OUT đều hiển thị đầy đủ thông tin chính và Action Bar.
+
+Ảnh màn danh sách 1024×600 trước/sau refactor có cùng SHA-256 `c1db9e0f32d0af3fe1656818363b8d86c5ce5e184ff032ce7cd74472db1dcafd` khi chụp cùng engine / dữ liệu / thao tác. Bộ kiểm thử hồi quy giữ nguyên các assertions nghiệp vụ; đổi đường truy cập các tác vụ sang Account / Thêm theo UI V4.

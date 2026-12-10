@@ -1,6 +1,6 @@
 # SEVAGO Worker Execution App
 
-**[Mở prototype trên GitHub Pages](https://longproduct.github.io/sevago-mes-worker/)** · [HTML tự chứa](exports/SEVAGO-Worker-Execution-v3.html)
+**[Mở prototype trên GitHub Pages](https://longproduct.github.io/sevago-mes-worker/)** · [HTML tự chứa](exports/SEVAGO-Worker-Execution-v4.html)
 
 Ứng dụng tác nghiệp cảm ứng cho công nhân: danh sách Bag là màn đầu tiên, thực thi từng Bag trên trang riêng. Không sidebar, dashboard riêng hoặc master-detail. Tái sử dụng HTML/CSS/JavaScript và Design Tokens SEVAGO của dự án gốc.
 
@@ -10,7 +10,7 @@
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Mở http://127.0.0.1:4173. Hoặc tải và mở `exports/SEVAGO-Worker-Execution-v3.html` bằng Chrome/Edge; file này có CSS, script và font nhúng, không cần mạng. Browser Fullscreen còn tùy quyền trình duyệt; không phải Kiosk khóa hệ điều hành.
+Mở http://127.0.0.1:4173. Hoặc tải và mở `exports/SEVAGO-Worker-Execution-v4.html` bằng Chrome/Edge; file này có CSS, script và font nhúng, không cần mạng. Browser Fullscreen còn tùy quyền trình duyệt; không phải Kiosk khóa hệ điều hành.
 
 ## Đăng nhập và thử một vòng
 
@@ -25,6 +25,14 @@ Mở http://127.0.0.1:4173. Hoặc tải và mở `exports/SEVAGO-Worker-Executi
 - Device Center cho ngắt / nối lại cân, scanner, mạng, MES và xem adapter mẫu.
 
 Các tài khoản NV002–NV006 chứa từng fixture ON / PAUSE / PENDING / OFF / SETUP tương ứng. Mật khẩu cùng là 123456. NV003–NV006 không có quyền nhập cân tay; `BLOCKED` không có quyền công đoạn. NV001 có nhập cân tay, bắt buộc lý do.
+
+## Execution V4
+
+Màn chi tiết bám ảnh V4: surface hai vùng, Chevron 4/5 bước, timer HH:MM:SS, bốn nút nhanh, Drawer thông tin / Thêm / Nhận Bag và Action Bar cố định. NV001 có Multi-IN **demo** với giới hạn 10 Bag đã nhận chưa OUT; không mở Multi-ON.
+
+- [Chi tiết refactor, component và quy tắc cần BA xác nhận](docs/EXECUTION_V4.md)
+- Kiểm thử V4: `node tests/execution-v4.mjs`; Firefox: `BROWSER=firefox node tests/execution-v4.mjs`.
+- Header / footer compact chỉ áp dụng màn thực thi; màn danh sách và login giữ bố cục cũ.
 
 ## Dữ liệu và quy tắc
 
@@ -55,7 +63,7 @@ node tests/core.mjs
 PW_PACKAGE=/absolute/path/to/package.json node tests/edge-cases.mjs
 ```
 
-Có thể đặt `APP_URL` để thử bản HTTP, GitHub Pages hoặc URL `file:///.../exports/SEVAGO-Worker-Execution-v3.html`. Bộ test xóa LocalStorage của origin đang kiểm thử. Chỉ chạy trên môi trường demo.
+Có thể đặt `APP_URL` để thử bản HTTP, GitHub Pages hoặc URL `file:///.../exports/SEVAGO-Worker-Execution-v4.html`. Bộ test xóa LocalStorage của origin đang kiểm thử. Chỉ chạy trên môi trường demo.
 
 ## Xuất HTML
 
@@ -63,4 +71,4 @@ Có thể đặt `APP_URL` để thử bản HTTP, GitHub Pages hoặc URL `file
 python3 scripts/export_html.py
 ```
 
-Script ghép source hiện tại thành `exports/SEVAGO-Worker-Execution-v3.html`, nhúng font local và license từ thư mục `assets`. Không cần npm build.
+Script ghép source hiện tại thành `exports/SEVAGO-Worker-Execution-v4.html`, nhúng font local và license từ thư mục `assets`. Không cần npm build.

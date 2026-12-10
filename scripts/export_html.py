@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bundle classic scripts, CSS and fonts into an offline file. No runtime dependencies."""
 from pathlib import Path
-import re, html
+import re, html, argparse
 ROOT = Path(__file__).resolve().parent.parent
 source = (ROOT / 'index.html').read_text()
 # Source uses a locally embedded, licensed font bundle.
@@ -23,7 +23,7 @@ if license_text:
     source=source.replace('</body>','<template id="embedded-font-license">'+license_text+'</template>\n</body>')
 assert not re.search(r'<script[^>]+src=',source)
 assert not re.search(r'<link[^>]+rel="stylesheet"',source,re.S)
-output=ROOT/'exports'/'SEVAGO-Worker-Execution-v3.html'
+parser=argparse.ArgumentParser();parser.add_argument('--version',default='v4');args=parser.parse_args();assert re.fullmatch(r'v[0-9]+',args.version);output=ROOT/'exports'/f'SEVAGO-Worker-Execution-{args.version}.html'
 output.parent.mkdir(exist_ok=True)
 output.write_text(source)
 print(str(output))

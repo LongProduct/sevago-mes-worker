@@ -163,32 +163,6 @@
       savedAt: null,
     };
   }
-  function steps(b) {
-    const current = {
-      in: 0,
-      ready: 1,
-      setup: 1,
-      on: 1,
-      pause: 1,
-      pending: b.receivedAt ? 1 : 0,
-      off: 2,
-      out: 3,
-    }[b.state];
-    const paused = ["pause", "pending"].includes(b.state);
-    const moving = !paused && b.state !== "out";
-    return `<ol class="workflow ${paused ? "is-paused" : ""}" data-moving="${moving}" aria-label="Tiến trình Bag · ${esc(labels[b.state])}">${[
-      "Nhận Bag",
-      "Gia công",
-      "Kết thúc",
-      "Bàn giao",
-    ]
-      .map((label, i) => {
-        const done = i < current || b.state === "out";
-        const active = i === current && b.state !== "out";
-        return `<li class="flow-step ${done ? "is-done" : active ? "is-current" : ""}" ${active ? 'aria-current="step"' : ""}><span class="flow-node" aria-hidden="true">${done ? icon("check") : i + 1}</span><span class="flow-label">${label}</span>${i < 3 ? '<span class="flow-link" aria-hidden="true"><i></i></span>' : ""}</li>`;
-      })
-      .join("")}</ol>`;
-  }
   const { Core, Mock, Services, Keyboard } = Sevago;
   let state = Core.load(seed),
     view = "list",
@@ -202,7 +176,9 @@
     toastTimer,
     scale = { stable: false, tared: false, value: null },
     scanAt = 0,
-    lastScan = "";
+    lastScan = "",
+    drawerState = null,
+    incomingWeight = { stable: false, tared: false, value: null };
   const worker = () => Core.worker(state),
     assigned = () => Core.assigned(state),
     bag = (id = selectedId) => state.bags.find((b) => b.id === id);
@@ -230,6 +206,8 @@
   };
   const stopPause = (b) => {
     if (b.pauseSince) {
+      if (b.state === "pending")
+        b.pendingMs = (b.pendingMs || 0) + Date.now() - b.pauseSince;
       b.pauseMs = pauseTime(b);
       b.pauseSince = null;
     }
@@ -283,6 +261,9 @@
     if (dialog.open) dialog.close();
     dialog.innerHTML = "";
     modalBagId = null;
+    drawerState = null;
+    delete dialog.dataset.drawer;
+    dialog.removeAttribute("aria-label");
   }
   function showDialog(
     title,
@@ -294,9 +275,23 @@
   ) {
     closeDialog();
     modalBagId = contextId;
-    dialog.className = wide ? "wide" : "";
+    dialog.className =
+      (wide ? "wide " : "") + (view === "work" ? "execution-context" : "");
     dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2>${btn(icon("close"), "close", "icon", 'aria-label="Đóng hộp thoại"')}</div>${form ? `<form class="dialog-form" data-form="${form}" novalidate>` : ""}<div class="dialog-body">${body}<p class="form-error" role="alert"></p></div><div class="dialog-foot">${footer}</div>${form ? "</form>" : ""}`;
     dialog.showModal();
+  }
+  function showDrawer(
+    title,
+    body,
+    footer = btn("Đóng", "close"),
+    form = "",
+    contextId = selectedId,
+    kind = "info",
+  ) {
+    showDialog(title, body, footer, form, false, contextId);
+    dialog.classList.add("execution-drawer");
+    dialog.dataset.drawer = kind;
+    drawerState = { kind, contextId };
   }
   const cancel = () => btn("Hủy", "close"),
     submit = (label) =>
@@ -329,8 +324,11 @@
   async function commit(change, message, { local = false, guard = true } = {}) {
     if (busy) return;
     let before;
+    const beforeView = view,
+      beforeSelected = selectedId;
     try {
-      if (guard) Core.assertBag(state, bag(), "execute");
+      if (typeof guard === "function") guard();
+      else if (guard) Core.assertBag(state, bag(), "execute");
       before = JSON.stringify(state);
       busy = true;
       document.body.classList.add("is-busy");
@@ -349,6 +347,8 @@
       if (message) toast(message);
     } catch (e) {
       if (before) state = JSON.parse(before);
+      view = beforeView;
+      selectedId = beforeSelected;
       error(e.message);
     } finally {
       busy = false;
@@ -392,7 +392,7 @@
         : state.devices[k] === "connecting"
           ? "Đang nối mẫu"
           : "Mất kết nối mẫu";
-    return `<footer class="footer"><button data-action="devices">${icon(online() ? "wifi" : "alert")} MES: ${online() ? "Mô phỏng" : "Ngoại tuyến"}</button><span>Scanner: ${status("scanner")} · Cân: ${status("scale")}</span><span class="footer-location">B4 · Seat 08 · ${Core.persistent ? "Demo Data" : "Demo · Chỉ lưu phiên"}</span><button data-action="demo">Chế độ thử · v3</button></footer>`;
+    return `<footer class="footer"><button data-action="devices">${icon(online() ? "wifi" : "alert")} MES: ${online() ? "Mô phỏng" : "Ngoại tuyến"}</button><span>Scanner: ${status("scanner")} · Cân: ${status("scale")}</span><span class="footer-location">B4 · Seat 08 · ${Core.persistent ? "Demo Data" : "Demo · Chỉ lưu phiên"}</span><button data-action="demo">${view === "work" ? "Chế độ thử · v4" : "Chế độ thử · v3"}</button></footer>`;
   }
   function pageHeader(title, back = false) {
     return `<div class="toolbar toolbar-compact"><div class="page-copy">${back ? btn("‹ Danh sách Bag", "back", "back-button") : ""}<h1>${title}</h1>${!back ? "<p>Ca làm hiện tại · Dữ liệu minh họa</p>" : ""}</div><div class="toolbar-controls">${btn(icon("clipboard") + "Yêu cầu · " + activeRequests().length, "requests")}</div></div>`;
@@ -467,68 +467,31 @@
     ];
     return `<main class="today">${pageHeader("Danh sách Bag")}<div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${filter === k}" aria-pressed="${filter === k}" data-action="filter" data-filter="${k}">${l} · ${n}</button>`).join("")}</div><div class="list-tools"><label class="table-search">${icon("search")}<input id="bag-search" data-keyboard="code" aria-label="Tìm mã Bag hoặc sản phẩm" placeholder="Tìm mã Bag, sản phẩm…" inputmode="none" value="${esc(query)}">${btn("⌫", "clear-search", "icon", 'aria-label="Xóa tìm kiếm"')}${btn("⌨", "search-keyboard", "icon", 'aria-label="Mở bàn phím tìm kiếm"')}</label>${btn("↻ Làm mới", "refresh")}</div><p class="page-error" role="alert" hidden></p><div class="table-wrap">${listLoading ? '<div class="empty" role="status">Đang tải danh sách Bag…</div>' : listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table><thead><tr><th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div><div class="today-foot"><span class="today-total"><strong>${completed.length} Bag</strong> đã bàn giao · <strong>${completed.reduce((s, b) => s + b.good, 0)} chiếc đạt</strong></span><span id="visible-count">${filtered().length} Bag hiển thị · Chạm dòng để mở</span></div></main>`;
   }
-  function executionView() {
-    const b = bag();
-    if (!b) return listView();
-    const other = Core.active(state);
-    const readOnly =
-      b.state === "out" || !b.valid || (other && other.id !== b.id);
-    const map = {
-      in: [
-        ["Từ chối IN", "reject"],
-        ["Nhận Bag · IN", "receive"],
-      ],
-      ready: [
-        ["Hướng dẫn kỹ thuật", "guide"],
-        [
-          b.requiresSetup || state.settings.setup
-            ? "Bắt đầu chuẩn bị · SETUP"
-            : "Bắt đầu · ON",
-          "start",
-        ],
-      ],
-      setup: [
-        ["Báo phát sinh", "issue"],
-        ["Hoàn thành chuẩn bị · ON", "setup-done"],
-      ],
-      on: [
-        ["Tạm dừng", "pause"],
-        ["Kết thúc · OFF", "finish"],
-      ],
-      pause: [
-        ["Xem lý do", "info"],
-        ["Tiếp tục gia công", "resume"],
-      ],
-      pending: [
-        ["Xem lịch sử", "info"],
-        ["Xem yêu cầu xử lý", "pending-request"],
-      ],
-      off: [
-        ["Cân / Đối soát", "weigh"],
-        ["Bàn giao · OUT", "handoff"],
-      ],
-      out: [
-        ["Xem lịch sử", "info"],
-        ["Về danh sách Bag", "back"],
-      ],
+  function executionContext(b = bag()) {
+    const other = Core.active(state),
+      op = Core.operation(state, b);
+    return {
+      b,
+      state,
+      other,
+      op,
+      readOnly:
+        b.state === "out" || !b.valid || Boolean(other && other.id !== b.id),
+      esc,
+      icon,
+      btn,
+      badge,
+      can,
+      runTime,
+      setupTime,
+      pauseTime,
+      time,
+      requests: ownRequests(),
+      requestStatus,
     };
-    return `<main class="work">${pageHeader("Bag " + b.id, true)}<div class="work-context">${badge(b)}${steps(b)}</div><p class="page-error" role="alert" hidden></p><section class="bag-card" data-state="${b.state}"><div class="bag-inner"><div class="bag-head"><div class="product"><button class="picture" data-action="product-image" aria-label="Phóng to hình sản phẩm">${icon("gem")}</button><div><h2>${esc(b.name)}</h2><p>${b.item}</p><small>${b.mo} · ${b.purity} · ${b.color}</small></div></div><div class="bag-clock"><small class="clock-caption">${["pause", "pending"].includes(b.state) ? "Đang chờ / tạm dừng" : b.state === "setup" ? "Thời gian chuẩn bị" : "Thời gian thực thi"}</small><strong class="timer" data-timer="${["pause", "pending"].includes(b.state) ? "pause" : b.state === "setup" ? "setup" : "run"}">${elapsed(b.state === "setup" ? setupTime(b) : ["pause", "pending"].includes(b.state) ? pauseTime(b) : runTime(b))}</strong><small>Gia công ${elapsed(runTime(b))} · Dừng ${elapsed(pauseTime(b))}</small></div></div><dl class="metadata"><div><dt>${b.receivedAt ? "Số lượng nhận" : "Số lượng bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "Trọng lượng OUT trước"}</dt><dd>${grams(b.input)} <small>g</small></dd></div><div><dt>${state.settings.model === "HUMAN_MACHINE" ? "Máy gia công" : "Vị trí làm việc"}</dt><dd>${state.settings.model === "HUMAN_MACHINE" ? "M-1233" : "Seat 08"}</dd></div>${btn("Thông tin & lịch sử " + icon("chevron"), "info")}</dl><p class="context-note ${["pause", "pending"].includes(b.state) ? "warning" : ""}">${readOnly && b.state !== "out" ? esc(!b.valid ? b.invalidReason : "Đang thực thi Bag " + other.id + ". Hoàn tất Bag đó trước khi bắt đầu Bag này.") : b.state === "out" ? "Đã bàn giao " + time(b.outAt) + " · " + b.good + " chiếc đạt. Dữ liệu chỉ xem." : ["pause", "pending"].includes(b.state) ? esc(b.reason) : b.state === "off" ? "Đã OFF. Kiểm tra sản lượng, cân theo cấu hình mẫu rồi bàn giao." : b.state === "on" ? "Tạm dừng khi ngừng làm Bag này. Thời gian không mất khi chuyển màn hình." : "Đối chiếu Bag thực tế và hướng dẫn kỹ thuật trước khi thao tác."}</p><div class="quick execution-quick">${
-      !readOnly
-        ? [
-            [icon("scale") + "Cân Bag", "weigh"],
-            [icon("return") + "Đổi trả", "return"],
-            [icon("package") + "Cấp NVL", "material"],
-            [icon("package") + "Cấp Solder", "solder"],
-            [icon("alert") + "Báo phát sinh", "issue"],
-            ...(state.settings.model === "HUMAN_MACHINE"
-              ? [[icon("alert") + "Sự cố máy", "machine-issue"]]
-              : []),
-          ]
-            .filter(([, a]) => can(a === "weigh" ? "weigh" : "request"))
-            .map(([t, a]) => btn(t, a))
-            .join("")
-        : ""
-    }${btn(icon("book") + "Hướng dẫn", "guide")}${btn(icon("clock") + "Lịch sử Bag", "info")}</div></div></section><div class="actions ${readOnly ? "single" : ""}">${readOnly ? btn("Về danh sách Bag", "back", "primary") : map[b.state].map(([t, a], i) => btn(t, a, i ? "primary" : "")).join("")}</div></main>`;
+  }
+  function executionView() {
+    return bag() ? Sevago.Execution.page(executionContext()) : listView();
   }
   function supportingView() {
     const title = {
@@ -592,6 +555,11 @@
       state.auth.authenticated &&
       state.auth.workspaceConfirmed &&
       !state.auth.locked;
+    app.classList.toggle("is-execution", Boolean(ready && view === "work"));
+    document.body.classList.toggle(
+      "execution-open",
+      Boolean(ready && view === "work"),
+    );
     app.innerHTML = ready
       ? header() +
         (!online()
@@ -660,6 +628,10 @@
       toast("Đang ghi nhận thao tác. Quét lại sau khi hoàn tất.");
       return;
     }
+    if (drawerState?.kind?.startsWith("incoming")) {
+      incomingScan(code);
+      return;
+    }
     if (code === lastScan && Date.now() - scanAt < 1200) {
       toast("Bỏ qua mã vừa quét trùng.");
       return;
@@ -694,17 +666,81 @@
     );
   }
   function showInfo() {
-    const b = bag();
-    showDialog(
-      "Thông tin & lịch sử Bag",
+    showDrawer(
+      "Thông tin Bag · " + bag().id,
+      Sevago.Execution.info(executionContext()),
+    );
+  }
+  function incomingList() {
+    const rows = assigned().filter((b) => b.state === "in");
+    const count = assigned().filter(
+      (b) => !["in", "out"].includes(b.state),
+    ).length;
+    showDrawer(
+      "Nhận thêm Bag · " + rows.length,
+      `<p class="context-note">Bag đang làm vẫn giữ nguyên. Nhận thêm không tự ON Bag mới.</p><p class="sub">Multi-IN mô phỏng · Đã nhận ${count}/${state.settings.maxReceivedBags} Bag. Quyền Multi-ON không được mở.</p>${btn(icon("scan") + "Quét Bag chờ nhận", "incoming-scan")}<div class="incoming-bags">${
+        rows
+          .map((b) => {
+            let reason = "";
+            try {
+              Core.assertReceive(state, b);
+            } catch (e) {
+              reason = e.message;
+            }
+            return `<article class="incoming-bag"><div><strong>Bag ${b.id}</strong><p>${esc(b.item)}</p><small>${b.wc} · ${b.qty} chiếc · Chưa IN</small></div>${btn("Nhận Bag", "incoming-select", "", `data-id="${b.id}" ${reason ? "disabled" : ""}`)}${reason ? `<p class="incoming-restriction">${esc(reason)}</p>` : ""}</article>`;
+          })
+          .join("") ||
+        '<p class="context-note">Không còn Bag chờ nhận trong phạm vi của bạn.</p>'
+      }</div>`,
+      btn("Tiếp tục Bag hiện tại", "close"),
+      "",
+      selectedId,
+      "incoming-list",
+    );
+  }
+  function incomingReceive(id) {
+    const b = bag(id);
+    Core.assertReceive(state, b);
+    const op = Core.operation(state, b),
+      step = Number((10 ** -op.weightPrecision).toFixed(op.weightPrecision));
+    incomingWeight = { stable: false, tared: false, value: null };
+    const scaleUI = op.requireInScale
+      ? `<div class="incoming-scale"><p id="incoming-scale-status">Công đoạn yêu cầu cân IN ổn định.</p>${field("Giá trị đặt lên cân mô phỏng", "simIncomingWeight", Number(b.previousWeight).toFixed(op.weightPrecision), "number", `min="${step}" step="${step}" data-precision="${op.weightPrecision}" data-unit="${esc(op.weightUnit)}"`)}<div class="scale-controls">${btn("TARE", "incoming-tare")}${btn("Đọc cân IN", "incoming-read")}</div></div>`
+      : "";
+    showDrawer(
+      "Kiểm tra và nhận Bag",
       context(b) +
-        `<dl class="detail-list"><div><dt>Sản phẩm / hàm lượng / màu</dt><dd>${esc(b.name)} · ${b.purity} · ${b.color}</dd></div><div><dt>Trạng thái</dt><dd>${badge(b)}</dd></div><div><dt>Thời gian IN / ON</dt><dd>${time(b.receivedAt)} / ${time(b.startedAt)}</dd></div><div><dt>Thời gian OFF / OUT</dt><dd>${time(b.offAt)} / ${time(b.outAt)}</dd></div><div><dt>Gia công / tạm dừng</dt><dd>${elapsed(runTime(b))} / ${elapsed(pauseTime(b))}</dd></div><div><dt>Sản lượng đạt / lỗi</dt><dd>${b.good ?? "—"} / ${b.ng ?? "—"} chiếc</dd></div></dl><p>${esc(b.technical)}</p><p class="sub">${esc(b.productionNote)}</p><h3>Lịch sử cân</h3>${b.weights.length ? b.weights.map((w) => `<p>${time(w.at)} · ${esc(w.type)} · ${grams(w.value)} g · ${w.source === "manual" ? "Nhập tay có lý do" : "Cân mô phỏng"}${w.reason ? " · " + esc(w.reason) : ""}</p>`).join("") : '<p class="sub">Chưa có bản ghi cân chi tiết trong mẫu này.</p>'}<h3>Lịch sử thao tác</h3><ol class="timeline">${b.events
-          .slice()
-          .reverse()
-          .map(
-            (e) => `<li><time>${time(e.at)}</time><p>${esc(e.text)}</p></li>`,
-          )
-          .join("")}</ol>`,
+        `<div class="fields">${field("Số lượng kiểm đếm *", "qty", b.qty, "number", 'min="1" step="1" required data-unit="chiếc"')}${field("Trọng lượng IN *", "weight", Number(b.previousWeight).toFixed(op.weightPrecision), "number", `min="${step}" step="${step}" data-precision="${op.weightPrecision}" required data-unit="${esc(op.weightUnit)}" ${op.requireInScale ? "readonly" : ""}`)}</div>${scaleUI}<label class="check"><input type="checkbox" name="physical" required>Tôi đã nhận Bag vật lý và đối chiếu mã / số lượng.</label><p class="sub">Xác nhận IN chuyển Bag này sang Chờ làm. Bag ${selectedId} tiếp tục giữ nguyên trạng thái.</p>`,
+      btn("Danh sách chờ nhận", "incoming") + submit("Xác nhận IN"),
+      "incoming-receive",
+      b.id,
+      "incoming-receive",
+    );
+  }
+  function incomingScan(code) {
+    try {
+      const b = bag(code);
+      if (!b) throw Error("Không tìm thấy Bag " + code + ".");
+      incomingReceive(code);
+    } catch (e) {
+      error(e.message);
+    }
+  }
+  function incomingScanForm() {
+    showDrawer(
+      "Quét Bag chờ nhận",
+      field(
+        "Mã Bag",
+        "code",
+        "",
+        "text",
+        'data-keyboard="code" required maxlength="30"',
+      ) +
+        '<p class="sub">Quét hoặc nhập mã chỉ mở bước kiểm tra, không tự IN.</p>',
+      btn("Danh sách chờ nhận", "incoming") + submit("Kiểm tra Bag"),
+      "incoming-scan",
+      selectedId,
+      "incoming-scan",
     );
   }
   function receive() {
@@ -909,7 +945,7 @@
           ["HUMAN_ONLY", "Chỉ người"],
         ],
         state.settings.model,
-      )}<label class="check"><input type="checkbox" name="setup" ${state.settings.setup ? "checked" : ""}>Yêu cầu SETUP trước ON (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="requireOutputScale" ${state.settings.requireOutputScale ? "checked" : ""}>Bắt buộc cân đầu ra trước OUT (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="sound" ${state.settings.sound ? "checked" : ""}>Âm thanh quét mã</label>${field("Tự khóa sau số phút không thao tác", "idleMinutes", state.settings.idleMinutes, "number", 'min="1" max="120" step="1" required')}<p class="sub">Seat 08 được cấu hình cố định. Không có quyền cấu hình Admin Production trong demo.</p>`,
+      )}<label class="check"><input type="checkbox" name="demoMultiIn" ${state.settings.demoMultiIn ? "checked" : ""}>Cho phép Multi-IN mẫu (cần quyền công nhân)</label>${field("Giới hạn Bag đã tiếp nhận · Demo", "maxReceivedBags", state.settings.maxReceivedBags, "number", 'min="1" max="100" step="1" required')}<label class="check"><input type="checkbox" name="setup" ${state.settings.setup ? "checked" : ""}>Yêu cầu SETUP trước ON (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="requireOutputScale" ${state.settings.requireOutputScale ? "checked" : ""}>Bắt buộc cân đầu ra trước OUT (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="sound" ${state.settings.sound ? "checked" : ""}>Âm thanh quét mã</label>${field("Tự khóa sau số phút không thao tác", "idleMinutes", state.settings.idleMinutes, "number", 'min="1" max="120" step="1" required')}<p class="sub">Seat 08 được cấu hình cố định. Không có quyền cấu hình Admin Production trong demo.</p>`,
       cancel() + submit("Lưu cấu hình mẫu"),
       "kiosk",
     );
@@ -936,6 +972,83 @@
       ];
       if (guarded.includes(a)) Core.assertBag(state, b, "execute");
       switch (a) {
+        case "more":
+          showDrawer(
+            "Thêm tác vụ",
+            Sevago.Execution.more(executionContext()),
+            btn("Đóng", "close"),
+            "",
+            selectedId,
+            "more",
+          );
+          break;
+        case "incoming":
+          incomingList();
+          break;
+        case "incoming-select":
+          incomingReceive(el.dataset.id);
+          break;
+        case "incoming-scan":
+          incomingScanForm();
+          break;
+        case "drawer-section":
+          dialog
+            .querySelector("#bag-section-" + el.dataset.section)
+            ?.scrollIntoView({
+              block: "start",
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            });
+          break;
+        case "incoming-tare":
+          await Services.scale.tare(state);
+          incomingWeight = { stable: false, tared: true, value: null };
+          $("#incoming-scale-status").textContent =
+            "Đã TARE · Đặt Bag lên cân rồi đọc.";
+          break;
+        case "incoming-read": {
+          if (!incomingWeight.tared) throw Error("TARE trước khi đọc cân IN.");
+          const target = bag(modalBagId),
+            op = Core.operation(state, target),
+            value = Core.numeric(
+              dialog.querySelector("[name=simIncomingWeight]").value,
+              { min: 10 ** -op.weightPrecision, precision: op.weightPrecision },
+            ),
+            ctx = modalBagId;
+          el.disabled = true;
+          $("#incoming-scale-status").textContent = "Đang chờ cân ổn định…";
+          try {
+            const reading = await Services.scale.read(state, value);
+            if (modalBagId !== ctx || !$("#incoming-scale-status")) break;
+            incomingWeight = { ...incomingWeight, ...reading };
+            dialog.querySelector("[name=weight]").value = value.toFixed(
+              op.weightPrecision,
+            );
+            $("#incoming-scale-status").textContent =
+              "Cân IN ổn định · Mô phỏng";
+          } finally {
+            if (el.isConnected) el.disabled = false;
+          }
+          break;
+        }
+        case "broken-request":
+          Core.assertBag(state, b, "execute");
+          if (!Sevago.Execution.allowed(executionContext(), a))
+            throw Error("Không có quyền khai báo đổi bể tại công đoạn này.");
+          newRequest("issue", "Sản phẩm lỗi");
+          break;
+        case "mc-weigh":
+          Core.assertBag(state, b, "execute");
+          if (!can("mcWeigh")) throw Error("Không có quyền xác thực cân MC.");
+          showWeigh();
+          dialog.querySelector("[name=weightType]").value = "mc";
+          dialog
+            .querySelectorAll("[data-value]")
+            .forEach((x) =>
+              x.setAttribute("aria-pressed", x.dataset.value === "mc"),
+            );
+          break;
         case "close":
           closeDialog();
           break;
@@ -1037,7 +1150,7 @@
           showInfo();
           break;
         case "guide":
-          showDialog(
+          showDrawer(
             "Hướng dẫn kỹ thuật",
             context(b) +
               `<p>${esc(b.technical)}</p><p class="context-note warning">Chưa có drawing / proto card chính thức. Không dùng hướng dẫn mẫu để sản xuất thật.</p><ol><li>Đối chiếu mã Bag và kiểm đếm trước IN.</li><li>Chuẩn bị đúng công đoạn, xác nhận ON.</li><li>Tạm dừng khi ngừng làm; gửi phát sinh nếu cần.</li><li>OFF → Đối soát → OUT theo cấu hình công đoạn.</li></ol>`,
@@ -1219,16 +1332,17 @@
         case "notifications":
           showDialog(
             "Thông báo",
-            state.notifications.length
-              ? `<ol class="timeline">${state.notifications
-                  .slice()
-                  .reverse()
-                  .map(
-                    (n) =>
-                      `<li><time>${time(n.at)}</time><p>${esc(n.text)}</p></li>`,
-                  )
-                  .join("")}</ol>`
-              : "<p>Chưa có thông báo mới trong phiên demo.</p>",
+            btn("Yêu cầu của tôi · " + activeRequests().length, "requests") +
+              (state.notifications.length
+                ? `<ol class="timeline">${state.notifications
+                    .slice()
+                    .reverse()
+                    .map(
+                      (n) =>
+                        `<li><time>${time(n.at)}</time><p>${esc(n.text)}</p></li>`,
+                    )
+                    .join("")}</ol>`
+                : "<p>Chưa có thông báo mới trong phiên demo.</p>"),
           );
           break;
         case "lock":
@@ -1354,13 +1468,16 @@
                   ? Date.now()
                   : null,
                 pauseMs: 0,
+                pendingMs: 0,
+                legacyWaitMs: 0,
                 good: phase === "off" ? x.qty : null,
                 ng: phase === "off" ? 0 : null,
                 offAt: phase === "off" ? Date.now() : null,
                 outAt: null,
                 weighing: null,
                 requiresSetup: phase === "setup",
-                setupSince: Date.now(),
+                setupSince: phase === "setup" ? Date.now() : null,
+                setupMs: 0,
                 reason: "Tình huống mẫu · Chờ QC",
               });
               if (phase === "pending") {
@@ -1475,6 +1592,12 @@
             state.settings = {
               ...state.settings,
               model: value("model"),
+              demoMultiIn: !!data.get("demoMultiIn"),
+              maxReceivedBags: Core.numeric(value("maxReceivedBags"), {
+                integer: true,
+                min: 1,
+                max: 100,
+              }),
               setup: !!data.get("setup"),
               requireOutputScale: !!data.get("requireOutputScale"),
               sound: !!data.get("sound"),
@@ -1486,11 +1609,64 @@
         );
         return;
       }
+      if (type === "incoming-scan") {
+        incomingScan(value("code"));
+        return;
+      }
+      if (type === "incoming-receive") {
+        const target = bag(modalBagId),
+          op = Core.operation(state, target);
+        Core.assertReceive(state, target);
+        const qty = Core.numeric(value("qty"), { integer: true, min: 1 }),
+          weight = Core.numeric(value("weight"), {
+            min: 10 ** -op.weightPrecision,
+            precision: op.weightPrecision,
+          });
+        if (!data.get("physical"))
+          throw Error("Xác nhận bạn đã nhận Bag vật lý.");
+        if (qty !== target.qty || weight !== target.previousWeight)
+          throw Error(
+            "Có sai lệch với dữ liệu bàn giao. Chưa nhận Bag; cần MC kiểm tra.",
+          );
+        if (
+          op.requireInScale &&
+          (!incomingWeight.stable ||
+            state.devices.scale !== "connected" ||
+            incomingWeight.value !== weight)
+        )
+          throw Error("Cân IN chưa ổn định hoặc mất kết nối.");
+        await commit(
+          () => {
+            Core.assertReceive(state, target);
+            Core.validateState(state, target, "ready");
+            target.receivedQty = qty;
+            target.input = weight;
+            target.receivedAt = Date.now();
+            target.state = "ready";
+            if (op.requireInScale)
+              target.weights.push({
+                type: "input",
+                value: weight,
+                source: "mock-scale",
+                at: Date.now(),
+                workerId: worker().id,
+              });
+            event(
+              target,
+              "Nhận Bag · IN · " + qty + " chiếc · Quick Receive demo",
+            );
+          },
+          "Đã nhận Bag " + target.id + " · Chờ làm. Bag hiện tại giữ nguyên.",
+          { guard: () => Core.assertReceive(state, bag(modalBagId)) },
+        );
+        return;
+      }
       if (modalBagId !== selectedId)
         throw Error("Ngữ cảnh Bag đã thay đổi. Đóng và mở lại thao tác.");
       const b = bag();
       Core.assertBag(state, b, "execute");
       if (type === "receive") {
+        Core.assertReceive(state, b);
         if (b.state !== "in")
           throw Error("Bag đã nhận hoặc trạng thái đã đổi.");
         const qty = Core.numeric(value("qty"), { integer: true, min: 1 }),
@@ -1554,6 +1730,8 @@
         }, "Đã OFF. Kiểm tra cân trước bàn giao.");
       } else if (type === "weigh") {
         const kind = value("weightType");
+        if (kind === "mc" && !can("mcWeigh"))
+          throw Error("Không có quyền xác thực cân MC.");
         if (kind === "output" && b.state !== "off")
           throw Error(
             "Cân đầu ra để bàn giao chỉ được lưu sau OFF trong luồng mẫu.",
@@ -1676,6 +1854,12 @@
       $("#visible-count").textContent =
         filtered().length + " Bag hiển thị · Chạm dòng để mở";
     }
+    if (e.target.name === "simIncomingWeight") {
+      incomingWeight.stable = false;
+      if ($("#incoming-scale-status"))
+        $("#incoming-scale-status").textContent =
+          "Giá trị đã đổi · Đọc lại cân IN.";
+    }
     if (e.target.name === "simWeight" && $("#scale-status")) {
       scale.stable = false;
       $("#scale-status").textContent =
@@ -1729,6 +1913,16 @@
       return;
     }
     const b = bag();
+    if (b)
+      document
+        .querySelectorAll("[data-execution-timer]")
+        .forEach(
+          (el) =>
+            (el.textContent = Sevago.Execution.timerText(
+              executionContext(b),
+              el.dataset.executionTimer,
+            )),
+        );
     document.querySelectorAll("[data-timer]").forEach((el) => {
       el.textContent = elapsed(
         el.dataset.timer === "pause"

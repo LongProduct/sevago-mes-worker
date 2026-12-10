@@ -13,6 +13,7 @@ Sevago.Mock = (() => {
         "request",
         "weigh",
         "manualWeight",
+        "multiIn",
         "receiveMaterial",
       ],
     },
@@ -221,5 +222,34 @@ Sevago.Mock = (() => {
       lastActivity: Date.now(),
     };
   }
-  return { workers, materials, reasons, enrich, expand, makeSession };
+  const operations = {
+    B4: {
+      name: "Gia công",
+      weightPrecision: 3,
+      weightUnit: "g",
+      machineId: "M-1233",
+      requireInScale: false,
+      fields: [],
+      actions: [
+        "weigh",
+        "return",
+        "material",
+        "solder",
+        "issue",
+        "machine-issue",
+        "broken-request",
+        "guide",
+        "mc-weigh",
+      ],
+    },
+  };
+  return {
+    workers,
+    materials,
+    reasons,
+    enrich,
+    expand,
+    makeSession,
+    operations,
+  };
 })();

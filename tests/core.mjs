@@ -125,6 +125,67 @@ for (const worker of Mock.workers.filter((w) =>
     ).length <= 1,
   );
 }
+
+// V4: additional receiving has separate permission, scope and capacity checks.
+s.auth.workerId = "06312";
+b.state = "on";
+const incoming = s.bags.find(
+  (x) =>
+    x.ownerId === "06312" &&
+    x.wc === "B4" &&
+    x.state === "in" &&
+    x.valid &&
+    x.id !== b.id,
+);
+const immutable = JSON.stringify({ active: s.currentId, bag: b });
+Core.assertReceive(s, incoming);
+assert.equal(JSON.stringify({ active: s.currentId, bag: b }), immutable);
+s.settings.demoMultiIn = false;
+assert.throws(() => Core.assertReceive(s, incoming), /Multi-IN/);
+s.settings.demoMultiIn = true;
+const originalPermissions = Mock.workers[0].permissions;
+Mock.workers[0].permissions = originalPermissions.filter(
+  (p) => p !== "multiIn",
+);
+assert.throws(() => Core.assertReceive(s, incoming), /Multi-IN/);
+Mock.workers[0].permissions = originalPermissions;
+s.settings.maxReceivedBags = 1;
+assert.throws(() => Core.assertReceive(s, incoming), /giới hạn/);
+s.settings.maxReceivedBags = 10;
+assert.throws(() => Core.assertReceive(s, s.bags[31]), /phạm vi/);
+assert.throws(() => Core.assertReceive(s, b), /tiếp nhận/);
+assert.throws(() => Core.assertBag(s, incoming, "execute"), /tuần tự/);
+assert.equal(
+  Core.operation(s, { wc: "B4", operation: { weightPrecision: 4 } })
+    .weightPrecision,
+  4,
+);
+assert.equal(
+  Core.operation(s, { wc: "B4", operation: { weightPrecision: 50 } })
+    .weightPrecision,
+  3,
+);
+const wait = Core.waitTimes(
+  {
+    state: "pending",
+    pauseMs: 15000,
+    pendingMs: 5000,
+    legacyWaitMs: 2000,
+    pauseSince: 1000,
+  },
+  4000,
+);
+assert.deepEqual(JSON.parse(JSON.stringify(wait)), {
+  pause: 8000,
+  pending: 8000,
+  legacy: 2000,
+});
+vm.runInContext(fs.readFileSync("src/execution-view.js", "utf8"), context);
+assert.equal(
+  context.Sevago.Execution.duration(31 * 3600000 + 62000),
+  "31:01:02",
+);
+
 console.log(
   "PASS: scope, permissions, sequential guard, state machine, precision, auth, idempotency, offline, scale failure, persistence; 36 demo fixtures.",
 );

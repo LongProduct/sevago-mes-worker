@@ -20,6 +20,13 @@ Sevago.Core = (() => {
       idleMinutes: 15,
       sound: false,
     };
+    s.settings = { demoMultiIn: true, maxReceivedBags: 10, ...s.settings };
+    for (const b of s.bags) {
+      if (b.pendingMs === undefined) {
+        b.pendingMs = 0;
+        b.legacyWaitMs = b.pauseMs || 0;
+      }
+    }
     s.devices = s.devices || {
       mes: "connected",
       network: "connected",
@@ -119,6 +126,68 @@ Sevago.Core = (() => {
           " trước khi thực thi Bag khác trong quy trình tuần tự mẫu.",
       );
   }
+  function operation(s, b) {
+    const cfg = {
+      ...(Sevago.Mock.operations?.[b.wc] || {}),
+      ...(b.operation || {}),
+    };
+    const precision = cfg.weightPrecision;
+    return {
+      ...cfg,
+      name: cfg.name || b.wc,
+      weightPrecision:
+        Number.isInteger(precision) && precision >= 0 && precision <= 6
+          ? precision
+          : 3,
+      weightUnit: cfg.weightUnit || "g",
+      fields: cfg.fields || [],
+      actions: cfg.actions || [
+        "weigh",
+        "return",
+        "material",
+        "solder",
+        "issue",
+        "guide",
+      ],
+    };
+  }
+  function assertReceive(s, b) {
+    assertBag(s, b, "view");
+    if (!b.valid) throw Error(b.invalidReason || "Bag chưa hợp lệ.");
+    if (!worker(s).permissions.includes("execute"))
+      throw Error("Không có quyền nhận Bag.");
+    if (b.state !== "in")
+      throw Error("Bag đã được tiếp nhận hoặc trạng thái đã thay đổi.");
+    const other = assigned(s).find(
+      (x) => x.id !== b.id && !["in", "out"].includes(x.state),
+    );
+    if (
+      other &&
+      (!s.settings.demoMultiIn || !worker(s).permissions.includes("multiIn"))
+    )
+      throw Error(
+        "Chưa có quyền Multi-IN để nhận thêm khi đang thực hiện Bag khác. Multi-ON vẫn bị khóa.",
+      );
+    const limit = s.settings.maxReceivedBags;
+    if (!Number.isInteger(limit) || limit < 1)
+      throw Error("Chưa có giới hạn nhận Bag hợp lệ trong cấu hình demo.");
+    const count = assigned(s).filter(
+      (x) => !["in", "out"].includes(x.state),
+    ).length;
+    if (count >= limit)
+      throw Error(
+        "Đã đạt giới hạn " + limit + " Bag được tiếp nhận trong cấu hình demo.",
+      );
+  }
+  function waitTimes(b, now = Date.now()) {
+    const live = b.pauseSince ? Math.max(0, now - b.pauseSince) : 0;
+    const pending = (b.pendingMs || 0) + (b.state === "pending" ? live : 0);
+    const legacy = b.legacyWaitMs || 0;
+    const pause =
+      Math.max(0, (b.pauseMs || 0) - (b.pendingMs || 0) - legacy) +
+      (b.state === "pause" ? live : 0);
+    return { pause, pending, legacy };
+  }
   function validateState(s, b, next) {
     const legal = {
       in: ["ready", "pending"],
@@ -169,6 +238,9 @@ Sevago.Core = (() => {
     active,
     assertBag,
     validateState,
+    assertReceive,
+    operation,
+    waitTimes,
     numeric,
     get persistent() {
       return persistent;

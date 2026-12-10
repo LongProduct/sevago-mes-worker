@@ -52,3 +52,7 @@ Công thức hao hụt trong demo cũ là công thức minh họa. Brief mới c
 12. Màn hình touch thực tế, găng tay, ánh sáng, kích thước thiết bị và thử nghiệm tại xưởng.
 
 Tất cả lựa chọn demo có thể rà trong `src/core.js`, `src/mock-data.js` và cấu hình Chế độ thử. Không dùng LocalStorage làm nguồn xác thực nghiệp vụ Production.
+
+## Bổ sung V4 ngày 10/12/2026
+
+Brief V4 cho phép thử Multi-IN độc lập với Multi-ON: chỉ bổ sung một ngoại lệ có kiểm quyền để nhận Bag trong Drawer. Các thao tác gia công Bag thứ hai vẫn bị sequential guard chặn. Mặc định demo NV001 có permission `multiIn`, cấu hình bật và limit 10; cần BA xác nhận trước khi dùng thật. Xem [EXECUTION_V4.md](EXECUTION_V4.md) cho mô hình thời gian, đổi bể, MC và các câu hỏi BA.
