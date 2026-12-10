@@ -49,6 +49,17 @@ jobs:
           node tests/receiving-pause-core.mjs
           node tests/receiving-pause.mjs
           SHOT_DIR=/tmp node tests/list-compact.mjs
+          SHOT_DIR=/tmp node tests/business-v6.mjs
+          SHOT_DIR=/tmp node tests/execution-v6.mjs
+          SHOT_DIR=/tmp node tests/list-batch-off.mjs
+          SHOT_DIR=/tmp node tests/motion-actions.mjs
+          SHOT_DIR=/tmp node tests/pause-center.mjs
+          SHOT_DIR=/tmp node tests/bag-info.mjs
+          SHOT_DIR=/tmp node tests/login-scan.mjs
+          # Portable build: test the exported app itself over file:// (offline).
+          python3 scripts/build_portable.py
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-Portable/app/index.html" node tests/portable.mjs
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.3.html" node tests/portable.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

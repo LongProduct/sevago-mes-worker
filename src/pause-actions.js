@@ -1,50 +1,55 @@
 /* One pause session can contain several business tasks; choosing a task never restarts the pause clock. */
 window.Sevago = window.Sevago || {};
 Sevago.Pause = (() => {
-  const catalog = [
-    { id: "weigh", label: "Cân Bag", icon: "scale", form: "weigh" },
-    { id: "return", label: "Đổi trả", icon: "return", form: "return" },
-    { id: "material", label: "Cấp NVL", icon: "package", form: "material" },
-    { id: "solder", label: "Cấp Solder", icon: "package", form: "solder" },
-    {
-      id: "machine-issue",
-      label: "Sự cố máy",
-      icon: "alert",
-      form: "machine-issue",
-    },
-    { id: "issue", label: "Báo phát sinh", icon: "alert", form: "issue" },
-    {
-      id: "broken-request",
-      label: "Khai báo đổi bể",
-      icon: "return",
-      form: "issue",
-    },
-    { id: "mc-weigh", label: "Xác thực cân MC", icon: "scale", form: "weigh" },
-    { id: "technical", label: "Chờ kỹ thuật", icon: "book" },
-    { id: "break", label: "Nghỉ giữa ca", icon: "clock" },
-    { id: "waiting-material", label: "Chờ nguyên liệu", icon: "clock" },
-    { id: "waiting-qc", label: "Chờ QC", icon: "clock" },
-    { id: "other", label: "Lý do khác", icon: "clipboard" },
-  ];
+  // Normalised view of the configured reasons (read live: config may change).
+  const normalise = (r) => ({
+    ...r,
+    id: r.code,
+    label: r.name,
+    form: r.actionType === "reason-with-action" ? r.form || r.code : null,
+  });
+  const catalog = () =>
+    (Sevago.Mock.pauseReasons || [])
+      .filter((r) => r.active !== false)
+      .map(normalise);
+  const matches = (list, value) =>
+    !list || list === "*" || (Array.isArray(list) && list.includes(value));
+  // Reasons for this worker, Workcenter, state and permissions, ordered by the
+  // admin configuration (frequent first, then display order) — never by usage.
   function options(s, b) {
     const cfg = Sevago.Core.operation(s, b),
-      worker = Sevago.Core.worker(s);
-    return catalog.filter((o) => {
-      if (o.form && !cfg.actions.includes(o.id)) return false;
-      if (o.id === "mc-weigh" && !worker.permissions.includes("mcWeigh"))
-        return false;
-      if (
-        o.id === "machine-issue" &&
-        (s.settings.model !== "HUMAN_MACHINE" || !cfg.machineId)
-      )
-        return false;
-      return (
-        !o.form ||
-        worker.permissions.includes(
-          ["weigh", "mc-weigh"].includes(o.id) ? "weigh" : "request",
+      worker = Sevago.Core.worker(s),
+      site = s.settings.site || "XSX",
+      unit = s.settings.productionUnit || "Line 01";
+    return catalog()
+      .filter((o) => {
+        if (!matches(o.sites, site) || !matches(o.productionUnits, unit))
+          return false;
+        if (!matches(o.workcenters, b.wc)) return false;
+        if (!o.states.includes(b.state)) return false;
+        if (o.permission && !worker.permissions.includes(o.permission))
+          return false;
+        // Contextual business actions follow their own configured rules.
+        if (Sevago.BusinessActions?.catalog[o.form])
+          // The center opens while ON; tasks run only after PAUSE is saved.
+          return Sevago.BusinessActions.check(
+            s,
+            b.state === "on" ? { ...b, state: "pause" } : b,
+            o.form,
+          ).ok;
+        // The operation must enable the linked business form.
+        if (o.form && !cfg.actions.includes(o.form)) return false;
+        if (
+          o.form === "machine-issue" &&
+          (s.settings.model !== "HUMAN_MACHINE" || !cfg.machineId)
         )
+          return false;
+        return true;
+      })
+      .sort(
+        (a, c) =>
+          Number(!!c.frequent) - Number(!!a.frequent) || a.order - c.order,
       );
-    });
   }
   function option(s, b, id) {
     const o = options(s, b).find((o) => o.id === id);
@@ -74,11 +79,13 @@ Sevago.Pause = (() => {
       (t) => t.id === b.pauseSession.activeTaskId,
     );
   }
-  function choose(s, b, id, note = "", now = Date.now()) {
+  // `preset` is the reason validated before the PAUSE transition (state ON);
+  // re-validating after the transition would wrongly reject ON-only reasons.
+  function choose(s, b, id, note = "", now = Date.now(), preset = null) {
     Sevago.Core.assertBag(s, b, "execute");
     if (b.state !== "pause")
       throw Error("Chỉ mở nghiệp vụ sau khi PAUSE đã được lưu thành công.");
-    const o = option(s, b, id),
+    const o = preset && preset.id === id ? preset : option(s, b, id),
       session = ensure(b, now);
     let t = session.tasks.find(
       (t) =>
@@ -153,9 +160,21 @@ Sevago.Pause = (() => {
     );
     if (b.blockingRequest || blocked)
       throw Error("Yêu cầu chặn Bag chưa được xử lý; chưa được tiếp tục.");
+    const needTask = (b.pauseSession?.tasks || []).find((t) => {
+      const r = catalog().find((r) => r.id === t.action);
+      return (
+        r?.resumeCondition === "task-completed" && t.status !== "completed"
+      );
+    });
+    if (needTask)
+      throw Error(
+        `Hoàn tất "${needTask.label}" trước khi tiếp tục (cấu hình lý do).`,
+      );
   }
   return {
-    catalog,
+    get catalog() {
+      return catalog();
+    },
     options,
     option,
     ensure,

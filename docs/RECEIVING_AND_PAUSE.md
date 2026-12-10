@@ -11,6 +11,9 @@ Triển khai trực tiếp trên code hiện có, giữ khung execution, Chevron
 
 ## Quick Receive
 
+> **Đã thay thế (10/12/2026):** IN không còn cân / kiểm đếm / checklist. Xem [SIMPLIFIED_IN](SIMPLIFIED_IN.md). Các mục về cân khi IN dưới đây chỉ còn giá trị lịch sử.
+
+
 1. Header “Nhận Bag” đếm Bag chưa IN thuộc Worker / WC.
 2. Shared Right Drawer liệt kê mã Bag / Item / WC / số lượng / trọng lượng bàn giao / thời gian phân công.
 3. Scan hoặc chạm “Kiểm tra & Nhận” mở form đối chiếu. Scan chỉ nhận diện Bag, không ghi IN hoặc đổi trang thực thi. Khi đang kiểm tra Bag B, scan Bag C báo rõ và giữ nguyên draft B.

@@ -119,7 +119,7 @@ assert.equal(restored.bags[5].state, "on");
 assert.ok(!JSON.stringify(restored).includes("123456"));
 assert.equal(
   Mock.workers.filter((w) => w.permissions.includes("execute")).length,
-  6,
+  9, // V7 login demo adds 05679, 00887 and inactive 04410
 );
 for (const worker of Mock.workers.filter((w) =>
   w.permissions.includes("execute"),

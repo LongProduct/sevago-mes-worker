@@ -19,6 +19,9 @@ Component mới trong `src/execution-view.js`: execution page, product / metrics
 
 ## Quick Receive — chỉ là Demo Behavior
 
+> **Đã thay thế (10/12/2026):** IN không còn cân / kiểm đếm / checklist. Xem [SIMPLIFIED_IN](SIMPLIFIED_IN.md). Các mục về cân khi IN dưới đây chỉ còn giá trị lịch sử.
+
+
 - NV001 được thêm permission `multiIn` trong mock profile. Workcenter demo bật `demoMultiIn`, giới hạn mặc định **10 Bag chưa OUT đã được nhận**. Giá trị này để tương thích fixture đã có; không phải giới hạn BA phê duyệt.
 - Khi đã có Bag khác được tiếp nhận, cần cả permission `multiIn` và cấu hình bật Multi-IN. Giới hạn áp dụng lên số Bag đã IN nhưng chưa OUT, bao gồm ready / SETUP / ON / PAUSE / PENDING / OFF.
 - Kiểm tra Worker / WC, Bag hợp lệ, state chờ IN, quyền, capacity, số kiểm đếm và cân đối chiếu.

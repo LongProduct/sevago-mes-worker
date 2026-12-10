@@ -30,10 +30,15 @@ Sevago.Keyboard = (() => {
       "input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea",
     ) &&
     !el.readOnly &&
-    !el.disabled;
+    !el.disabled &&
+    // Screens with their own integrated keypad opt out of the popup keyboard.
+    el.dataset.keyboard !== "off";
   const numeric = () =>
     target?.type === "number" ||
     ["integer", "decimal"].includes(target?.dataset.keyboard);
+  // "digits": numeric keypad layout but the value stays a string, so codes
+  // such as employee ID 06312 keep their leading zeros (no number parsing).
+  const digits = () => target?.dataset.keyboard === "digits";
   function height() {
     document.documentElement.style.setProperty(
       "--keyboard-height",
@@ -87,7 +92,7 @@ Sevago.Keyboard = (() => {
   }
   function draw() {
     if (!target) return;
-    const num = numeric(),
+    const num = numeric() || digits(),
       code = target.dataset.keyboard === "code",
       pass =
         target.type === "password" || target.dataset.keyboard === "password";
@@ -120,7 +125,8 @@ Sevago.Keyboard = (() => {
             .filter(
               (k) =>
                 k !== "." ||
-                (target.step !== "1" && target.dataset.keyboard !== "integer"),
+                (target.step !== "1" &&
+                  !["integer", "digits"].includes(target.dataset.keyboard)),
             )
             .map(keyButton)
             .join("");

@@ -27,6 +27,18 @@
   --error-bg: #fef2f2;
   --ring-focus: #07554b1a;
   --radius: 12px;
+  /* Execution semantic colors (proposal — verify on shop-floor screens).
+     WCAG contrast with their text: IN 5.17 · SETUP 7.58 · ON 4.81 ·
+     PAUSE 6.51 · OFF 5.76 · OUT 8.71 (all ≥ 4.5:1). */
+  --exec-in: #2563eb;
+  --exec-setup: #475569;
+  --exec-on: #07834f;
+  --exec-pause: #f5c451;
+  --exec-pause-text: #583800;
+  --exec-resume: #07834f;
+  --exec-off: #b93636;
+  --exec-out: #07554b;
+  --exec-on-text: #ffffff;
   font: 400 16px/1.5 var(--app-font);
   color: var(--foreground);
   color-scheme: light;

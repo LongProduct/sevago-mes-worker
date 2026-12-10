@@ -22,11 +22,12 @@ for (const f of [
   "core",
   "services",
   "receiving",
+  "scan-first",
   "pause-actions",
   "execution-view",
 ])
   vm.runInContext(fs.readFileSync("src/" + f + ".js", "utf8"), context);
-const { Core, Mock, Receiving, Pause, Execution } = context.Sevago;
+const { Core, Mock, Receiving, Pause, Execution, Scan } = context.Sevago;
 const s = Core.load(() => ({
   modelVersion: 3,
   bags: [],
@@ -49,19 +50,23 @@ s.currentId = a.id;
 s.activeExecutionBagId = a.id;
 assert.equal(Receiving.incoming(s).length, 6);
 assert.equal(s.bags.filter((b) => b.state === "ready").length, 2);
-const p = Receiving.policy(s, b),
-  draft = Receiving.create(b, p);
-assert.equal(Receiving.evaluate(s, b, draft).ok, false);
-Object.assign(draft, {
-  code: b.id,
-  verification: "barcode",
-  physical: true,
-  materials: true,
-  source: "scale",
-  weight: "12.500",
-  reading: { value: 12.5, unit: "g", stable: true },
-});
-assert.equal(Receiving.evaluate(s, b, draft).ok, true);
+// Simplified IN: only scan verification + scope/state/permission; no weighing,
+// no quantity / weight entry, no checkboxes; handover data never changes.
+const handover = {
+  qty: b.qty,
+  input: b.input,
+  previousWeight: b.previousWeight,
+  weights: b.weights.length,
+};
+let check = Receiving.check(s, b);
+assert.equal(check.ok, false, "IN needs a verified barcode");
+assert.match(check.messages.join(" "), /Quét mã Bag/);
+Scan.mark(s, b, "scan");
+assert.equal(
+  Receiving.check(s, b).ok,
+  true,
+  "scan verified → IN allowed without any entry",
+);
 const original = JSON.stringify({
   active: s.activeExecutionBagId,
   current: s.currentId,
@@ -69,11 +74,18 @@ const original = JSON.stringify({
   runMs: a.runMs,
   startedAt: a.startedAt,
 });
-Receiving.apply(s, b, draft);
-assert.equal(b.state, "ready");
+const rev = b.receivingRevision ?? 0;
+Receiving.confirm(s, b, rev);
+assert.equal(b.state, "ready", "IN → ready, never ON");
 assert.equal(b.startedAt, null);
 assert.equal(b.runSince, null);
-assert.equal(b.receivedQty, 4);
+assert.equal(b.receivedQty, handover.qty, "received = handover quantity");
+assert.equal(b.input, handover.input, "weight unchanged");
+assert.equal(b.previousWeight, handover.previousWeight);
+assert.equal(b.weights.length, handover.weights, "no fake weighing record");
+assert.equal(b.receivingCheck.method, "scan-confirmed");
+assert.equal(b.receivingCheck.workerId, "06312");
+assert.ok(b.receivedAt > 0);
 assert.equal(
   JSON.stringify({
     active: s.activeExecutionBagId,
@@ -83,48 +95,25 @@ assert.equal(
     startedAt: a.startedAt,
   }),
   original,
+  "active Bag / timer untouched",
 );
-assert.throws(() => Receiving.apply(s, b, draft));
-assert.equal(b.weights.length, 1);
-const c = s.bags.find((b) => b.state === "in");
-const f = Receiving.create(c, p);
-Object.assign(f, {
-  code: c.id,
-  verification: "visual",
-  physical: true,
-  materials: true,
-  source: "manual",
-  manualReason: "Cân đang bảo trì",
-  weight: "12.500",
-});
-assert.equal(Receiving.evaluate(s, c, f).ok, true);
-f.manualReason = "";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-f.manualReason = "Lý do";
-f.qty = "3";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-f.qty = "4";
-c.receivingPolicy = { weightCheck: { mode: "absolute", tolerance: 0.005 } };
-f.weight = "12.505";
-assert.equal(Receiving.evaluate(s, c, f).ok, true);
-f.weight = "12.506";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-c.receivingPolicy = { weightCheck: { mode: "absolute" } };
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-c.receivingPolicy = {
-  requireScale: true,
-  weightCheck: { mode: "absolute", tolerance: 0.005 },
-};
-f.weight = "12.5";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-f.source = "scale";
-f.reading = { value: 12.5, unit: "g", stable: true };
-assert.equal(Receiving.evaluate(s, c, f).ok, true);
-s.devices.scale = "disconnected";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
-s.devices.scale = "connected";
-f.reading.unit = "mg";
-assert.equal(Receiving.evaluate(s, c, f).ok, false);
+assert.throws(() => Receiving.confirm(s, b, rev), "no duplicate IN");
+// Stale handover revision, other worker's Bag and MES offline are rejected.
+const c = s.bags.find((x) => x.state === "in");
+Scan.mark(s, c, "scan");
+assert.throws(
+  () => Receiving.confirm(s, c, (c.receivingRevision ?? 0) + 1),
+  /thay đổi/,
+);
+const other = { ...c, id: "X-OTHER", ownerId: "06313" };
+s.bags.push(other);
+Scan.mark(s, other, "scan");
+assert.equal(Receiving.check(s, other).ok, false, "other worker's Bag");
+s.bags.pop();
+s.online = false;
+assert.equal(Receiving.check(s, c).ok, false, "MES offline");
+s.online = true;
+assert.equal(Receiving.check(s, c).ok, true);
 assert.throws(() => Pause.choose(s, a, "material"));
 a.state = "pause";
 a.pauseSince = Date.now() - 3000;
@@ -161,5 +150,5 @@ assert.equal(assignments, 1);
 s.online = false;
 await assert.rejects(context.Sevago.Services.qc.assign(s, Mock.workers[0]));
 console.log(
-  "PASS Core receiving/pause: assigned≠IN≠ON, configured quantity/precision/tolerance/unit/source checks, no duplicate IN, execution immutable, single PAUSE session, task reuse, resume guard, QC assignment events.",
+  "PASS Core receiving/pause: assigned≠IN≠ON, simplified IN (scan-verified confirm only, handover qty/weight unchanged, no fake weighing, stale revision / other worker / offline rejected, no duplicate IN), execution immutable, single PAUSE session, task reuse, resume guard, QC assignment events.",
 );

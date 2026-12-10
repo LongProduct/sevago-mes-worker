@@ -3,6 +3,7 @@ Sevago.Services = (() => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const transactions = new Map();
   let failNext = false;
+  const failKeys = new Set();
   class MockMesApi {
     async transact(key, state) {
       if (transactions.has(key)) return transactions.get(key);
@@ -16,6 +17,11 @@ Sevago.Services = (() => {
           throw Error(
             "Không thể kết nối MES mô phỏng. Giao dịch chưa được lưu.",
           );
+        const match = [...failKeys].find((k) => key.includes(k));
+        if (match) {
+          failKeys.delete(match);
+          throw Error("MES từ chối (mô phỏng). Dữ liệu cũ được giữ nguyên.");
+        }
         if (failNext) {
           failNext = false;
           throw Error(
@@ -34,6 +40,10 @@ Sevago.Services = (() => {
     }
     failNext() {
       failNext = true;
+    }
+    // Demo: make the next transaction whose key contains `match` fail once.
+    failOnce(match) {
+      failKeys.add(String(match));
     }
     async list(state) {
       await sleep(180);
@@ -63,6 +73,46 @@ Sevago.Services = (() => {
       if (!w.permissions.includes("execute"))
         throw Error("Công nhân chưa có quyền tại Workcenter B4.");
       return { workerId: w.id, demo: true };
+    }
+    // V7 · Employee-code login, only on an authorised kiosk device (or demo).
+    // The code is compared as a string: leading zeros are significant.
+    // Employee-code login on an authorised kiosk. Errors carry a `code` the UI
+    // maps to worker-friendly messages; the code is compared as a string.
+    async loginByCode(code, state) {
+      const fail = (c, m) => Object.assign(Error(m), { code: c });
+      await sleep(160);
+      const dev = { ...Sevago.Mock.device, ...(state.settings.device || {}) },
+        wc = state.settings.deviceWc ?? dev.wc,
+        seat = state.settings.deviceSeat ?? dev.seat;
+      if (state.settings.kioskAuthorized === false)
+        throw fail("kiosk", "Thiết bị chưa được cấp quyền Kiosk.");
+      if (!wc || !seat)
+        throw fail("station", "Trạm làm việc chưa được cấu hình.");
+      if (
+        !state.online ||
+        state.devices.mes !== "connected" ||
+        state.devices.network !== "connected"
+      )
+        throw fail("offline", "Mất kết nối MES.");
+      const raw = String(code ?? "").trim();
+      if (!raw) throw fail("empty", "Chưa nhập mã nhân viên.");
+      const w = Sevago.Mock.workers.find(
+        (w) => w.id === raw || w.code === raw.toUpperCase(),
+      );
+      if (!w) throw fail("not-found", "Mã nhân viên không tồn tại.");
+      if (w.active === false)
+        throw fail("inactive", "Nhân viên đã ngừng hoạt động.");
+      if (!w.permissions.includes("execute") || w.wc !== wc)
+        throw fail(
+          "station-permission",
+          `Công nhân chưa có quyền tại Workcenter ${wc}.`,
+        );
+      if (w.seats && !w.seats.includes(seat))
+        throw fail(
+          "station-permission",
+          `Công nhân chưa được phân công Seat ${seat}.`,
+        );
+      return { workerId: w.id, demo: true, method: "employee-code" };
     }
     async card(code, state) {
       const w = Sevago.Mock.workers.find((w) =>
@@ -101,13 +151,50 @@ Sevago.Services = (() => {
       this.at = 0;
       this.lastCode = "";
       this.lastAt = 0;
+      this.inputBurst = null;
       this.listener = (e) => {
         const t = e.target;
-        if (
-          t.closest?.("#virtual-keyboard") ||
-          t.matches?.("input,textarea,[contenteditable=true]")
-        )
+        if (t.closest?.("#virtual-keyboard")) return;
+        if (t.matches?.("input,textarea,[contenteditable=true]")) {
+          // The search box classifies its own bursts (search vs scan).
+          if (t.id === "bag-search" || t.id === "employee-code") return;
+          // V7: a scanner burst typed into another field (a business form) is
+          // removed from that field and routed as a scan instead.
+          const now = performance.now();
+          if (e.key === "Enter") {
+            const b = this.inputBurst;
+            this.inputBurst = null;
+            if (
+              b &&
+              b.target === t &&
+              b.chars.length >= 6 &&
+              /^[A-Z0-9-]+$/i.test(b.chars) &&
+              (b.last - b.start) / Math.max(1, b.chars.length - 1) < 35
+            ) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              t.value = b.snapshot;
+              t.dispatchEvent(new Event("input", { bubbles: true }));
+              this.onScan(b.chars);
+            }
+            return;
+          }
+          if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+          const b = this.inputBurst;
+          if (!b || b.target !== t || now - b.last > 35)
+            this.inputBurst = {
+              target: t,
+              snapshot: t.value,
+              chars: e.key,
+              start: now,
+              last: now,
+            };
+          else {
+            b.chars += e.key;
+            b.last = now;
+          }
           return;
+        }
         const now = performance.now();
         if (e.key === "Enter") {
           const code = this.buffer;
@@ -160,7 +247,49 @@ Sevago.Services = (() => {
       return b;
     }
   }
+  // V6 · MC sends weight data for Bags waiting OUT. Receiving data never confirms OUT.
+  class MockMcGateway {
+    constructor() {
+      this.sequence = 0;
+    }
+    async receive(state, worker, { bags, mcIndex = 0, receiverId } = {}) {
+      await sleep(120);
+      if (
+        !state.online ||
+        state.devices.mes !== "connected" ||
+        state.devices.network !== "connected"
+      )
+        throw Error("Không nhận được dữ liệu cân MC khi MES ngoại tuyến.");
+      const mc = Sevago.Mock.mcStaff[mcIndex % Sevago.Mock.mcStaff.length];
+      const round = (v) => Math.round(v * 1000) / 1000;
+      return {
+        id: `MCB-${Date.now().toString(36)}-${++this.sequence}`,
+        mcId: mc.id,
+        mcName: mc.name,
+        sentAt: Date.now(),
+        receiverId: receiverId || worker.id,
+        unit: "g",
+        precision: 3,
+        source: "mock-mc",
+        rows: bags.map((b, i) => {
+          const input = Number(b.input || 0),
+            finished = round(input * 0.97 - i * 0.004),
+            out = round(finished + 0.12);
+          return {
+            bagId: b.id,
+            operatorId: b.ownerId,
+            inWeight: input,
+            outWeight: out,
+            finishedWeight: finished,
+            finishedQty: b.good ?? b.receivedQty ?? b.qty,
+            lossWeight: round(input - out),
+          };
+        }),
+      };
+    }
+  }
   return {
+    mc: new MockMcGateway(),
     api: new MockMesApi(),
     qc: new MockQcAssignments(),
     auth: new MockAuthAdapter(),

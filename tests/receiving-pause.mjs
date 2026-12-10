@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { loadPlaywright } from "./playwright.mjs";
+import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
 const engine = process.env.BROWSER || "chromium",
   browser = await loadPlaywright()[engine].launch({
     headless: true,
@@ -61,40 +62,24 @@ async function caseDemo(all = false) {
   await click(all ? "receiving-assigned-case" : "receiving-case");
   await page.waitForTimeout(80);
 }
-async function prepare(id, manual = false) {
-  await click("incoming");
-  await page.locator(`[data-action=incoming-select][data-id="${id}"]`).click();
+// Pause Action Center footer label follows the selected reason
+// ("Xác nhận PAUSE", "Dừng & Đổi trả", "Mở …"), so confirm by id.
+async function confirmPause() {
+  await page.locator("#confirm-pause").click();
+  await page.waitForTimeout(240);
   await settled();
-  assert.equal(await page.locator("#confirm-receive").isEnabled(), false);
-  await click("receiving-visual");
-  await page.locator("[name=physical]").check();
-  await page.locator("[name=materials]").check();
-  if (manual) {
-    await click("incoming-manual");
-    await keypad("weight", "12.500");
-    await page.locator("[name=manualReason]").fill("Cân cần bảo trì");
-    await page.locator("[data-key=hide]").click();
-  } else {
-    await click("incoming-tare");
-    await click("incoming-read");
-  }
-  assert.equal(await page.locator("#confirm-receive").isEnabled(), true);
 }
 async function pauseTask(id) {
   await click((await current()).state === "on" ? "pause" : "pause-actions");
   await page.locator(`[data-action=choice][data-value="${id}"]`).click();
-  await submit(
-    (await current()).state === "on" ? "Xác nhận PAUSE" : "Mở tác vụ",
-  );
+  await confirmPause();
 }
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
-await page.locator("[name=employee]").fill("NV001");
-await page.locator("[name=password]").fill("123456");
-await page.locator("[data-key=hide]").click();
+await page.locator("[name=employee]").fill("06312");
 await submit("Đăng nhập");
-await click("workspace");
+await page.locator("#bag-rows").waitFor();
 assert.equal(await page.locator("[role=tab]").count(), 6);
 // A: a QC allocation by itself never marks the Bag IN.
 await caseDemo(true);
@@ -124,19 +109,56 @@ const preserved = {
   runMs: a.runMs,
   startedAt: a.startedAt,
 };
-// B / C: exactly three physically checked & weighed Bags become IN; no new production session.
-for (let i = 0; i < 3; i++) {
-  await prepare(waiting[i], i === 2);
-  await submit("Xác nhận IN");
-  assert.match(
-    await page.locator("#dialog").innerText(),
-    /Đã lưu IN thành công/,
+// B / C: Quick Receive = scan the new Bag → compact confirmation → IN.
+// No weighing, no quantity / weight entry, no checkboxes; never ON.
+async function quickReceive(id) {
+  await click("incoming");
+  await hidScan(page, id);
+  await settled();
+  assert.equal(
+    await page.locator("#dialog.receive-modal[open]").count(),
+    1,
+    "compact IN confirmation",
   );
-  await click("close");
+}
+for (let i = 0; i < 3; i++) {
+  const before = await current(waiting[i]);
+  await quickReceive(waiting[i]);
+  assert.equal(
+    await page
+      .locator(
+        "#dialog input:not([type=hidden]), #dialog textarea, #dialog [type=checkbox], #dialog select",
+      )
+      .count(),
+    0,
+    "no entry fields in IN confirmation",
+  );
+  const text = await page.locator("#dialog").innerText();
+  for (const t of [
+    "Tiếp nhận Bag",
+    waiting[i],
+    "Mã sản phẩm",
+    "Số lượng bàn giao",
+    "Trọng lượng bàn giao",
+    "Đã quét Barcode",
+    "Hủy",
+    "Xác nhận IN",
+  ])
+    assert.ok(text.includes(t), "IN modal shows " + t);
+  assert.doesNotMatch(
+    text,
+    /TARE|Đọc cân|Nhập thủ công|Chênh lệch|nguyên liệu|Chưa đủ điều kiện nhận|QC phân công/,
+  );
+  await page.locator("#confirm-batch-in").click();
+  await page.waitForTimeout(400);
   const b = await current(waiting[i]);
   assert.equal(b.state, "ready");
   assert.equal(b.startedAt, null);
   assert.equal(b.runSince, null);
+  assert.equal(b.receivedQty, before.qty, "handover quantity kept");
+  assert.equal(b.input, before.input, "weight unchanged");
+  assert.equal(b.weights.length, before.weights.length, "no fake weighing");
+  assert.equal(b.receivingCheck.method, "scan-confirmed");
   assert.equal((await state()).activeExecutionBagId, a.id);
   assert.equal((await state()).currentId, a.id);
   assert.deepEqual(
@@ -156,26 +178,12 @@ assert.equal(
   ).length,
   5,
 );
-// D: wrong quantity and out-of-tolerance weight keep IN disabled; explicit MES/demo tolerance supports boundary.
-await prepare(waiting[3]);
-await keypad("qty", "3");
-assert.equal(await page.locator("#confirm-receive").isEnabled(), false);
-assert.match(await page.locator("#receiving-result").innerText(), /Số lượng/);
-await keypad("qty", "4");
-await keypad("simIncomingWeight", "12.600");
-assert.equal(await page.locator("#confirm-receive").isEnabled(), false);
-await click("incoming-read");
-assert.equal(await page.locator("#confirm-receive").isEnabled(), false);
-assert.match(await page.locator("#receiving-result").innerText(), /dung sai/);
-await keypad("simIncomingWeight", "12.500");
-await click("incoming-read");
-// E: failed API and offline writes never mutate statuses/counts. Draft survives and can retry once.
+// D: failed API never mutates statuses; a QC assignment during the write is queued; retry once.
+await quickReceive(waiting[3]);
 const beforeQueued = Number(await page.locator(".receive-count").innerText());
 await page.evaluate((key) => {
   Sevago.Services.api.failNext();
-  document
-    .querySelector("[data-form=incoming-receive]")
-    .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  document.querySelector("#confirm-batch-in").click();
   setTimeout(
     () =>
       Sevago.Services.qc.assign(
@@ -185,106 +193,52 @@ await page.evaluate((key) => {
     20,
   );
 }, key);
-await page.waitForTimeout(270);
+await page.waitForTimeout(400);
 assert.equal((await current(waiting[3])).state, "in");
-assert.match(await page.locator(".form-error").innerText(), /từ chối/);
+assert.match(await page.locator("#dialog").innerText(), /từ chối/);
 assert.equal(
   Number(await page.locator(".receive-count").innerText()),
   beforeQueued + 1,
 );
-// Use current in-memory MES disconnect through the Device Center simulator on a separate UI path after preserving the draft.
-await click("close");
-await click("demo");
-await click("toggle-online");
-await click("incoming");
-await page
-  .locator(`[data-action=incoming-select][data-id="${waiting[3]}"]`)
-  .click();
-await settled();
-await click("incoming-tare");
-await click("incoming-read");
-assert.equal(await page.locator("#confirm-receive").isEnabled(), false);
-await page
-  .locator("[data-form=incoming-receive]")
-  .evaluate((el) =>
-    el.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
-  );
-assert.equal((await current(waiting[3])).state, "in");
-assert.match(await page.locator(".form-error").innerText(), /kết nối/);
-await click("close");
-await click("demo");
-await click("toggle-online");
-// F: receiving draft/keyboard remain intact when QC assigns another Bag, including event queued during failed writes.
-await prepare(waiting[3]);
-await keypad("simIncomingWeight", "12.500");
-await page.locator("[name=qty]").click();
-const typed = await page.locator("[name=qty]").inputValue(),
-  beforeQc = Number(await page.locator(".receive-count").innerText());
-await page.evaluate(
-  (key) =>
-    Sevago.Services.qc.assign(
-      JSON.parse(localStorage.getItem(key)),
-      Sevago.Mock.workers[0],
-    ),
-  key,
-);
-assert.equal(await page.locator("[name=qty]").inputValue(), typed);
-assert.equal(await page.locator("#virtual-keyboard").isVisible(), true);
-assert.equal(
-  Number(await page.locator(".receive-count").innerText()),
-  beforeQc + 1,
-);
-await page.locator("[data-key=hide]").click();
-await click("incoming-read");
-await page.locator("#confirm-receive").evaluate((el) => {
+// Retry with a double tap → exactly one IN.
+await page.locator("#confirm-batch-in").evaluate((el) => {
   el.click();
   el.click();
 });
-await page.waitForTimeout(240);
-await settled();
-await click("close");
+await page.waitForTimeout(500);
+assert.equal((await current(waiting[3])).state, "ready");
 assert.equal(
   (await current(waiting[3])).events.filter((e) => e.type === "IN").length,
   1,
 );
+// E: MES offline → IN disabled with a message; state unchanged.
+await click("demo");
+await click("toggle-online");
+await quickReceive(waiting[4]);
+assert.ok(
+  await page.locator("#confirm-batch-in").isDisabled(),
+  "offline blocks IN",
+);
+assert.match(await page.locator("#dialog").innerText(), /kết nối/);
+await click("bi-close");
+assert.equal((await current(waiting[4])).state, "in");
+await click("demo");
+await click("toggle-online");
 assert.equal((await current()).runSince, preserved.runSince);
-// Scanner in receiving has local scope and cannot replace a draft with another Bag.
-await click("incoming");
-await click("incoming-scan");
-await page.locator("[name=code]").fill(waiting[4]);
-await page.locator("[data-key=hide]").click();
-await submit("Kiểm tra Bag");
-assert.match(
-  await page.locator("#receiving-code-result").innerText(),
-  /Đã đối chiếu/,
-);
-await page.locator(".dialog-head button").focus();
-await page.keyboard.type(waiting[5], { delay: 8 });
-await page.keyboard.press("Enter");
-assert.match(
-  await page.locator(".form-error").innerText(),
-  /Đang kiểm tra Bag/,
-);
-assert.match(
-  await page.locator("#dialog-title").innerText(),
-  new RegExp(waiting[4]),
-);
-await click("close");
-// Receiving refusal uses the existing request flow; pending-before-IN remains in Chờ nhận.
-await click("incoming");
-await page
-  .locator(`[data-action=incoming-select][data-id="${waiting[4]}"]`)
-  .click();
-await settled();
-await click("receiving-reject");
+// Refusing IN stays available on the (read-only) detail of the waiting Bag.
+await hidScan(page, waiting[5]);
+assert.equal(await page.locator("h1").first().innerText(), "Bag " + waiting[5]);
+await click("reject");
 await page.locator('[data-value="Sai trọng lượng"]').click();
 await submit("Gửi yêu cầu kiểm tra");
-assert.equal((await current(waiting[4])).state, "pending");
-assert.equal((await current(waiting[4])).receivedAt, null);
+assert.equal((await current(waiting[5])).state, "pending");
+assert.equal((await current(waiting[5])).receivedAt, null);
 assert.equal((await current()).state, "on");
 assert.equal((await state()).currentId, a.id);
 const rejection = (await state()).requests.at(-1);
 await click("back");
+if (await page.locator("[data-action=clear-search]").isVisible())
+  await click("clear-search");
 assert.equal(
   Number(await page.locator("[data-filter=active] .tab-count").innerText()),
   1,
@@ -295,9 +249,10 @@ const pendingCount = Number(
 await page.locator("[data-filter=in]").click();
 assert.equal(await page.locator("tbody tr[data-id]").count(), pendingCount);
 await page.locator("[data-filter=all]").click();
-await page.locator(`tr[data-id="${a.id}"]`).click();
+await openRow(page, a.id);
 for (let i = 0; i < 2; i++) {
   await click("incoming");
+  await openIncomingList(page);
   await page
     .locator(`[data-action=request-detail][data-id="${rejection.id}"]`)
     .click();
@@ -305,7 +260,7 @@ for (let i = 0; i < 2; i++) {
   await click("request-advance");
   await page.waitForTimeout(240);
 }
-assert.equal((await current(waiting[4])).state, "in");
+assert.equal((await current(waiting[5])).state, "in");
 assert.equal((await current()).runSince, preserved.runSince);
 assert.equal((await state()).currentId, a.id);
 // Canceling the selection before confirmation does not stop production.
@@ -319,10 +274,10 @@ await page.locator("[data-value=material]").click();
 assert.equal((await current()).state, "on");
 assert.equal(await page.locator("[data-form=request-material]").count(), 0);
 await page.evaluate(() => Sevago.Services.api.failNext());
-await submit("Xác nhận PAUSE");
+await confirmPause();
 assert.equal((await current()).state, "on");
 assert.equal(await page.locator("[data-form=request-material]").count(), 0);
-await submit("Xác nhận PAUSE");
+await confirmPause();
 assert.equal((await current()).state, "pause");
 assert.equal(await page.locator("[data-form=request-material]").count(), 1);
 const session = (await current()).pauseSession.id,
@@ -371,12 +326,12 @@ await click("resume");
 await page.waitForTimeout(240);
 await click("pause");
 await page.locator("[data-value=other]").click();
-await submit("Xác nhận PAUSE");
+// Required note: confirm stays disabled and the note field appears.
+assert.equal(await page.locator("#confirm-pause").isDisabled(), true);
 assert.equal((await current()).state, "on");
-assert.match(await page.locator(".form-error").innerText(), /ghi chú/);
 await page.locator("[name=note]").fill("Kiểm tra kỹ thuật trước khi tiếp tục");
 await page.locator("[data-key=hide]").click();
-await submit("Xác nhận PAUSE");
+await confirmPause();
 assert.equal((await current()).state, "pause");
 await pauseTask("return");
 assert.equal(await page.locator("[data-form=request-return]").count(), 1);
@@ -414,6 +369,17 @@ await page.waitForTimeout(240);
 assert.equal((await current()).state, "on");
 // Full core production flow still ends OFF → output weighing → OUT.
 await click("finish");
+// Shared OFF form: result & reason → self-inspection checklist → confirm.
+await keypad("offGood", String((await current(a.id)).receivedQty));
+await page
+  .locator('[data-action=off-reason][data-value="Hoàn thành công đoạn"]')
+  .click();
+await page.locator('[data-action=off-step][data-step="checklist"]').click();
+for (const ok of await page
+  .locator('[data-action=off-check][data-value="ok"]')
+  .all())
+  await ok.click();
+await page.locator('[data-action=off-step][data-step="review"]').click();
 await submit("Xác nhận OFF");
 await click("weigh");
 assert.equal(await page.locator("[name=weightType]").inputValue(), "output");
@@ -425,7 +391,7 @@ await submit("Xác nhận OUT");
 assert.equal((await current(a.id)).state, "out");
 assert.equal((await state()).activeExecutionBagId, null);
 // All viewports preserve visible actions and unchanged read-only Chevron. Reopen an assigned Bag for layout.
-await page.locator(`tr[data-id="${waiting[4]}"]`).click();
+await openRow(page, waiting[4]);
 for (const [width, height] of [
   [1024, 600],
   [1280, 720],
@@ -450,6 +416,6 @@ assert.deepEqual(errors, []);
 await page.setViewportSize({ width: 1024, height: 600 });
 await page.screenshot({ path: `/tmp/receiving-pause-${engine}.png` });
 console.log(
-  `PASS ${engine}: QC scenarios A–F; receive/scale/manual/tolerance/API/offline/scanner/draft/events; PAUSE-first, cancel/reopen, one session/multiple tasks, pending guard, explicit resume, OFF/OUT, landscape/portrait, no console errors.`,
+  `PASS ${engine}: QC scenarios A–F; simplified IN (scan → confirm, no weighing / fields / checkboxes, handover kept), API failure + queued QC + retry, offline, double tap, refuse IN; PAUSE-first, cancel/reopen, one session/multiple tasks, pending guard, explicit resume, OFF/OUT, landscape/portrait, no console errors.`,
 );
 await browser.close();

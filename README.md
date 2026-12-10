@@ -1,12 +1,22 @@
 # SEVAGO Worker Execution App
 
-Receiving / PAUSE: NV001 / 123456 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). Dùng Nhận Bag để kiểm tra vật lý / nguyên liệu và cân trước IN. Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
+**V7:** đăng nhập Kiosk bằng mã nhân viên trên bàn phím số tích hợp — **06312** / 05679 / 00887 ([LOGIN_V7](docs/LOGIN_V7.md)) → Chế độ thử → *Ca 20 Bag · MC bàn giao 3 đợt*. Chạm Bag chưa nhận / chưa làm → quét mã Bag vật lý → tự mở Bag. [Chi tiết](docs/SCAN_FIRST_V7.md).
+
+Receiving / PAUSE: 06312 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). IN rút gọn: quét mã Bag → xác nhận IN, không cân / nhập liệu ([SIMPLIFIED_IN](docs/SIMPLIFIED_IN.md)). Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
 
 [Nghiệp vụ, cấu hình, file và giới hạn](docs/RECEIVING_AND_PAUSE.md). Bộ kiểm thử cho quy trình mới: `node tests/receiving-pause-core.mjs`, `node tests/receiving-pause.mjs`, `node tests/list-compact.mjs`. Các giả định cũ về IN không cần kiểm tra / cân hoặc mở tác vụ trực tiếp khi ON đã được thay bằng acceptance suite mới.
 
 **[Mở prototype trên GitHub Pages](https://longproduct.github.io/sevago-mes-worker/)** · [HTML tự chứa](exports/SEVAGO-Worker-Execution-v4.html)
 
 Ứng dụng tác nghiệp cảm ứng cho công nhân: danh sách Bag là màn đầu tiên, thực thi từng Bag trên trang riêng. Không sidebar, dashboard riêng hoặc master-detail. Tái sử dụng HTML/CSS/JavaScript và Design Tokens SEVAGO của dự án gốc.
+
+## Bản Portable (USB, offline)
+
+```sh
+python3 scripts/build_portable.py
+```
+
+Tạo `exports/SEVAGO-Worker-Portable/`, `exports/SEVAGO-Worker-Portable-v1.0.zip` và `exports/SEVAGO-Worker-SingleFile-v1.0.html`. Ứng dụng chạy trực tiếp qua `file://` (không cần server, Python hay Node trên máy xưởng). Hướng dẫn cho người dùng nằm trong `HUONG-DAN.txt` bên trong gói. Kiểm thử bản export: `APP_URL=file:///…/app/index.html node tests/portable.mjs`.
 
 ## Chạy dự án
 

@@ -47,6 +47,11 @@
     wifi: '<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4h.01"/>',
     settings:
       '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3" fill="white"/><circle cx="16" cy="17" r="3" fill="white"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    barcode:
+      '<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12M3 4h3M18 4h3M3 20h3M18 20h3" stroke-width="1.6"/>',
+    packagePlus:
+      '<path d="M21 10V8l-9-5-9 5v8l9 5 2-1.1M3 8l9 5 9-5M12 13v8M18 15v6m-3-3h6"/>',
     refresh:
       '<path d="M20 11a8 8 0 0 0-14.8-4.2L3 9m0-5v5h5M4 13a8 8 0 0 0 14.8 4.2L21 15m0 5v-5h-5"/>',
     keyboard:
@@ -184,10 +189,8 @@
     scanAt = 0,
     lastScan = "",
     drawerState = null,
-    receivingBagId = null,
-    receivingFormState = null,
-    receivingDrafts = {},
     pauseFormContext = null,
+    receivingSession = null,
     pendingAssignments = [];
   const worker = () => Core.worker(state),
     assigned = () => Core.assigned(state),
@@ -222,8 +225,23 @@
       b.pauseSince = null;
     }
   };
+  // Display mapping only; the state machine is unchanged (see docs).
+  function statusLabel(b) {
+    if (b.state === "ready" && Sevago.Execution?.needsSetup(b, state))
+      return "Đã nhận · Chờ SETUP";
+    if (
+      b.state === "pending" &&
+      /QC/i.test(
+        (state.requests.find((r) => r.id === b.blockingRequest)?.reason || "") +
+          " " +
+          (b.reason || ""),
+      )
+    )
+      return "Chờ QC · PENDING";
+    return labels[b.state];
+  }
   const badge = (b) =>
-    `<span class="badge ${b.state === "out" ? "success" : ["pause", "pending", "off"].includes(b.state) ? "warning" : ["ready", "setup", "on"].includes(b.state) ? "accent" : ""}">${esc(labels[b.state])}</span>`;
+    `<span class="badge ${b.state === "out" ? "success" : ["pause", "pending", "off"].includes(b.state) ? "warning" : ["ready", "setup", "on"].includes(b.state) ? "accent" : ""}">${esc(statusLabel(b))}</span>`;
   const can = (p) => worker().permissions.includes(p),
     online = () =>
       state.online &&
@@ -284,16 +302,12 @@
         save();
       }
     }
-    if (receivingBagId && receivingFormState)
-      receivingDrafts[receivingBagId] = receivingFormState;
     Keyboard.close();
     if (dialog.open) dialog.close();
     dialog.innerHTML = "";
     modalBagId = null;
     drawerState = null;
     pauseFormContext = null;
-    receivingBagId = null;
-    receivingFormState = null;
     delete dialog.dataset.drawer;
     dialog.removeAttribute("aria-label");
   }
@@ -356,7 +370,7 @@
   async function commit(
     change,
     message,
-    { local = false, guard = true, afterSuccess = null } = {},
+    { local = false, guard = true, afterSuccess = null, key = null } = {},
   ) {
     if (busy) return;
     let before,
@@ -372,7 +386,8 @@
       $("#saving").hidden = false;
       if (!local)
         await Services.api.transact(
-          `${state.revision}:${modalBagId || selectedId}:${dialog.querySelector("[data-form]")?.dataset.form || "action"}`,
+          key ||
+            `${state.revision}:${modalBagId || selectedId}:${dialog.querySelector("[data-form]")?.dataset.form || "action"}`,
           state,
         );
       change();
@@ -436,8 +451,15 @@
       error("Trình duyệt chưa cho phép Fullscreen trong ngữ cảnh này.");
     }
   }
+  // One Global Header component, two variants: "list" (unchanged) and
+  // "execution" (single 64px tier: back · Bag · status · icon tools · worker).
   function header() {
-    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>XSX · Line 01 · B4</strong><small>Seat 08${state.settings.model === "HUMAN_MACHINE" ? " · M-1233" : " · Chỉ người"}</small></div></div>${btn(icon("scan") + "Quét mã Bag", "scan", "scan-button")}<div class="worker">${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}<button class="profile" data-action="account"><span><strong>${esc(worker().name)}</strong><small>${worker().id} · Công nhân</small></span>${icon("user")}</button></div></header>`;
+    const b = view === "work" ? bag() : null;
+    if (b) {
+      const incoming = Sevago.Receiving.incoming(state).length;
+      return `<header class="topbar topbar-execution" data-variant="execution">${btn('<span aria-hidden="true">←</span>', "back", "icon header-back", 'aria-label="Về danh sách Bag"')}<div class="header-bag"><h1>Bag ${esc(b.id)}</h1>${badge(b)}</div><div class="header-tools">${btn(icon("scan"), "scan", "icon", 'aria-label="Quét mã Bag"')}${btn(icon("packagePlus") + '<span class="receive-count" aria-hidden="true">' + incoming + "</span>", "incoming", "icon quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + ' chờ nhận"')}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}<button class="profile profile-compact" data-action="account" aria-label="${esc(worker().name)} · ${worker().id} · Công nhân"><span><strong>${esc(worker().name)}</strong><small>${worker().id}</small></span>${icon("user")}</button></div></header>`;
+    }
+    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>XSX · Line 01 · B4</strong><small>Seat 08${state.settings.model === "HUMAN_MACHINE" ? " · M-1233" : " · Chỉ người"}</small></div></div>${searchScan()}<div class="worker">${btn(icon("refresh"), "refresh", "icon refresh-button" + (listLoading ? " is-loading" : ""), `aria-label="${listLoading ? "Đang đồng bộ danh sách Bag" : "Làm mới danh sách Bag"}" aria-busy="${listLoading}"${listLoading ? " disabled" : ""}`)}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}<button class="profile" data-action="account"><span><strong>${esc(worker().name)}</strong><small>${worker().id} · Công nhân</small></span>${icon("user")}</button></div></header>`;
   }
   function deviceStatus(k) {
     const v = state.devices[k];
@@ -453,9 +475,12 @@
     return shown === total ? `${total} Bag` : `${shown}/${total} Bag`;
   }
   function listFooter() {
-    const done = assigned().filter((b) => b.state === "out"),
-      good = done.reduce((s, b) => s + (b.good || 0), 0);
-    return `<footer class="footer list-footer"><span class="today-total"><strong>${done.length} Bag</strong> đã bàn giao · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v3</button></footer>`;
+    const all = assigned(),
+      done = all.filter((b) => b.state === "out"),
+      good = done.reduce((s, b) => s + (b.good || 0), 0),
+      notReceived = all.filter((b) => Core.bagGroup(b) === "in").length;
+    // Daily workload in one compact line (no statistic cards).
+    return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay <strong>${all.length}</strong> · Đã nhận <strong>${all.length - notReceived}</strong> · Chưa nhận <strong>${notReceived}</strong> · Đã OUT <strong>${done.length} Bag</strong> · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v3</button></footer>`;
   }
   function systemFooter() {
     const mes = online() ? ["ok", "Mô phỏng"] : ["error", "Ngoại tuyến"],
@@ -469,7 +494,7 @@
   function footer() {
     if (view === "list") return listFooter();
     if (view === "work")
-      return `<footer class="footer system-footer">${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v5</button></footer>`;
+      return `<footer class="footer system-footer">${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v6</button></footer>`;
     const status = (k) =>
       state.devices[k] === "connected"
         ? "Sẵn sàng mẫu"
@@ -481,12 +506,87 @@
   function pageHeader(title, back = false) {
     return `<div class="toolbar toolbar-compact"><div class="page-copy">${back ? btn("‹ Danh sách Bag", "back", "back-button") : ""}<h1>${title}</h1>${!back ? "<p>Ca làm hiện tại · Dữ liệu minh họa</p>" : ""}</div><div class="toolbar-controls">${btn(icon("clipboard") + "Yêu cầu · " + activeRequests().length, "requests")}</div></div>`;
   }
+  // V7 · Industrial kiosk login (employee code + integrated numeric keypad).
+  // The typed code lives only in memory (never Local Storage) and is cleared on
+  // logout, so a previous worker is never logged in again automatically.
+  const isKiosk = () => state.settings.kioskAuthorized !== false;
+  const deviceInfo = () => ({
+    ...Mock.device,
+    ...(state.settings.device || {}),
+    // `??` so an explicitly empty value means "not configured".
+    wc: state.settings.deviceWc ?? state.settings.device?.wc ?? Mock.device.wc,
+    seat:
+      state.settings.deviceSeat ??
+      state.settings.device?.seat ??
+      Mock.device.seat,
+  });
+  let loginCode = "",
+    loginStatus = { state: "idle", message: "" };
+  const codeRule = () =>
+    deviceInfo().employeeCode || { pattern: "^[0-9]+$", maxLength: 20 };
+  const codeValid = (v) => !!v && new RegExp(codeRule().pattern).test(v);
+  const loginMessages = {
+    empty: "Nhập mã nhân viên.",
+    "not-found": "Mã nhân viên không tồn tại. Kiểm tra lại mã.",
+    inactive: "Nhân viên đã ngừng hoạt động. Liên hệ quản lý ca.",
+    "station-permission":
+      "Bạn chưa có quyền làm việc tại trạm này. Liên hệ quản lý ca.",
+    station: "Trạm làm việc chưa được cấu hình. Liên hệ bộ phận IT.",
+    offline: "Mất kết nối MES. Kiểm tra mạng rồi thử lại.",
+    kiosk: "Thiết bị chưa được cấp quyền Kiosk. Liên hệ bộ phận IT.",
+    session: "Phiên đăng nhập không hợp lệ. Đăng nhập lại.",
+    mismatch: "Mã không đúng với công nhân của phiên đang khóa.",
+  };
+  const friendly = (e) =>
+    loginMessages[e?.code] || "Lỗi hệ thống. Thử lại hoặc báo quản lý ca.";
   function authView() {
-    if (state.auth.locked)
-      return `<main class="auth-wrap"><section class="auth-panel"><div class="brand">SEVAGO</div><h1>Màn hình đã khóa</h1><p>${esc(worker().name)} · Seat 08. Phiên Bag và thời gian được giữ lại.</p>${!online() ? btn("Khôi phục MES mẫu", "auth-reconnect") : ""}<form data-form="unlock" novalidate>${field("Mật khẩu", "password", "", "password", "required")}<p class="page-error" role="alert"></p>${submit("Mở khóa")}</form><p class="sub">Mật khẩu demo: 123456</p></section></main>`;
-    if (state.auth.authenticated)
-      return `<main class="auth-wrap"><section class="auth-panel"><span class="eyebrow">Vị trí đã cấu hình trên thiết bị</span><h1>Chào ${esc(worker().name)}</h1><dl class="detail-list"><div><dt>Xưởng / Line</dt><dd>XSX · Line 01</dd></div><div><dt>Workcenter / Seat</dt><dd>B4 · Seat 08</dd></div><div><dt>Máy được phân công</dt><dd>${state.settings.model === "HUMAN_MACHINE" ? "M-1233" : "Không áp dụng"}</dd></div><div><dt>Thiết bị</dt><dd>Cân & Scanner mô phỏng</dd></div></dl><p class="context-note">Kiểm tra vị trí làm việc trước khi tiếp nhận Bag.</p>${btn("Xác nhận vị trí · Vào danh sách", "workspace", "primary")}${btn("Chuyển công nhân", "switch")}</section></main>`;
-    return `<main class="auth-wrap"><section class="auth-panel"><div class="brand">SEVAGO<small>Worker Execution · Demo</small></div><h1>Đăng nhập ca làm</h1><p>Thiết bị tại XSX · Line 01 · B4 · Seat 08</p><form data-form="login" novalidate><div class="fields">${field("Mã nhân viên", "employee", "", "text", 'data-keyboard="code" required maxlength="20"')}${field("Mật khẩu", "password", "", "password", 'required maxlength="64"')}</div><div class="auth-tools">${btn("Hiện mật khẩu", "password-toggle")}${btn("Quét thẻ nhân viên", "employee-card")}</div><p class="page-error" role="alert"></p>${submit("Đăng nhập")}</form><p class="context-note">Tài khoản mẫu: <strong>NV001</strong> · Mật khẩu <strong>123456</strong>. Có thể nhập hoàn toàn bằng bàn phím trên màn hình.</p></section></main>`;
+    const d = deviceInfo(),
+      locked = state.auth.locked,
+      machine =
+        state.settings.model === "HUMAN_MACHINE" && d.machine
+          ? " · " + d.machine
+          : "",
+      st = loginStatus.state,
+      ready = codeValid(loginCode) && isKiosk(),
+      rule = codeRule();
+    const brand = `<aside class="login-brand" aria-label="Trạm làm việc"><div class="login-logo">SEVAGO</div><svg class="login-factory" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40V10h6v14l8-6v6l8-6v6l8-6v22H8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 33h2m6 0h2m6 0h2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h2>Thực thi sản xuất</h2><p class="login-sub">Worker Execution System</p><hr><p class="login-station">${esc(d.site)} · ${esc(d.line)}${d.wc ? " · " + esc(d.wc) : ""}</p><p class="login-seat">Seat ${esc(d.seat || "—")}${esc(machine)}</p></aside>`;
+    const buttonLabel =
+      st === "loading"
+        ? '<span class="login-spinner" aria-hidden="true"></span>Đang kiểm tra…'
+        : st === "success"
+          ? "✓ Đăng nhập thành công"
+          : locked
+            ? "Mở khóa"
+            : "Đăng nhập";
+    const demoHint =
+      d.demo && state.settings.demoMode !== false && !locked
+        ? '<p class="login-demo">Mã nhân viên demo: 06312 · 05679 · 00887</p>'
+        : "";
+    const form = `<section class="login-form-panel"><form data-form="${locked ? "unlock" : "login"}" novalidate class="login-form"><h1>${locked ? "Màn hình đã khóa" : "Đăng nhập"}</h1><p class="login-desc">${locked ? `Nhập lại mã nhân viên của ${esc(worker().name)} để mở khóa. Bag và Timer được giữ nguyên.` : "Nhập mã số nhân viên để bắt đầu làm việc."}</p><label class="login-field${st === "error" ? " has-error" : ""}" for="employee-code"><span>Mã nhân viên</span><input id="employee-code" name="employee" type="text" inputmode="none" data-keyboard="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="${rule.maxLength}" placeholder="Nhập mã nhân viên" value="${esc(loginCode)}" aria-describedby="login-error" aria-invalid="${st === "error"}"></label><p class="page-error login-error" id="login-error" role="alert"${loginStatus.message ? "" : " hidden"}>${esc(loginStatus.message)}</p>${!isKiosk() ? `<p class="login-error" role="alert">${esc(loginMessages.kiosk)}</p>` : ""}${Sevago.Keypad.render("employee-code", { label: "Bàn phím số nhập mã nhân viên" })}<button type="submit" class="btn primary login-submit" data-state="${st}" ${ready && st !== "loading" && st !== "success" ? "" : "disabled"} aria-busy="${st === "loading"}">${buttonLabel}</button>${demoHint}${locked && !online() ? btn("Khôi phục MES mẫu", "auth-reconnect") : ""}</form></section>`;
+    return `<main class="login-screen">${brand}${form}</main>`;
+  }
+  // Update the login form in place (no full re-render → no layout shift).
+  function syncLogin() {
+    const input = $("#employee-code");
+    if (!input) return;
+    if (input.value !== loginCode) input.value = loginCode;
+    const btnEl = $(".login-submit");
+    btnEl.disabled =
+      !(codeValid(loginCode) && isKiosk()) ||
+      ["loading", "success"].includes(loginStatus.state);
+    const err = $("#login-error");
+    err.textContent = loginStatus.message;
+    err.hidden = !loginStatus.message;
+    input
+      .closest(".login-field")
+      .classList.toggle("has-error", loginStatus.state === "error");
+    input.setAttribute("aria-invalid", loginStatus.state === "error");
+  }
+  function setLoginCode(v) {
+    loginCode = v;
+    if (loginStatus.state === "error")
+      loginStatus = { state: "idle", message: "" };
+    syncLogin();
   }
   function filtered() {
     const rank = {
@@ -516,11 +616,38 @@
       filtered()
         .map(
           (b) =>
-            `<tr tabindex="0" role="button" data-action="open-bag" data-id="${b.id}" aria-label="Mở Bag ${b.id}" class="${b.id === state.currentId && b.state !== "out" ? "current" : ""}"><td><strong class="bag-code">${b.id}${b.priority ? '<span class="priority-dot" title="Ưu tiên"> · Ưu tiên</span>' : ""}</strong><small class="row-sub">${b.wc} · ${b.item}</small></td><td data-label="Số lượng">${b.receivedQty ?? b.qty} chiếc</td><td data-label="Trạng thái">${b.valid ? badge(b) : '<span class="badge error">Cần kiểm tra</span>'}</td><td data-label="Thời gian làm"><span ${b.state === "on" ? `data-table-timer="${b.id}"` : ""}>${b.startedAt ? elapsed(runTime(b)) : "—"}</span><small class="row-sub">${b.startedAt ? "ON " + time(b.startedAt) : b.receivedAt ? "IN " + time(b.receivedAt) : "Chưa nhận"}</small></td><td data-label="Bàn giao">${time(b.outAt)}<small class="row-sub">${b.outAt ? b.good + " chiếc đạt" : "Chưa OUT"}</small></td><td class="row-chevron">${icon("chevron")}</td></tr>`,
+            `<tr tabindex="0" role="button" data-action="open-bag" data-id="${b.id}" aria-label="Mở Bag ${b.id}" class="${b.id === state.currentId && b.state !== "out" ? "current" : ""}${selection.ids.includes(b.id) ? " is-selected" : ""}">${selectCell(b)}<td><strong class="bag-code">${b.id}${b.priority ? '<span class="priority-dot" title="Ưu tiên"> · Ưu tiên</span>' : ""}</strong><small class="row-sub">${b.wc} · ${b.item}</small></td><td data-label="Số lượng">${b.receivedQty ?? b.qty} chiếc</td><td data-label="Trạng thái">${b.valid ? badge(b) : '<span class="badge error">Cần kiểm tra</span>'}</td><td data-label="Thời gian làm"><span ${b.state === "on" ? `data-table-timer="${b.id}"` : ""}>${b.startedAt ? elapsed(runTime(b)) : "—"}</span><small class="row-sub">${b.startedAt ? "ON " + time(b.startedAt) : b.receivedAt ? "IN " + time(b.receivedAt) : b.handoverWave ? `Chưa nhận · Đợt ${b.handoverWave} ${b.handoverAt && b.handoverAt <= Date.now() ? "MC đã giao" : "dự kiến " + time(b.handoverAt)}` : "Chưa nhận"}</small></td><td data-label="Bàn giao">${time(b.outAt)}<small class="row-sub">${b.outAt ? b.good + " chiếc đạt" : "Chưa OUT"}</small></td><td class="row-chevron">${Sevago.Scan.requires(state, b) ? `<span class="row-scan" title="Quét mã để mở">${icon("barcode")}</span>` : icon("chevron")}</td></tr>`,
         )
         .join("") ||
-      '<tr><td colspan="6" class="table-empty">Không có Bag phù hợp. Xóa tìm kiếm hoặc chọn trạng thái khác.</td></tr>'
+      '<tr><td colspan="7" class="table-empty">Không có Bag phù hợp. Xóa tìm kiếm hoặc chọn trạng thái khác.</td></tr>'
     );
+  }
+  // Unified Search & Scan: one input (#bag-search / `query`) shared by typing,
+  // the virtual keyboard and the HID scanner. Scanning only opens a Bag.
+  function searchScan() {
+    return `<div class="search-scan" role="search"><span class="search-scan-icon" aria-hidden="true">${icon("search")}</span><input id="bag-search" data-keyboard="code" aria-label="Tìm hoặc quét mã Bag" placeholder="Tìm hoặc quét mã Bag..." inputmode="none" autocomplete="off" enterkeyhint="search" value="${esc(query)}">${btn(icon("close"), "clear-search", "icon", `aria-label="Xóa tìm kiếm"${query ? "" : " hidden"}`)}${btn(icon("keyboard"), "search-keyboard", "icon", 'aria-label="Mở bàn phím ảo"')}${btn(icon("barcode"), "scan-arm", "icon", 'aria-label="Quét mã Bag bằng Scanner"')}</div>`;
+  }
+  // Enter / keyboard OK / scanner input: an exact Bag code opens that Bag through
+  // the existing scan checks; anything else stays a filter.
+  // Keystroke timing on the search box: a HID scanner types a whole code in a
+  // fast burst; a person does not. Only a burst counts as a physical scan.
+  let searchBurst = { start: 0, last: 0, count: 0 };
+  function lookupSearch(raw, scanned = false) {
+    const code = String(raw || "").trim();
+    if (!code) return;
+    if (state.bags.some((b) => b.id === code)) {
+      if (scanned) scan(code);
+      else openOrScan(code); // typed code is not proof of the physical Bag
+      return;
+    }
+    if (/^[A-Z0-9-]{6,}$/i.test(code) && !filtered().length)
+      error(`Không tìm thấy Bag có mã ${code} trong phạm vi của bạn.`);
+  }
+  function setQuery(value) {
+    query = value;
+    state.ui.query = value;
+    state.ui.scroll = 0;
+    save();
   }
   function listView() {
     const rows = assigned(),
@@ -542,7 +669,7 @@
     const tab = ([k, l, short, n]) =>
       `<button type="button" role="tab" aria-selected="${filter === k}" aria-pressed="${filter === k}" aria-label="${l} · ${n} Bag" data-action="filter" data-filter="${k}">${short ? `<span class="label-long">${l}</span><span class="label-short" aria-hidden="true">${short}</span>` : `<span>${l}</span>`}<span class="tab-count">${n}</span></button>`;
     const requests = activeRequests().length;
-    return `<main class="today list-page"><h1 class="sr-only">Danh sách Bag</h1><div class="list-toolbar"><div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(tab).join("")}</div><div class="list-tools"><label class="table-search">${icon("search")}<input id="bag-search" data-keyboard="code" aria-label="Tìm mã Bag hoặc sản phẩm" placeholder="Tìm Bag…" inputmode="none" value="${esc(query)}">${btn(icon("backspace"), "clear-search", "icon", `aria-label="Xóa tìm kiếm"${query ? "" : " hidden"}`)}${btn(icon("keyboard"), "search-keyboard", "icon", 'aria-label="Mở bàn phím tìm kiếm"')}</label>${btn(icon("refresh"), "refresh", "icon", `aria-label="Làm mới danh sách"${listLoading ? " disabled" : ""}`)}${btn(icon("clipboard") + '<span class="label-long">Yêu cầu của tôi</span><span class="label-short" aria-hidden="true">Yêu cầu</span><span class="tab-count">' + requests + "</span>", "requests", "requests-button", `aria-label="Yêu cầu của tôi · ${requests} đang mở"`)}</div></div><p class="page-error" role="alert" hidden></p><div class="table-wrap">${listLoading ? '<div class="empty" role="status">Đang tải danh sách Bag…</div>' : listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table><thead><tr><th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div></main>`;
+    return `<main class="today list-page"><h1 class="sr-only">Danh sách Bag</h1><div class="list-toolbar"><div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(tab).join("")}</div><div class="list-tools">${btn(icon("check") + (selection.mode ? "Xong" : "Chọn"), "select-mode", "select-mode-button", `aria-pressed="${selection.mode}" aria-label="${selection.mode ? "Thoát chế độ chọn Bag" : "Chọn nhiều Bag"}"`)}${btn(icon("clipboard") + '<span class="label-long">Yêu cầu của tôi</span><span class="label-short" aria-hidden="true">Yêu cầu</span><span class="tab-count">' + requests + "</span>", "requests", "requests-button", `aria-label="Yêu cầu của tôi · ${requests} đang mở"`)}</div></div><p class="page-error" role="alert" hidden></p><div class="table-wrap${listLoading ? " is-refreshing" : ""}" aria-busy="${listLoading}">${listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table class="${selection.mode ? "is-selecting" : ""}"><thead><tr>${selection.mode ? '<th class="select-col"><span class="sr-only">Chọn</span></th>' : ""}<th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div>${selectionBar()}</main>`;
   }
   function executionContext(b = bag()) {
     const other = Core.active(state),
@@ -565,7 +692,14 @@
       time,
       requests: ownRequests(),
       requestStatus,
+      contextActions: Sevago.BusinessActions.resolve(state, b).map((x) =>
+        x.id === "mc-weigh"
+          ? { ...x, count: Sevago.Mc.pending(state).length }
+          : x,
+      ),
       online: online(),
+      line: "XSX · Line 01",
+      seat: "Seat 08",
     };
   }
   function executionView() {
@@ -635,6 +769,8 @@
       !state.auth.locked;
     app.classList.toggle("is-execution", Boolean(ready && view === "work"));
     app.classList.toggle("is-list", Boolean(ready && view === "list"));
+    document.body.dataset.motion =
+      state.settings.motion === false ? "off" : "on";
     app.classList.toggle(
       "compact-shell",
       Boolean(ready && ["list", "work"].includes(view)),
@@ -664,8 +800,13 @@
     view = next;
     render();
   }
+  let lastRefreshAt = 0;
   async function refresh() {
-    if (listLoading) return;
+    // Anti-repeat: ignore taps while syncing and within 800ms of the last sync.
+    if (listLoading || Date.now() - lastRefreshAt < 800) return;
+    lastRefreshAt = Date.now();
+    if (view === "list" && $(".table-wrap"))
+      state.ui = { filter, query, scroll: $(".table-wrap").scrollTop };
     listLoading = true;
     listError = "";
     render();
@@ -678,23 +819,229 @@
       render();
     }
   }
+  /* ---------------- V7 · Scan-first: Barcode Scan Modal ---------------- */
+  // scanCtx: { mode: "single" | "batch", purpose: "open" | "receive",
+  //            expectedId, items: [bagId], error, last, manual }
+  let scanCtx = null;
+  function openScanModal(opts = {}) {
+    if (!state.auth.authenticated || state.auth.locked)
+      throw Error("Đăng nhập trước khi quét Bag.");
+    scanCtx = {
+      mode: opts.mode || "single",
+      purpose: opts.purpose || "open",
+      expectedId: opts.expectedId || null,
+      items: [],
+      error: "",
+      last: "",
+      manual: false,
+    };
+    renderScanModal(true);
+  }
+  function scanItemsTotals() {
+    const bags = scanCtx.items.map(bag),
+      units = {};
+    for (const b of bags) {
+      const op = Core.operation(state, b);
+      units[op.weightUnit] =
+        (units[op.weightUnit] || 0) + (Number(b.previousWeight) || 0);
+    }
+    const prec = bags[0] ? Core.operation(state, bags[0]).weightPrecision : 3;
+    return {
+      count: bags.length,
+      qty: bags.reduce((a, b) => a + (Number(b.qty) || 0), 0),
+      weight:
+        Object.entries(units)
+          .map(([u, v]) => `${v.toFixed(prec)} ${esc(u)}`)
+          .join(" · ") || "—",
+    };
+  }
+  function renderScanModal(open = false) {
+    if (!scanCtx) return;
+    const c = scanCtx,
+      scannerOk = state.devices.scanner === "connected",
+      receive = c.purpose === "receive",
+      expected = c.expectedId && bag(c.expectedId);
+    const modeSwitch =
+      receive || c.mode === "batch" || !c.expectedId
+        ? `<div class="scan-modes" role="tablist">${[
+            ["single", "Quét 1 Bag"],
+            ["batch", "Quét nhiều Bag · IN"],
+          ]
+            .map(
+              ([m, l]) =>
+                `<button type="button" role="tab" class="sd-chip" data-action="scan-mode" data-mode="${m}" aria-pressed="${c.mode === m}">${l}</button>`,
+            )
+            .join("")}</div>`
+        : "";
+    const status = `<p class="scan-status" data-ok="${scannerOk}">${icon(scannerOk ? "check" : "alert")}Scanner ${scannerOk ? "sẵn sàng · Quét mã trên Bag vật lý" : "mất kết nối · dùng nhập mã dự phòng theo quyền"}</p>`;
+    const art = `<div class="scan-art" aria-hidden="true">${icon("barcode")}<i></i></div>`;
+    const target = expected
+      ? `<p class="scan-expected">Bag dự kiến <strong>${esc(expected.id)}</strong><small>${esc(expected.item)} · ${esc(statusLabel(expected))}</small></p>`
+      : `<p class="scan-expected">${receive ? "Quét Bag MC vừa bàn giao để kiểm tra và IN" : "Quét mã Bag bất kỳ trong phân công của bạn"}</p>`;
+    const err = `<p class="scan-error" role="alert"${c.error ? "" : " hidden"}>${esc(c.error)}</p>`;
+    const list =
+      c.mode === "batch"
+        ? (() => {
+            const t = scanItemsTotals();
+            return `<div class="scan-batch"><p class="scan-batch-sum"><strong>${t.count}</strong> Bag · SL <strong>${t.qty}</strong> chiếc · TL trước IN <strong>${t.weight}</strong></p><ul class="scan-batch-list">${
+              c.items
+                .map((id) => {
+                  const b = bag(id);
+                  return `<li><span><strong>${esc(id)}</strong><small>${esc(b.item)} · ${b.qty} chiếc · ${Number(b.previousWeight || 0).toFixed(Core.operation(state, b).weightPrecision)} ${esc(Core.operation(state, b).weightUnit)}</small></span>${btn(icon("close"), "scan-remove", "icon", `data-id="${esc(id)}" aria-label="Bỏ Bag ${esc(id)} khỏi danh sách"`)}</li>`;
+                })
+                .join("") ||
+              '<li class="scan-batch-empty">Chưa có Bag. Quét lần lượt từng Bag.</li>'
+            }</ul></div>`;
+          })()
+        : "";
+    const manual = can("manualScan")
+      ? c.manual
+        ? `<div class="scan-manual"><p class="sub">Chỉ dùng khi Scanner lỗi. Nhập tay được ghi Audit Log, không thay cho quét khi Scanner hoạt động.</p><div class="fields">${field("Mã Bag", "manualCode", "", "text", 'data-keyboard="digits" maxlength="20" autocomplete="off"')}${field("Lý do nhập tay *", "manualReason", "", "text", 'data-keyboard="text" maxlength="120"')}</div>${btn("Xác nhận mã nhập tay", "scan-manual-confirm")}</div>`
+        : btn("Nhập mã dự phòng", "scan-manual", "scan-manual-toggle")
+      : "";
+    const demo = `<div class="scan-demo"><span>Mô phỏng Scanner (Demo)</span>${[
+      ...(c.expectedId ? [[c.expectedId, "Quét đúng Bag"]] : []),
+      ...demoScanCodes(),
+    ]
+      .map(([code, label]) =>
+        btn(esc(label), "scan-demo", "", `data-code="${esc(code)}"`),
+      )
+      .join("")}</div>`;
+    const body = `${modeSwitch}${target}${art}${status}${err}${list}${manual}${demo}`;
+    const foot =
+      btn(
+        receive ? "Danh sách chờ nhận" : "Hủy",
+        receive ? "scan-open-list" : "scan-cancel",
+      ) +
+      (receive ? btn("Hủy", "scan-cancel") : "") +
+      (c.mode === "batch"
+        ? `<button type="button" class="btn primary" data-action="scan-batch-in" ${c.items.length ? "" : "disabled"}>Nhận IN · ${c.items.length} Bag</button>`
+        : "");
+    const title = `Quét mã Bag<small class="dialog-sub">${receive ? "Quick Receive · Bag đang làm giữ nguyên" : c.mode === "batch" ? "Batch Scan → Batch IN" : "Xác thực Bag vật lý trước khi tác nghiệp"}</small>`;
+    if (open || !dialog.open || dialog.dataset.drawer !== "scan") {
+      showDialog(title, body, foot, "", false, selectedId);
+      dialog.classList.add("scan-modal");
+      dialog.dataset.drawer = "scan";
+    } else {
+      dialog.querySelector(".dialog-body").innerHTML =
+        body + '<p class="form-error" role="alert"></p>';
+      dialog.querySelector(".dialog-foot").innerHTML = foot;
+    }
+    dialog.dataset.mode = c.mode;
+    // Keep focus off inputs so the HID scanner is captured by the adapter.
+    dialog
+      .querySelector(".dialog-head [data-action=close]")
+      ?.focus({ preventScroll: true });
+  }
+  // Demo-only scan codes for the trap cases (never Production data).
+  function demoScanCodes() {
+    const mine = (b) => b.ownerId === worker().id;
+    const other = state.bags.find((b) => !mine(b) && b.wc === worker().wc);
+    const wrongWc = state.bags.find((b) => mine(b) && b.wc !== worker().wc);
+    const waiting = assigned().find(
+      (b) => Core.bagGroup(b) === "in" && b.id !== scanCtx?.expectedId,
+    );
+    return [
+      ...(waiting
+        ? [
+            [
+              waiting.id,
+              scanCtx?.expectedId
+                ? "Quét Bag khác"
+                : "Bag chờ nhận " + waiting.id.slice(-3),
+            ],
+          ]
+        : []),
+      ...(other ? [[other.id, "Bag công nhân khác"]] : []),
+      ...(wrongWc ? [[wrongWc.id, "Bag sai công đoạn"]] : []),
+      ["381799999", "Mã không tồn tại"],
+    ];
+  }
+  // Single entry point for every scan while the modal is open.
+  function handleModalScan(code, method = "scan") {
+    const c = scanCtx;
+    const res = Sevago.Scan.validate(state, code, {
+      expectedId: c.mode === "single" ? c.expectedId : null,
+      purpose:
+        c.mode === "batch" || c.purpose === "receive" ? "receive" : "open",
+    });
+    c.last = code;
+    if (!res.ok) {
+      c.error = res.error;
+      Sevago.Scan.audit(state, "scan-rejected", {
+        code,
+        kind: res.kind,
+        method,
+      });
+      save();
+      renderScanModal();
+      return;
+    }
+    const b = res.bag;
+    if (c.mode === "batch") {
+      if (c.items.includes(b.id)) {
+        c.error = `Bag ${b.id} đã có trong danh sách (quét trùng).`;
+        renderScanModal();
+        return;
+      }
+      c.items.push(b.id);
+      c.error = "";
+      Sevago.Scan.mark(state, b, method);
+      Sevago.Scan.audit(state, "scan-verified", {
+        code,
+        method,
+        mode: "batch",
+      });
+      save();
+      renderScanModal();
+      return;
+    }
+    Sevago.Scan.mark(state, b, method);
+    Sevago.Scan.audit(state, "scan-verified", {
+      code,
+      method,
+      mode: "single",
+      purpose: c.purpose,
+    });
+    save();
+    const purpose = c.purpose;
+    scanCtx = null;
+    closeDialog();
+    if (purpose === "receive") {
+      openReceive([b.id]); // compact IN confirmation; active Bag untouched
+      return;
+    }
+    // Route to the Bag's real state; never transition here. The scanned code
+    // shares the list search state (Unified Search & Scan).
+    setQuery(b.id);
+    openBag(b.id, true);
+  }
+  // Opening a Bag that needs a physical scan goes through the modal.
+  function openOrScan(id) {
+    const b = bag(id);
+    if (b && Sevago.Scan.requires(state, b)) {
+      openScanModal({ expectedId: id });
+      return;
+    }
+    openBag(id);
+  }
   function openBag(id, fromScan = false) {
     try {
       const b = bag(id);
       Core.assertBag(state, b);
       if (!b.valid && fromScan) throw Error(b.invalidReason);
-      if (fromScan && b.state !== "out") {
-        const other = Core.active(state);
-        if (other && other.id !== b.id)
-          throw Error(
-            "Bạn đang thực hiện Bag " +
-              other.id +
-              ". Quay lại danh sách để xem Bag khác; chưa cho phép thực thi đồng thời.",
-          );
-      }
+      // V7: a verified scan routes to the Bag's detail. If another Bag is being
+      // executed, the scanned Bag opens read-only (sequential rule unchanged);
+      // receiving it stays available through Quick Receive.
+      const other = fromScan && b.state !== "out" ? Core.active(state) : null;
       selectedId = id;
       navigate("work");
-      if (fromScan) toast("Đã mở Bag " + id + " · Chưa chuyển trạng thái.");
+      if (fromScan)
+        toast(
+          other && other.id !== b.id
+            ? `Đã xác thực Bag ${id} · Chỉ xem vì đang làm Bag ${other.id}. Dùng Nhận Bag để IN.`
+            : "Đã xác thực Bag " + id + " · Chưa chuyển trạng thái.",
+        );
     } catch (e) {
       error(e.message);
     }
@@ -711,8 +1058,19 @@
       toast("Đang ghi nhận thao tác. Quét lại sau khi hoàn tất.");
       return;
     }
-    if (drawerState?.kind?.startsWith("incoming")) {
-      incomingScan(code);
+    if (scanCtx && dialog.open && dialog.dataset.drawer === "scan") {
+      handleModalScan(code);
+      return;
+    }
+    // Scanning while the waiting list is open = Quick Receive of that Bag.
+    if (drawerState?.kind === "incoming-list") {
+      openScanModal({ purpose: "receive" });
+      handleModalScan(code);
+      return;
+    }
+    // A barcode must never land in another open business form.
+    if (dialog.open) {
+      toast(`Đang mở form · đã bỏ qua mã ${code}. Đóng form rồi quét lại.`);
       return;
     }
     if (code === lastScan && Date.now() - scanAt < 1200) {
@@ -738,6 +1096,28 @@
         o.onended = () => a.close();
       } catch {}
     }
+    // Same input state as typing / virtual keyboard.
+    setQuery(code);
+    const input = $("#bag-search");
+    if (input) input.value = code;
+    const res = Sevago.Scan.validate(state, code);
+    if (!res.ok) {
+      Sevago.Scan.audit(state, "scan-rejected", {
+        code,
+        kind: res.kind,
+        method: "scan",
+      });
+      save();
+      error(res.error);
+      return;
+    }
+    Sevago.Scan.mark(state, res.bag, "scan");
+    Sevago.Scan.audit(state, "scan-verified", {
+      code,
+      method: "scan",
+      mode: "header",
+    });
+    save();
     openBag(code, true);
   }
   function showScan() {
@@ -753,19 +1133,14 @@
       "Thông tin Bag · " + bag().id,
       Sevago.Execution.info(executionContext()),
     );
+    dialog.classList.add("bag-info-drawer");
   }
   function incomingRows() {
     return (
       Sevago.Receiving.incoming(state)
         .map((b) => {
           const p = Sevago.Receiving.policy(state, b);
-          let problem = "";
-          try {
-            Core.assertReceive(state, b);
-          } catch (e) {
-            problem = e.message;
-          }
-          return `<article class="incoming-bag"><div><strong>Bag ${esc(b.id)}</strong><p>${esc(b.item)}</p><small>${esc(b.wc)} · ${b.qty} chiếc · ${Sevago.Receiving.format(b.previousWeight, p)} ${esc(p.unit)}</small><small>Phân công: ${b.assignedAt ? new Date(b.assignedAt).toLocaleString("vi-VN") : "Chưa có dữ liệu"}</small></div>${b.blockingRequest ? btn("Xem yêu cầu", "request-detail", "", `data-id="${b.blockingRequest}"`) : btn("Kiểm tra & Nhận", "incoming-select", "", `data-id="${b.id}" ${problem ? "disabled" : ""}`)}${problem ? `<p class="incoming-restriction">${esc(problem)}</p>` : ""}</article>`;
+          return `<article class="incoming-bag"><div><strong>Bag ${esc(b.id)}</strong><p>${esc(b.item)}</p><small>${esc(b.wc)} · ${b.qty} chiếc · ${Sevago.Receiving.format(b.previousWeight, p)} ${esc(p.unit)}</small></div>${b.blockingRequest ? btn("Xem yêu cầu", "request-detail", "", `data-id="${b.blockingRequest}"`) : btn(icon("barcode") + "Quét để nhận", "incoming-select", "", `data-id="${b.id}"`)}</article>`;
         })
         .join("") || '<p class="context-note">Không còn Bag chờ nhận.</p>'
     );
@@ -776,131 +1151,12 @@
     const rows = Sevago.Receiving.incoming(state);
     showDrawer(
       "Chờ nhận · " + rows.length,
-      `<p class="context-note">QC phân công chưa phải IN. Chỉ xác nhận sau khi kiểm tra Bag vật lý.</p><div class="incoming-tools">${btn(icon("scan") + "Quét Bag vật lý", "incoming-scan")}${qcButton()}</div><div class="incoming-bags">${incomingRows()}</div>`,
+      `<p class="context-note">Chọn Bag rồi quét mã trên Bag vật lý để xác nhận IN.</p><div class="incoming-bags">${incomingRows()}</div>`,
       btn("Đóng · Giữ Bag đang làm", "close"),
       "",
       selectedId,
       "incoming-list",
     );
-  }
-  function incomingReceive(id, scanned = false) {
-    const target = bag(id);
-    Core.assertReceive(state, target);
-    const policy = Sevago.Receiving.policy(state, target);
-    let draft = receivingDrafts[id];
-    if (!draft || draft.revision !== (target.receivingRevision ?? 0))
-      draft = Sevago.Receiving.create(target, policy);
-    if (draft.source === "scale") draft.reading = null;
-    if (scanned) {
-      draft.code = id;
-      draft.verification = "barcode";
-    }
-    const step = Number((10 ** -policy.precision).toFixed(policy.precision));
-    showDrawer(
-      "Kiểm tra tiếp nhận · " + id,
-      context(target) +
-        `<div class="receiving-assignment"><span>Được phân công · Chưa IN</span><span class="receiving-incoming-count">${Sevago.Receiving.incoming(state).length} Bag chờ nhận</span></div><dl class="receiving-reference"><div><dt>Số lượng bàn giao</dt><dd>${target.qty} chiếc</dd></div><div><dt>Trọng lượng bàn giao</dt><dd>${Sevago.Receiving.format(target.previousWeight, policy)} ${esc(policy.unit)}</dd></div></dl><div class="receiving-code"><span id="receiving-code-result">${draft.code === id ? "Đã đối chiếu mã" : "Cần đối chiếu mã Bag vật lý"}</span>${btn("Đúng mã Bag này", "receiving-visual")}</div><div class="fields">${field("Số lượng thực nhận *", "qty", draft.qty, "number", 'min="1" step="1" required data-unit="chiếc"')}${field("Trọng lượng cân thực tế" + (policy.weightRequired ? " *" : ""), "weight", draft.weight, "number", `min="0" step="${step}" data-precision="${policy.precision}" data-unit="${esc(policy.unit)}" ${draft.source === "manual" ? "" : "readonly"}`)}</div><div class="receiving-scale"><p id="incoming-scale-status">${draft.source === "manual" ? "Nhập thủ công · Cần lý do" : "Lấy dữ liệu từ cân điện tử"}</p>${field("Giá trị đặt lên cân · Mô phỏng", "simIncomingWeight", draft.simWeight, "number", `min="0" step="${step}" data-precision="${policy.precision}" data-unit="${esc(policy.unit)}"`)}<div class="scale-controls">${btn("TARE", "incoming-tare")}${btn("Đọc cân IN", "incoming-read")}${policy.manualAllowed && !policy.requireScale && can("manualWeight") ? btn("Nhập thủ công", "incoming-manual") : ""}</div><div id="incoming-manual-reason" ${draft.source === "manual" ? "" : "hidden"}>${field("Lý do nhập cân thủ công *", "manualReason", draft.manualReason)}</div></div><div class="receiving-difference">Chênh lệch <strong id="receiving-delta">—</strong></div><div class="receiving-materials"><strong>Nguyên liệu / thông số bàn giao</strong><p>${esc(target.purity)} · ${esc(target.color)}${target.materials?.length ? " · " + target.materials.map((m) => esc(m.name || m.id)).join(", ") : " · Đối chiếu nguyên liệu trên Bag vật lý"}</p>${Core.operation(
-          state,
-          target,
-        )
-          .fields.map(
-            (f) =>
-              `<p>${esc(f.label)}: ${esc(target[f.key] ?? Core.operation(state, target).values?.[f.key] ?? "—")} ${esc(f.unit || "")}</p>`,
-          )
-          .join(
-            "",
-          )}</div><label class="check"><input type="checkbox" name="physical" ${draft.physical ? "checked" : ""}>Tôi đã nhận Bag vật lý và kiểm tra mã Bag.</label>${policy.materialCheckRequired ? `<label class="check"><input type="checkbox" name="materials" ${draft.materials ? "checked" : ""}>Đã kiểm tra nguyên liệu và thông số bàn giao.</label>` : ""}<div id="receiving-result" class="receiving-result" role="status"></div><div class="incoming-tools">${qcButton()}</div>`,
-      btn("Quay lại", "incoming") +
-        btn("Chưa đủ điều kiện nhận", "receiving-reject") +
-        '<button type="submit" class="btn primary" id="confirm-receive" disabled>Xác nhận IN</button>',
-      "incoming-receive",
-      id,
-      "incoming-receive",
-    );
-    receivingBagId = id;
-    receivingFormState = draft;
-    receivingDrafts[id] = draft;
-    updateReceiving();
-  }
-  function updateReceiving() {
-    if (
-      !receivingBagId ||
-      !receivingFormState ||
-      !dialog.querySelector("[data-form=incoming-receive]")
-    )
-      return;
-    const data = new FormData(dialog.querySelector("form"));
-    for (const n of ["qty", "weight", "simIncomingWeight", "manualReason"])
-      if (data.has(n))
-        receivingFormState[n === "simIncomingWeight" ? "simWeight" : n] =
-          String(data.get(n) || "");
-    receivingFormState.physical = !!data.get("physical");
-    receivingFormState.materials = !!data.get("materials");
-    const result = Sevago.Receiving.evaluate(
-      state,
-      bag(receivingBagId),
-      receivingFormState,
-    );
-    $("#receiving-delta").textContent =
-      result.delta === null
-        ? "—"
-        : (result.delta > 0 ? "+" : "") +
-          result.delta.toFixed(result.policy.precision) +
-          " " +
-          result.policy.unit;
-    $("#receiving-result").classList.toggle("is-valid", result.ok);
-    $("#receiving-result").innerHTML = result.ok
-      ? "Đủ điều kiện tiếp nhận · Chưa IN"
-      : result.messages.map((m) => "<p>" + esc(m) + "</p>").join("");
-    $("#confirm-receive").disabled = !result.ok;
-    receivingDrafts[receivingBagId] = receivingFormState;
-  }
-  function incomingScan(code) {
-    try {
-      if (receivingBagId) {
-        if (code !== receivingBagId)
-          throw Error(
-            "Đang kiểm tra Bag " +
-              receivingBagId +
-              ". Quay lại danh sách chờ nhận để chọn Bag khác.",
-          );
-        receivingFormState.code = code;
-        receivingFormState.verification = "barcode";
-        $("#receiving-code-result").textContent = "Đã đối chiếu mã từ Barcode";
-        updateReceiving();
-        return;
-      }
-      const target = Sevago.Receiving.incoming(state).find(
-        (b) => b.id === code,
-      );
-      if (!target)
-        throw Error(
-          "Mã không thuộc danh sách Bag chờ nhận trong phạm vi công nhân.",
-        );
-      incomingReceive(code, true);
-    } catch (e) {
-      error(e.message);
-    }
-  }
-  function incomingScanForm() {
-    showDrawer(
-      "Quét Bag vật lý",
-      field(
-        "Mã Bag",
-        "code",
-        "",
-        "text",
-        'data-keyboard="code" required maxlength="30"',
-      ) +
-        '<p class="sub">Quét mã chỉ mở bước kiểm tra, không tự IN hoặc ON.</p>',
-      btn("Quay lại", "incoming") + submit("Kiểm tra Bag"),
-      "incoming-scan",
-      selectedId,
-      "incoming-scan",
-    );
-  }
-  function receive() {
-    incomingReceive(selectedId);
   }
   function onQcAssignment(record) {
     if (busy) {
@@ -916,6 +1172,32 @@
     save();
     refreshAssignmentUI();
     toast("QC phân công thêm Bag " + record.id + " · Chưa IN.");
+  }
+  // MES rule for stopping work to receive another Bag is not confirmed. Policy
+  // comes from operation.receiving.interruption; "record-only" logs the interval
+  // on the active Bag without changing its timers or state.
+  function recordReceivingInterruption(received) {
+    const session = receivingSession;
+    receivingSession = null;
+    const active = session && bag(session.activeBagId);
+    if (!active || active.id === received.id || session.activeState !== "on")
+      return;
+    const policy = Core.operation(state, active).receiving?.interruption;
+    if (policy !== "record-only") return;
+    const now = Date.now(),
+      ms = now - session.startedAt;
+    active.receivingInterruptions = active.receivingInterruptions || [];
+    active.receivingInterruptions.push({
+      startedAt: session.startedAt,
+      endedAt: now,
+      ms,
+      receivedBagId: received.id,
+      policy,
+    });
+    event(
+      active,
+      `Nhận Bag ${received.id} trong lúc ON · ${Sevago.Execution.duration(ms)} · Chỉ ghi nhận, không trừ thời gian gia công`,
+    );
   }
   function flushAssignments() {
     const queued = pendingAssignments.splice(0);
@@ -952,14 +1234,14 @@
       if ($("#visible-count")) $("#visible-count").textContent = visibleCount();
     }
   }
-  function receivingReject() {
-    const target = bag(receivingBagId);
+  // "Từ chối IN" on the Bag Detail action bar (existing reject request).
+  function receivingReject(id) {
+    const target = bag(id);
     if (!target) return;
-    updateReceiving();
     showDrawer(
-      "Chưa đủ điều kiện nhận",
+      "Từ chối IN",
       context(target) +
-        '<p class="context-note">Sử dụng yêu cầu kiểm tra / từ chối IN hiện có. Bag này chưa được IN, Bag đang sản xuất tiếp tục giữ nguyên.</p>' +
+        '<p class="context-note">Gửi yêu cầu kiểm tra / từ chối IN. Bag chưa được IN; Bag đang sản xuất giữ nguyên.</p>' +
         choices("reason", [
           "Sai số lượng",
           "Sai trọng lượng",
@@ -968,12 +1250,7 @@
           "Khác",
         ]) +
         noteField(),
-      btn(
-        "Quay lại kiểm tra",
-        "receiving-return",
-        "",
-        `data-id="${target.id}"`,
-      ) + submit("Gửi yêu cầu kiểm tra"),
+      cancel() + submit("Gửi yêu cầu kiểm tra"),
       "receiving-reject",
       target.id,
       "incoming-reject",
@@ -993,25 +1270,100 @@
   }
   // Pause Action Center: choose reason or business task → confirm PAUSE →
   // the existing form for that task opens. Resume stays a manual worker action.
+  // Adaptive Pause Action Center (center modal). Reasons come from config;
+  // the footer action follows the selection; nothing is confirmed on tap.
   function showPause() {
     const b = bag(),
       paused = b.state === "pause";
     if (!["on", "pause"].includes(b.state))
       throw Error("Chỉ lựa chọn tác vụ khi đang ON hoặc PAUSE.");
-    const tasks = b.pauseSession?.tasks || [];
-    showDrawer(
-      paused
-        ? "Thao tác trong phiên PAUSE"
-        : "Tạm dừng · Chọn lý do / nghiệp vụ",
-      context(b) +
-        `<p class="context-note">${paused ? "Bag vẫn đang PAUSE. Mở hoặc đổi tác vụ không tạo phiên dừng mới." : "Chỉ mở form sau khi xác nhận PAUSE đã lưu thành công."}</p>${paused && tasks.length ? `<div class="pause-task-history">${tasks.map((t) => `<p>${esc(t.label)} · ${esc({ draft: "Chưa hoàn thành", submitted: "Đã gửi yêu cầu", completed: "Hoàn tất", rejected: "Yêu cầu bị từ chối" }[t.status] || t.status)}</p>`).join("")}</div>` : ""}` +
-        Sevago.Execution.pauseCenter(executionContext()) +
-        noteField(),
-      cancel() + submit(paused ? "Mở tác vụ" : "Xác nhận PAUSE"),
+    const tasks = b.pauseSession?.tasks || [],
+      op = Core.operation(state, b),
+      center = Sevago.Execution.pauseCenter(executionContext());
+    const statusText = {
+      draft: "Chưa hoàn thành",
+      submitted: "Đã gửi yêu cầu",
+      completed: "Hoàn tất",
+      rejected: "Yêu cầu bị từ chối",
+    };
+    showDialog(
+      `${paused ? "Thao tác trong phiên PAUSE" : "Tạm dừng · Chọn lý do"}<small class="dialog-sub">Bag ${esc(b.id)} · ${esc(op.name)} · ${esc(b.wc)}</small>`,
+      (paused && tasks.length
+        ? `<div class="pause-task-history">${tasks.map((t) => `<span class="badge">${esc(t.label)} · ${esc(statusText[t.status] || t.status)}</span>`).join("")}</div>`
+        : "") +
+        center.html +
+        `<div class="pause-extra" hidden>${field("Ghi chú *", "note", "", "text", 'data-keyboard="text" maxlength="200"')}</div><div class="pause-evidence" hidden>${field("Bằng chứng (số biên bản / ảnh) *", "evidence", "", "text", 'data-keyboard="text" maxlength="120"')}</div>`,
+      cancel() +
+        `<button type="submit" class="btn primary" id="confirm-pause" disabled>${paused ? "Mở tác vụ" : "Xác nhận PAUSE"}</button>`,
       paused ? "pause-task" : "pause",
+      false,
       b.id,
-      "pause-center",
     );
+    dialog.classList.add("pause-modal");
+    dialog.dataset.size = center.layout;
+    dialog.dataset.drawer = "pause-center";
+    updatePauseModal();
+  }
+  function pauseSelection() {
+    const id = dialog.querySelector("[name=pauseAction]")?.value;
+    if (!id) return null;
+    try {
+      return Sevago.Pause.option(state, bag(modalBagId), id);
+    } catch {
+      return null;
+    }
+  }
+  function updatePauseModal() {
+    const btnEl = dialog.querySelector("#confirm-pause");
+    if (!btnEl) return;
+    const o = pauseSelection(),
+      paused = bag(modalBagId)?.state === "pause",
+      note = dialog.querySelector("[name=note]"),
+      evidence = dialog.querySelector("[name=evidence]");
+    dialog.querySelector(".pause-extra").hidden = !o?.requiredNote;
+    dialog.querySelector(".pause-evidence").hidden = !o?.requiredEvidence;
+    const ready =
+      !!o &&
+      (!o.requiredNote || note.value.trim()) &&
+      (!o.requiredEvidence || evidence.value.trim());
+    btnEl.textContent = !o
+      ? paused
+        ? "Mở tác vụ"
+        : "Xác nhận PAUSE"
+      : paused
+        ? o.form
+          ? "Mở " + o.label
+          : "Mở tác vụ"
+        : o.confirmLabel || (o.form ? "Dừng & " + o.label : "Xác nhận PAUSE");
+    btnEl.disabled = !ready || busy;
+  }
+  function filterPause() {
+    const q = (dialog.querySelector("[name=pauseSearch]")?.value || "")
+        .trim()
+        .toLowerCase(),
+      cat =
+        dialog.querySelector("[data-action=pause-filter][aria-pressed=true]")
+          ?.dataset.category || "";
+    for (const el of dialog.querySelectorAll(".pause-option"))
+      el.hidden =
+        (!!cat && el.dataset.category !== cat) ||
+        (!!q && !el.dataset.search.includes(q));
+    for (const g of dialog.querySelectorAll(".pause-group"))
+      g.hidden = ![...g.querySelectorAll(".pause-option")].some(
+        (x) => !x.hidden,
+      );
+    const none = dialog.querySelector(".pause-no-match");
+    const empty = ![...dialog.querySelectorAll(".pause-option")].some(
+      (x) => !x.hidden,
+    );
+    if (empty && !none)
+      dialog
+        .querySelector(".pause-options")
+        ?.insertAdjacentHTML(
+          "beforeend",
+          '<p class="pause-no-match sub">Không có lý do khớp bộ lọc.</p>',
+        );
+    if (!empty) none?.remove();
   }
   function capturePauseDraft() {
     if (!pauseFormContext) return;
@@ -1056,6 +1408,811 @@
     const material = dialog.querySelector("[name=material]");
     if (material) syncMaterialFields(material.value);
   }
+  /* ---------------- List selection · Batch IN · Quick OFF ---------------- */
+  let selection = { mode: false, ids: [] },
+    batchIn = null,
+    batchBusy = false,
+    offBagId = null;
+  // Which list business action a Bag can join: IN (assigned, not received) or OFF (ON).
+  const selectKind = (b) =>
+    b?.state === "in" ? "in" : b?.state === "on" ? "off" : null;
+  function selectable(b) {
+    const kind = selectKind(b);
+    if (!kind)
+      return {
+        ok: false,
+        reason: "Không có thao tác hàng loạt cho trạng thái này.",
+      };
+    if (kind === "in" && !Sevago.Scan.verified(state, b.id))
+      return {
+        ok: false,
+        reason: "Quét mã Bag vật lý trước khi chọn IN (Scan-first).",
+      };
+    try {
+      if (kind === "in") Core.assertReceive(state, b);
+      else {
+        Core.assertBag(state, b, "execute");
+        if (b.blockingRequest) throw Error("Bag còn yêu cầu chặn.");
+      }
+    } catch (e) {
+      return { ok: false, reason: e.message };
+    }
+    // Note: bag() defaults to the open Bag, so never call it with undefined.
+    const first = selection.ids.length ? bag(selection.ids[0]) : null;
+    if (first && first.id !== b.id && selectKind(first) !== kind)
+      return {
+        ok: false,
+        reason: `Chỉ chọn Bag cùng nghiệp vụ ${selectKind(first) === "in" ? "IN" : "OFF"}.`,
+      };
+    if (
+      kind === "off" &&
+      first &&
+      first.id !== b.id &&
+      !Core.operation(state, b).off?.batchOff
+    )
+      return { ok: false, reason: "Chưa cho phép OFF nhiều Bag cùng lúc." };
+    return { ok: true };
+  }
+  function selectCell(b) {
+    if (!selection.mode) return "";
+    const on = selection.ids.includes(b.id),
+      sel = on ? { ok: true } : selectable(b);
+    return `<td class="select-cell"><button type="button" role="checkbox" class="select-box" data-action="select-bag" data-id="${b.id}" aria-checked="${on}" aria-label="Chọn Bag ${b.id}" ${sel.ok ? "" : `disabled title="${esc(sel.reason)}"`}>${icon("check")}</button></td>`;
+  }
+  function selectionBar() {
+    selection.ids = selection.ids.filter((id) => selectKind(bag(id)));
+    if (!selection.ids.length) return "";
+    const bags = selection.ids.map(bag),
+      kind = selectKind(bags[0]),
+      units = {};
+    let qty = 0;
+    for (const b of bags) {
+      const op = Core.operation(state, b);
+      qty += Number(b.receivedQty ?? b.qty) || 0;
+      const w = Number(kind === "in" ? b.previousWeight : b.input) || 0;
+      units[op.weightUnit] = (units[op.weightUnit] || 0) + w;
+    }
+    const prec = Core.operation(state, bags[0]).weightPrecision;
+    const weight = Object.entries(units)
+      .map(([u, v]) => `${v.toFixed(prec)} ${esc(u)}`)
+      .join(" · ");
+    const primary =
+      kind === "in"
+        ? btn(
+            icon("packagePlus") + `Nhận IN · ${bags.length} Bag`,
+            "batch-in-open",
+            "primary",
+          )
+        : btn(icon("check") + "Kết thúc OFF", "quick-off", "primary");
+    return `<div class="selection-bar" role="region" aria-label="Bag đã chọn"><span class="sel-count"><strong>${bags.length}</strong> Bag đã chọn</span><span>SL <strong>${qty}</strong> chiếc</span><span>TL <strong>${weight}</strong></span>${btn("Bỏ chọn", "select-clear")}${primary}</div>`;
+  }
+  function listRerender() {
+    if ($(".table-wrap"))
+      state.ui = { filter, query, scroll: $(".table-wrap").scrollTop };
+    render();
+  }
+  /* Shared IN confirmation (Single IN · Batch IN · Quick Receive · Batch Scan ·
+     Bag Detail): compact centre modal, read-only handover data, confirm only. */
+  function openReceive(ids) {
+    batchIn = Sevago.BatchIn.create(state, ids);
+    renderReceive(true);
+  }
+  // Kept for the list selection bar ("Nhận IN · n Bag").
+  function openBatchIn() {
+    openReceive(selection.ids.filter((id) => selectKind(bag(id)) === "in"));
+  }
+  function renderReceive(open = false) {
+    if (!batchIn) return closeDialog();
+    const res = Sevago.BatchIn.evaluate(state, batchIn),
+      pending = res.filter((x) => !x.done),
+      ready = pending.length && pending.every((x) => x.ok),
+      single = batchIn.rows.length === 1;
+    const body = Sevago.BatchIn.render({
+      s: state,
+      batch: batchIn,
+      esc,
+      btn,
+      icon,
+      time,
+    });
+    const foot =
+      btn("Hủy", "bi-close", "", batchBusy ? "disabled" : "") +
+      `<button type="submit" class="btn primary" id="confirm-batch-in" ${ready && !batchBusy ? "" : "disabled"} aria-busy="${batchBusy}">${batchBusy ? '<span class="login-spinner" aria-hidden="true"></span>Đang xác nhận…' : single ? "Xác nhận IN" : `Xác nhận IN · ${pending.length} Bag`}</button>`;
+    const title = single
+      ? "Tiếp nhận Bag"
+      : `Tiếp nhận ${batchIn.rows.length} Bag`;
+    if (open || !dialog.open || dialog.dataset.drawer !== "batch-in") {
+      showDialog(title, body, foot, "batch-in", false, selectedId);
+      dialog.classList.add("receive-modal");
+      dialog.dataset.drawer = "batch-in";
+    } else {
+      dialog.querySelector("#dialog-title").textContent = title;
+      dialog.querySelector(".dialog-body").innerHTML =
+        body + '<p class="form-error" role="alert"></p>';
+      dialog.querySelector(".dialog-foot").innerHTML = foot;
+    }
+    dialog.dataset.size = single ? "single" : "batch";
+  }
+  function receiveAction(a, el) {
+    if (batchBusy) return;
+    if (a === "bi-close") {
+      batchIn = null;
+      receivingSession = null;
+      closeDialog();
+      return;
+    }
+    if (a === "bi-remove") {
+      batchIn.rows = batchIn.rows.filter((r) => r.bagId !== el.dataset.id);
+      if (!batchIn.rows.length) {
+        batchIn = null;
+        closeDialog();
+        return;
+      }
+      renderReceive();
+    }
+  }
+  // One MES transaction per Bag (partial success is explicit; no duplicates).
+  async function confirmReceive() {
+    if (!batchIn || batchBusy) return;
+    const res = Sevago.BatchIn.evaluate(state, batchIn).filter((x) => !x.done);
+    const bad = res.find((x) => !x.ok);
+    if (bad) throw Error(`Bag ${bad.r.bagId}: ${bad.messages[0]}`);
+    batchBusy = true;
+    renderReceive();
+    let ok = 0,
+      failed = 0;
+    for (const x of res) {
+      const rev = x.b.receivingRevision ?? 0;
+      try {
+        await Services.api.transact(`in:${x.b.id}:${rev}`, state);
+        Sevago.Receiving.confirm(state, x.b, rev);
+        recordReceivingInterruption(x.b);
+        Sevago.Scan.audit(state, "in-confirmed", { bagId: x.b.id });
+        Object.assign(x.r, { status: "done", error: "" });
+        state.revision++;
+        ok++;
+      } catch (e) {
+        Object.assign(x.r, { status: "failed", error: e.message });
+        failed++;
+      }
+      save();
+    }
+    batchBusy = false;
+    receivingSession = null;
+    selection.ids = selection.ids.filter((id) => bag(id)?.state === "in");
+    if (view === "list") listRerender();
+    else render();
+    if (failed) {
+      renderReceive(true);
+      const message = `${ok} Bag đã IN · ${failed} Bag lỗi, giữ nguyên Chờ nhận. Thử lại.`;
+      error(message);
+    } else {
+      batchIn = null;
+      closeDialog();
+      toast(
+        ok === 1
+          ? "Đã IN · Bag chờ làm. Không tự ON."
+          : `Đã IN ${ok} Bag · Chờ làm. Không tự ON.`,
+      );
+    }
+  }
+  /* Shared OFF form (Bag Detail + list Quick OFF) */
+  function openOff(id) {
+    const b = bag(id);
+    if (b?.state !== "on") throw Error("Chỉ OFF Bag đang gia công (ON).");
+    Core.assertBag(state, b, "execute");
+    if (b.blockingRequest) throw Error("Yêu cầu chặn Bag chưa được xử lý.");
+    const d = state.offDrafts[id];
+    if (!d || d.bagId !== id) state.offDrafts[id] = Sevago.Off.create(state, b);
+    offBagId = id;
+    save();
+    renderOff(true);
+  }
+  function renderOff(open = false) {
+    const b = bag(offBagId),
+      d = b && state.offDrafts[b.id];
+    if (!d) return closeDialog();
+    const list = Sevago.Off.steps(b),
+      i = Math.max(0, list.indexOf(d.step));
+    if (i < 0 || !list.includes(d.step)) d.step = list[0];
+    const body = Sevago.Off.render({ s: state, b, d, esc, icon, btn, field });
+    const foot =
+      (i === 0 ? btn("Đóng", "close") : btn("Quay lại", "off-prev")) +
+      (d.step === "review"
+        ? submit("Xác nhận OFF")
+        : btn("Tiếp tục", "off-next", "primary"));
+    if (open || !dialog.open || dialog.dataset.drawer !== "off") {
+      showDialog("Kết thúc OFF · Bag " + b.id, body, foot, "off", false, b.id);
+      dialog.classList.add("fullscreen-form");
+      dialog.dataset.drawer = "off";
+    } else {
+      const scroll = dialog.querySelector(".off-body")?.scrollTop || 0;
+      dialog.querySelector(".dialog-body").innerHTML =
+        body + '<p class="form-error" role="alert"></p>';
+      dialog.querySelector(".dialog-foot").innerHTML = foot;
+      const ob = dialog.querySelector(".off-body");
+      if (ob) ob.scrollTop = scroll;
+    }
+  }
+  function offAction(a, el) {
+    const b = bag(offBagId),
+      d = b && state.offDrafts[b.id];
+    if (!d) throw Error("Form OFF đã đóng.");
+    const list = Sevago.Off.steps(b),
+      i = list.indexOf(d.step);
+    switch (a) {
+      case "off-step":
+        d.step = el.dataset.step;
+        break;
+      case "off-next":
+        d.step = list[Math.min(list.length - 1, i + 1)];
+        break;
+      case "off-prev":
+        d.step = list[Math.max(0, i - 1)];
+        break;
+      case "off-reason":
+        d.reason = el.dataset.value;
+        break;
+      case "off-child": {
+        const id = el.dataset.id;
+        d.children = d.children.includes(id)
+          ? d.children.filter((x) => x !== id)
+          : [...d.children, id];
+        break;
+      }
+      case "off-check":
+        d.results[el.dataset.key] = el.dataset.value;
+        break;
+    }
+    save();
+    renderOff();
+  }
+  async function submitOff() {
+    const b = bag(offBagId),
+      d = b && state.offDrafts[b.id];
+    if (!d) throw Error("Form OFF đã đóng.");
+    const errors = Sevago.Off.validate(state, b, d);
+    if (errors.length) {
+      d.step = "review";
+      renderOff();
+      throw Error(errors[0]);
+    }
+    const sc = Sevago.Off.scope(b, d),
+      good = Number(d.good),
+      ng = Number(d.ng),
+      list = Sevago.Off.criteria(state, b);
+    await commit(
+      () => {
+        const now = Date.now();
+        const record = {
+          id: d.id,
+          at: now,
+          workerId: worker().id,
+          reason: d.reason,
+          scope: sc.kind,
+          children: sc.children.map((c) => c.id),
+          good,
+          ng,
+          note: d.note,
+          checklist: list.map((c) => ({
+            key: c.key,
+            step: c.step,
+            name: c.name,
+            result: d.results[c.key],
+          })),
+        };
+        b.offRecords = [...(b.offRecords || []), record];
+        for (const c of sc.children)
+          Object.assign(c, { state: "off", offAt: now, offRecordId: d.id });
+        if (sc.kind === "partial") {
+          event(
+            b,
+            `OFF từng phần · ${record.children.join(", ")} · ${good} đạt / ${ng} lỗi · ${d.reason}`,
+          );
+        } else {
+          stopRunning(b);
+          b.good = b.offRecords.reduce((a, r) => a + r.good, 0);
+          b.ng = b.offRecords.reduce((a, r) => a + r.ng, 0);
+          b.offAt = now;
+          transition(
+            b,
+            "off",
+            `Kết thúc · OFF · ${b.good} đạt / ${b.ng} lỗi · ${d.reason}${d.note ? " · " + d.note : ""}`,
+          );
+        }
+        delete state.offDrafts[b.id];
+        selection.ids = selection.ids.filter((id) => id !== b.id);
+      },
+      sc.kind === "partial"
+        ? "Đã OFF từng phần. Bag cha tiếp tục ON."
+        : "Đã OFF. Kiểm tra cân trước bàn giao.",
+      {
+        guard: () => {
+          Core.assertBag(state, b, "execute");
+          if (b.state !== "on") throw Error("Bag không còn ở trạng thái ON.");
+        },
+        key: "off:" + d.id,
+      },
+    );
+  }
+  /* ---------------- V6 · Stone declaration ---------------- */
+  const biz = () => state.businessContext;
+  function stoneDraft(b) {
+    const drafts = state.stoneDeclarationDrafts;
+    if (!drafts[b.id])
+      drafts[b.id] = Sevago.Stone.create(state, b, worker().id);
+    return drafts[b.id];
+  }
+  function openStoneDeclaration(id = selectedId) {
+    const b = bag(id);
+    Core.assertBag(state, b, "view");
+    Sevago.BusinessActions.assert(state, b, "broken-request");
+    const d = stoneDraft(b),
+      ctx = biz();
+    if (
+      ctx.declarationBagId !== b.id ||
+      !Sevago.Stone.piece(d, ctx.selectedProductPiece)
+    ) {
+      ctx.declarationBagId = b.id;
+      ctx.selectedProductPiece = d.pieces[0].no;
+    }
+    // Selection must always point at a stone of the Item's current BOM.
+    const stones = Sevago.Stone.bom(b);
+    if (!stones.some((x) => x.code === ctx.selectedStoneCode))
+      ctx.selectedStoneCode = stones[0]?.code || null;
+    save();
+    renderStone(true);
+  }
+  function renderStone(open = false) {
+    const b = bag(biz().declarationBagId),
+      d = b && state.stoneDeclarationDrafts[b.id];
+    if (!d) return closeDialog();
+    const body = Sevago.Stone.render({
+      s: state,
+      b,
+      d,
+      ui: biz(),
+      esc,
+      icon,
+      btn,
+      workerName: worker().name + " · " + worker().id,
+      date: (v) => new Date(v).toLocaleString("vi-VN"),
+      submitted: state.stoneDeclarations,
+    });
+    const foot =
+      d.step === "review"
+        ? btn("Quay lại sửa", "sd-edit") + submit("Gửi phiếu đá")
+        : btn("Đóng · Lưu nháp", "close") +
+          btn("Kiểm tra phiếu", "sd-review", "primary");
+    if (open || !dialog.open || dialog.dataset.drawer !== "stone") {
+      showDialog(
+        "Khai báo đổi bể đá · Bag " + b.id,
+        body,
+        foot,
+        "stone-declaration",
+        false,
+        b.id,
+      );
+      dialog.classList.add("fullscreen-form");
+      dialog.dataset.drawer = "stone";
+    } else {
+      const scroll = dialog.querySelector(".sd-stones")?.scrollTop || 0;
+      dialog.querySelector(".dialog-body").innerHTML =
+        body + '<p class="form-error" role="alert"></p>';
+      dialog.querySelector(".dialog-foot").innerHTML = foot;
+      const list = dialog.querySelector(".sd-stones");
+      if (list) list.scrollTop = scroll;
+    }
+  }
+  function stoneAction(a, el) {
+    const b = bag(biz().declarationBagId),
+      d = state.stoneDeclarationDrafts[b?.id];
+    if (!d) throw Error("Phiếu đá không còn tồn tại. Mở lại khai báo.");
+    const S = Sevago.Stone,
+      ctx = biz();
+    switch (a) {
+      case "sd-piece":
+        ctx.selectedProductPiece = Number(el.dataset.no);
+        d.removeArmed = null;
+        break;
+      case "sd-stone":
+        ctx.selectedStoneCode = el.dataset.code;
+        if (d.quick) d.quick = null;
+        break;
+      case "sd-step": {
+        if (!ctx.selectedStoneCode) throw Error("Chọn mã đá trong BOM trước.");
+        const current = S.count(
+          S.piece(d, ctx.selectedProductPiece),
+          ctx.selectedStoneCode,
+          el.dataset.group,
+        );
+        S.setCount(
+          d,
+          ctx.selectedProductPiece,
+          ctx.selectedStoneCode,
+          el.dataset.group,
+          Math.max(0, current + Number(el.dataset.delta)),
+        );
+        break;
+      }
+      case "sd-supply":
+        d.supplyOperation = el.dataset.id;
+        break;
+      case "sd-add-piece":
+        ctx.selectedProductPiece = S.addPiece(d, b);
+        break;
+      case "sd-remove-piece": {
+        const p = S.piece(d, ctx.selectedProductPiece);
+        const hasData = Object.keys(p?.stones || {}).length > 0;
+        if (hasData && d.removeArmed !== p.no) {
+          d.removeArmed = p.no;
+          renderStone();
+          const button = dialog.querySelector("[data-action=sd-remove-piece]");
+          button.textContent = "Chạm lại để xóa";
+          button.classList.add("is-armed");
+          return;
+        }
+        d.removeArmed = null;
+        ctx.selectedProductPiece = S.removePiece(d, p.no);
+        break;
+      }
+      case "sd-qa-toggle":
+        d.quick = d.quick ? null : { code: ctx.selectedStoneCode, targets: [] };
+        break;
+      case "sd-qa-target": {
+        const no = Number(el.dataset.no);
+        d.quick.targets = d.quick.targets.includes(no)
+          ? d.quick.targets.filter((x) => x !== no)
+          : [...d.quick.targets, no];
+        break;
+      }
+      case "sd-qa-apply":
+        S.quickAllocate(
+          d,
+          ctx.selectedProductPiece,
+          d.quick.code,
+          d.quick.targets,
+        );
+        toast(
+          `Đã phân bổ ${d.quick.code} cho ${d.quick.targets.length} chiếc.`,
+        );
+        d.quick = null;
+        break;
+      case "sd-review":
+        d.step = "review";
+        break;
+      case "sd-edit":
+        d.step = "edit";
+        break;
+    }
+    save();
+    renderStone();
+  }
+  /* ---------------- V6 · MC weight confirmation ---------------- */
+  let mcBusy = false;
+  const mcOpenBatches = () =>
+    state.mcBatches.filter((x) =>
+      x.rows.some(
+        (r) =>
+          r.status !== "confirmed" &&
+          assigned().some((b) => b.id === r.bagId && b.state === "off"),
+      ),
+    );
+  function mcBatch() {
+    const list = mcOpenBatches();
+    return (
+      list.find((x) => x.id === biz().mcConfirmationBatchId) ||
+      state.mcBatches.find((x) => x.id === biz().mcConfirmationBatchId) ||
+      list[0]
+    );
+  }
+  function openMcConfirmation(batchId) {
+    if (!can("mcConfirm")) throw Error("Chưa được cấp quyền xác thực cân MC.");
+    if (batchId) biz().mcConfirmationBatchId = batchId;
+    else biz().mcConfirmationBatchId = mcOpenBatches()[0]?.id || null;
+    save();
+    renderMc(true);
+  }
+  function renderMc(open = false) {
+    const x = mcBatch();
+    let body, foot;
+    if (!x) {
+      body = `<div class="mc-empty"><p class="state-title">Chưa có dữ liệu cân MC chờ xác nhận</p><p class="sub">Dữ liệu do MC gửi qua MES. Nhận dữ liệu không tự động OUT Bag.</p>${btn("Nhận dữ liệu MC · Mô phỏng", "mc-receive")}</div>`;
+      foot = btn("Đóng", "mc-close");
+    } else {
+      body = Sevago.Mc.render({
+        s: state,
+        x,
+        batches: mcOpenBatches(),
+        esc,
+        icon,
+        btn,
+        time,
+        can,
+        busy: mcBusy,
+        operatorName: worker().name + " · " + worker().id,
+      });
+      const open = x.rows.filter(
+        (r) => r.status !== "confirmed" && !Sevago.Mc.validateRow(state, x, r),
+      ).length;
+      foot =
+        btn("Đóng", "mc-close", "", mcBusy ? "disabled" : "") +
+        (can("mcConfirmAll")
+          ? btn(
+              `Xác nhận OUT tất cả · ${open}`,
+              "mc-confirm-all",
+              "primary",
+              open && !mcBusy && !Sevago.Mc.validateBatch(state, x)
+                ? ""
+                : "disabled",
+            )
+          : "");
+    }
+    if (open || !dialog.open || dialog.dataset.drawer !== "mc") {
+      showDialog("Xác thực cân MC", body, foot, "", false, selectedId);
+      dialog.classList.add("fullscreen-form", "mc-dialog");
+      dialog.dataset.drawer = "mc";
+    } else {
+      dialog.querySelector(".dialog-body").innerHTML =
+        body + '<p class="form-error" role="alert"></p>';
+      dialog.querySelector(".dialog-foot").innerHTML = foot;
+    }
+  }
+  // Demo · one worker, 20 Bags planned for the day, MC hands over in 3 waves.
+  // Wave 1 (5) already received: OUT, Chờ OUT, ON (active), 2 ready.
+  // Wave 2 (7) handed over now, wave 3 (8) planned for the afternoon: not IN.
+  // Traps: Bag of another worker (PAUSE), Bag of another workcenter.
+  function demoDaily20() {
+    const me = worker(),
+      now = Date.now(),
+      at = (h, m) => {
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        return d.getTime();
+      };
+    state.bags = state.bags.filter(
+      (b) => !(b.ownerId === me.id && b.wc === me.wc),
+    );
+    const make = (n, patch) =>
+      Mock.enrich(
+        {
+          id: String(381750000 + n),
+          ownerId: me.id,
+          wc: me.wc,
+          item: n % 4 === 0 ? "R_482016-Y-W-18" : "R_481983-Y-W-16",
+          mo: "MO-2412" + String(n).padStart(2, "0"),
+          qty: 2 + (n % 4),
+          input: 12.5,
+          previousWeight: 12.5,
+          state: "in",
+          receivedQty: null,
+          receivedAt: null,
+          startedAt: null,
+          runSince: null,
+          runMs: 0,
+          pauseSince: null,
+          pauseMs: 0,
+          pendingMs: 0,
+          setupMs: 0,
+          setupSince: null,
+          offAt: null,
+          outAt: null,
+          good: null,
+          ng: null,
+          weighing: null,
+          weights: [],
+          receivingRevision: 0,
+          assignedAt: at(6, 30),
+          events: [
+            { at: at(6, 30), text: "Hệ thống phân công theo kế hoạch ngày" },
+          ],
+          ...patch,
+        },
+        n,
+      );
+    const received = (n, extra) => ({
+      handoverWave: 1,
+      handoverAt: at(7, 30),
+      receivedQty: 2 + (n % 4),
+      receivedAt: at(7, 45),
+      ...extra,
+    });
+    const bags = [
+      make(
+        1,
+        received(1, {
+          state: "out",
+          startedAt: at(8, 0),
+          runMs: 1800000,
+          offAt: at(8, 40),
+          outAt: at(8, 50),
+          good: 3,
+          ng: 0,
+        }),
+      ),
+      make(
+        2,
+        received(2, {
+          state: "off",
+          startedAt: at(9, 0),
+          runMs: 1500000,
+          offAt: at(9, 30),
+          good: 4,
+          ng: 0,
+        }),
+      ),
+      make(
+        3,
+        received(3, {
+          state: "on",
+          startedAt: now - 1200000,
+          runSince: now - 1200000,
+        }),
+      ),
+      make(4, received(4, { state: "ready" })),
+      make(5, received(5, { state: "ready" })),
+      ...Array.from({ length: 7 }, (_, i) =>
+        make(6 + i, { handoverWave: 2, handoverAt: Math.min(now, at(11, 30)) }),
+      ),
+      ...Array.from({ length: 8 }, (_, i) =>
+        make(13 + i, {
+          handoverWave: 3,
+          handoverAt: Math.max(now + 3600000, at(15, 30)),
+        }),
+      ),
+    ];
+    state.bags.push(...bags);
+    // Trap Bags (not part of the 20): other worker's PAUSE Bag, other workcenter.
+    state.bags = state.bags.filter(
+      (b) => !["381759901", "381759902"].includes(b.id),
+    );
+    state.bags.push(
+      make(9901, {
+        ownerId: "06313",
+        state: "pause",
+        receivedQty: 3,
+        receivedAt: at(8, 0),
+        startedAt: at(8, 10),
+        pauseSince: now - 600000,
+        reason: "Nghỉ giữa ca",
+      }),
+      make(9902, { wc: "B5" }),
+    );
+    state.activeExecutionBagId = "381750003";
+    state.currentId = "381750003";
+    state.scanVerifications = {};
+    Sevago.Scan.audit(state, "demo-scenario", { name: "daily-20" });
+    filter = "all";
+    query = "";
+    state.ui = { filter, query, scroll: 0 };
+    save();
+    closeDialog();
+    view = "list";
+    render();
+    toast("Đã nạp ca 20 Bag: 5 đã nhận, 7 MC vừa bàn giao, 8 dự kiến chiều.");
+  }
+  // Demo: 3 Bags of the current worker finished (OFF) and MC sends their weights.
+  async function demoMcCase() {
+    const now = Date.now();
+    const bags = [0, 1, 2].map((i) => {
+      const b = Sevago.Mock.assignedBag(state, worker(), i);
+      return Object.assign(b, {
+        item: "R_481983-Y-W-16",
+        state: "off",
+        receivedQty: b.qty,
+        receivedAt: now - 3600000,
+        startedAt: now - 3000000,
+        offAt: now - 600000 + i * 60000,
+        runMs: 2400000,
+        good: b.qty,
+        ng: 0,
+        events: [
+          ...b.events,
+          { at: now - 3600000, text: "Nhận Bag · IN" },
+          { at: now - 600000, text: "Kết thúc gia công · OFF" },
+        ],
+      });
+    });
+    state.bags.push(...bags);
+    save();
+    closeDialog();
+    await mcReceive();
+  }
+  async function mcReceive(options = {}) {
+    const bags = assigned().filter(
+      (b) => b.state === "off" && !Sevago.Mc.pendingForBag(state, b.id).length,
+    );
+    if (!bags.length)
+      throw Error("Không có Bag Chờ OUT để MC gửi dữ liệu cân.");
+    const batch = await Services.mc.receive(state, worker(), {
+      bags,
+      ...options,
+    });
+    batch.rows.forEach((r) => (r.status = "pending"));
+    state.mcBatches.push(batch);
+    biz().mcConfirmationBatchId = batch.id;
+    save();
+    render();
+    toast(`Đã nhận dữ liệu cân MC · ${batch.rows.length} Bag · Chưa OUT.`);
+    return batch;
+  }
+  async function mcConfirm(ids) {
+    if (mcBusy) return;
+    const x = mcBatch();
+    if (!x) throw Error("Không còn dữ liệu MC chờ xác nhận.");
+    if (!can("mcConfirm")) throw Error("Chưa được cấp quyền xác thực cân MC.");
+    if (ids.length > 1 && !can("mcConfirmAll"))
+      throw Error("Chưa được cấp quyền xác nhận toàn bộ Bag.");
+    const batchError = Sevago.Mc.validateBatch(state, x);
+    if (batchError) throw Error(batchError);
+    const targets = x.rows.filter(
+      (r) => ids.includes(r.bagId) && r.status !== "confirmed",
+    );
+    if (!targets.length) throw Error("Bag đã được xác nhận OUT.");
+    mcBusy = true;
+    targets.forEach((r) => (r.status = "saving"));
+    renderMc();
+    const keepCurrent = state.currentId,
+      keepActive = state.activeExecutionBagId;
+    let ok = 0,
+      failed = 0;
+    for (const r of targets) {
+      const invalid = Sevago.Mc.validateRow(state, x, r);
+      if (invalid) {
+        Object.assign(r, { status: "failed", error: invalid });
+        failed++;
+        continue;
+      }
+      try {
+        await Services.api.transact(`mc-out:${x.id}:${r.bagId}`, state);
+        const b = bag(r.bagId);
+        if (b.state !== "off")
+          throw Error("Trạng thái Bag đã thay đổi trong lúc lưu.");
+        const now = Date.now();
+        b.weights.push({
+          type: "mc",
+          value: r.finishedWeight,
+          source: "mc:" + x.mcId,
+          at: now,
+          workerId: worker().id,
+          batchId: x.id,
+        });
+        b.mcConfirmation = {
+          batchId: x.id,
+          mcId: x.mcId,
+          inWeight: r.inWeight,
+          outWeight: r.outWeight,
+          finishedWeight: r.finishedWeight,
+          finishedQty: r.finishedQty,
+          lossWeight: r.lossWeight,
+          confirmedAt: now,
+          confirmedBy: worker().id,
+        };
+        b.outAt = now;
+        transition(b, "out", `Xác thực cân MC ${x.mcId} · OUT`);
+        // Confirming another Bag must not move the worker's current / active Bag.
+        state.currentId = keepCurrent;
+        state.activeExecutionBagId = keepActive === b.id ? null : keepActive;
+        Object.assign(r, { status: "confirmed", confirmedAt: now, error: "" });
+        state.revision++;
+        ok++;
+      } catch (e) {
+        Object.assign(r, { status: "failed", error: e.message });
+        failed++;
+      }
+      save();
+    }
+    mcBusy = false;
+    save();
+    render();
+    renderMc();
+    if (failed) {
+      const message = `${ok} Bag đã OUT · ${failed} Bag lỗi, giữ nguyên Chờ OUT. Kiểm tra và thử lại.`;
+      error(message);
+      const fe = dialog.querySelector(".form-error");
+      if (fe) fe.textContent = message;
+    } else toast(`Đã xác nhận OUT ${ok} Bag theo dữ liệu MC.`);
+  }
   async function openPauseBusiness(actionId) {
     const b = bag();
     if (b.state !== "pause")
@@ -1066,12 +2223,14 @@
       requestDetail(t.requestId);
       return;
     }
-    const option = Sevago.Pause.option(state, b, actionId);
-    if (!option.form) return;
+    // The reason was validated when chosen (ON); route by its linked form.
+    const option = Sevago.Pause.catalog.find((o) => o.id === actionId);
+    if (!option?.form) return;
+    const form = option.form;
     const ctx = { bagId: b.id, taskId: t.id, sessionId: b.pauseSession.id };
-    if (["weigh", "mc-weigh"].includes(actionId)) {
+    if (["weigh", "mc-weigh"].includes(form)) {
       showWeigh();
-      if (actionId === "mc-weigh") {
+      if (form === "mc-weigh") {
         dialog.querySelector("[name=weightType]").value = "mc";
         dialog
           .querySelectorAll("[data-value]")
@@ -1079,26 +2238,14 @@
             x.setAttribute("aria-pressed", x.dataset.value === "mc"),
           );
       }
-    } else if (actionId === "broken-request")
-      newRequest("issue", "Sản phẩm lỗi");
-    else if (actionId === "machine-issue") newRequest("issue", "Sự cố máy");
-    else newRequest(actionId);
+    } else if (form === "broken-request") {
+      // V6: dedicated stone declaration form; its submit finishes the pause task.
+      openStoneDeclaration(b.id);
+      return;
+    } else if (form === "machine-issue") newRequest("issue", "Sự cố máy");
+    else newRequest(form);
     pauseFormContext = ctx;
     restorePauseDraft();
-  }
-  function showFinish() {
-    const b = bag();
-    if (b.blockingRequest) {
-      error("Yêu cầu chặn Bag chưa được xử lý.");
-      return;
-    }
-    showDialog(
-      "Kết thúc công đoạn · OFF",
-      context(b) +
-        `<div class="fields">${field("Sản lượng đạt *", "good", b.receivedQty, "number", `min="0" max="${b.receivedQty}" step="1" required data-unit="chiếc"`)}${field("Sản lượng lỗi *", "ng", 0, "number", `min="0" max="${b.receivedQty}" step="1" required data-unit="chiếc"`)}${noteField()}</div><p class="sub">Luồng mẫu: đạt + lỗi = số lượng đã nhận. Có sản phẩm lỗi cần ghi chú.</p>`,
-      cancel() + submit("Xác nhận OFF"),
-      "finish",
-    );
   }
   function showWeigh() {
     const b = bag();
@@ -1243,13 +2390,15 @@
         ["Đăng xuất", "logout"],
       ]
         .map(([t, a]) => btn(t, a))
-        .join("")}</div>`,
+        .join(
+          "",
+        )}</div><p class="choice-heading">Cài đặt giao diện</p><label class="check"><input type="checkbox" data-action="motion-toggle" ${state.settings.motion === false ? "" : "checked"}>Hiệu ứng chuyển động (Motion UI) trên Stepper</label><p class="sub">Chỉ ảnh hưởng hiển thị. Timer và trạng thái sản xuất không đổi.</p>`,
     );
   }
   function showDemo() {
     showDialog(
       "Chế độ thử nghiệm",
-      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${qcButton()}<h3>Nạp tình huống cho Bag 381746438</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
+      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${btn("Ca 20 Bag · MC bàn giao 3 đợt (5/7/8)", "demo-daily-20")}${btn("Mô phỏng quét mã Bag", "scan")}${btn("Nạp MC · 3 Bag Chờ OUT + dữ liệu cân", "demo-mc-case")}${btn("MC gửi dữ liệu nhầm công nhân", "demo-mc-wrong-receiver")}${btn("Xác nhận MC kế tiếp: 1 Bag bị MES từ chối", "demo-mc-fail-one")}${qcButton()}<h3>Nạp tình huống cho Bag 381746438</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
       btn("Đóng", "close"),
       "",
       true,
@@ -1265,7 +2414,7 @@
           ["HUMAN_ONLY", "Chỉ người"],
         ],
         state.settings.model,
-      )}<label class="check"><input type="checkbox" name="demoMultiIn" ${state.settings.demoMultiIn ? "checked" : ""}>Cho phép Multi-IN mẫu (cần quyền công nhân)</label>${field("Giới hạn Bag đã tiếp nhận · Demo", "maxReceivedBags", state.settings.maxReceivedBags, "number", 'min="1" max="100" step="1" required')}<label class="check"><input type="checkbox" name="setup" ${state.settings.setup ? "checked" : ""}>Yêu cầu SETUP trước ON (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="requireOutputScale" ${state.settings.requireOutputScale ? "checked" : ""}>Bắt buộc cân đầu ra trước OUT (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="sound" ${state.settings.sound ? "checked" : ""}>Âm thanh quét mã</label>${field("Tự khóa sau số phút không thao tác", "idleMinutes", state.settings.idleMinutes, "number", 'min="1" max="120" step="1" required')}<p class="sub">Seat 08 được cấu hình cố định. Không có quyền cấu hình Admin Production trong demo.</p>`,
+      )}<label class="check"><input type="checkbox" name="kioskAuthorized" ${state.settings.kioskAuthorized !== false ? "checked" : ""}>Thiết bị Kiosk được cấp quyền · đăng nhập chỉ bằng mã nhân viên (tắt: yêu cầu mật khẩu)</label><label class="check"><input type="checkbox" name="demoMultiIn" ${state.settings.demoMultiIn ? "checked" : ""}>Cho phép Multi-IN mẫu (cần quyền công nhân)</label>${field("Giới hạn Bag đã tiếp nhận · Demo", "maxReceivedBags", state.settings.maxReceivedBags, "number", 'min="1" max="100" step="1" required')}<label class="check"><input type="checkbox" name="setup" ${state.settings.setup ? "checked" : ""}>Yêu cầu SETUP trước ON (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="requireOutputScale" ${state.settings.requireOutputScale ? "checked" : ""}>Bắt buộc cân đầu ra trước OUT (quy tắc mẫu)</label><label class="check"><input type="checkbox" name="sound" ${state.settings.sound ? "checked" : ""}>Âm thanh quét mã</label>${field("Tự khóa sau số phút không thao tác", "idleMinutes", state.settings.idleMinutes, "number", 'min="1" max="120" step="1" required')}<p class="sub">Seat 08 được cấu hình cố định. Không có quyền cấu hình Admin Production trong demo.</p>`,
       cancel() + submit("Lưu cấu hình mẫu"),
       "kiosk",
     );
@@ -1273,6 +2422,11 @@
   async function action(a, el) {
     if (busy) return;
     const b = bag();
+    // Loading state on semantic execution buttons while their action runs.
+    if (el?.dataset?.intent) {
+      el.dataset.loading = "true";
+      el.setAttribute("aria-busy", "true");
+    }
     try {
       const guarded = [
         "receive",
@@ -1288,7 +2442,6 @@
         "solder",
         "issue",
         "machine-issue",
-        "reject",
       ];
       if (guarded.includes(a)) Core.assertBag(state, b, "execute");
       if (
@@ -1318,117 +2471,168 @@
           );
           break;
         case "incoming":
-          incomingList();
+          // Remember when the worker left the active Bag to receive another one.
+          if (!receivingSession)
+            receivingSession = {
+              startedAt: Date.now(),
+              activeBagId: state.activeExecutionBagId,
+              activeState: bag(state.activeExecutionBagId)?.state || null,
+            };
+          {
+            const act = bag(state.activeExecutionBagId);
+            if (
+              act?.state === "on" &&
+              Core.operation(state, act).receiving?.interruption ===
+                "pause-first"
+            ) {
+              receivingSession = null;
+              throw Error(
+                "Cấu hình công đoạn yêu cầu PAUSE Bag đang làm trước khi nhận Bag khác.",
+              );
+            }
+          }
+          openScanModal({ purpose: "receive" });
           break;
         case "incoming-select":
-          incomingReceive(el.dataset.id);
+          // Scan-first: a waiting Bag is received only after its barcode scan.
+          openScanModal({ purpose: "receive", expectedId: el.dataset.id });
           break;
-        case "incoming-scan":
-          incomingScanForm();
-          break;
-        case "drawer-section":
-          dialog
-            .querySelector("#bag-section-" + el.dataset.section)
-            ?.scrollIntoView({
-              block: "start",
-              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "instant"
-                : "smooth",
-            });
-          break;
-        case "receiving-visual":
-          receivingFormState.code = receivingBagId;
-          receivingFormState.verification = "visual";
-          $("#receiving-code-result").textContent = "Đã đối chiếu mã bằng mắt";
-          updateReceiving();
-          break;
-        case "incoming-manual": {
-          const target = bag(receivingBagId),
-            p = Sevago.Receiving.policy(state, target);
-          if (!can("manualWeight") || !p.manualAllowed || p.requireScale)
-            throw Error("Không có quyền nhập cân thủ công.");
-          receivingFormState.source = "manual";
-          receivingFormState.reading = null;
-          dialog.querySelector("[name=weight]").readOnly = false;
-          $("#incoming-manual-reason").hidden = false;
-          $("#incoming-scale-status").textContent =
-            "Nhập thủ công · Bắt buộc lý do";
-          updateReceiving();
-          break;
-        }
-        case "incoming-tare":
-          await Services.scale.tare(state);
-          receivingFormState.tared = true;
-          receivingFormState.reading = null;
-          receivingFormState.source = "scale";
-          receivingFormState.weight = "";
-          receivingFormState.manualReason = "";
-          if (dialog.querySelector("[name=manualReason]"))
-            dialog.querySelector("[name=manualReason]").value = "";
-          $("#incoming-manual-reason").hidden = true;
-          dialog.querySelector("[name=weight]").value = "";
-          dialog.querySelector("[name=weight]").readOnly = true;
-          $("#incoming-scale-status").textContent =
-            "Đã TARE · Đặt Bag lên cân rồi đọc.";
-          updateReceiving();
-          break;
-        case "incoming-read": {
-          if (!receivingFormState.tared)
-            throw Error("TARE trước khi đọc cân IN.");
-          const targetId = receivingBagId,
-            p = Sevago.Receiving.policy(state, bag(targetId)),
-            value = Core.numeric(receivingFormState.simWeight, {
-              min: 0,
-              precision: p.precision,
-            });
-          el.disabled = true;
-          receivingFormState.reading = null;
-          updateReceiving();
-          $("#incoming-scale-status").textContent = "Đang chờ cân ổn định…";
-          try {
-            const reading = await Services.scale.read(state, value);
-            if (receivingBagId !== targetId) break;
-            receivingFormState.reading = reading;
-            receivingFormState.source = "scale";
-            receivingFormState.weight = reading.value.toFixed(p.precision);
-            dialog.querySelector("[name=weight]").value =
-              receivingFormState.weight;
-            dialog.querySelector("[name=weight]").readOnly = true;
-            $("#incoming-scale-status").textContent =
-              "Ổn định · Dữ liệu cân mô phỏng";
-            updateReceiving();
-          } finally {
-            if (el.isConnected) el.disabled = false;
-          }
-          break;
-        }
         case "qc-assign":
           await Services.qc.assign(state, worker());
           break;
-        case "receiving-reject":
-          receivingReject();
-          break;
-        case "receiving-return":
-          incomingReceive(el.dataset.id);
-          break;
         case "broken-request":
-          Core.assertBag(state, b, "execute");
-          if (!Sevago.Execution.allowed(executionContext(), a))
-            throw Error("Không có quyền khai báo đổi bể tại công đoạn này.");
-          newRequest("issue", "Sản phẩm lỗi");
+          openStoneDeclaration(el?.dataset.id || selectedId);
           break;
         case "mc-weigh":
-          Core.assertBag(state, b, "execute");
-          if (!can("mcWeigh")) throw Error("Không có quyền xác thực cân MC.");
-          showWeigh();
-          dialog.querySelector("[name=weightType]").value = "mc";
-          dialog
-            .querySelectorAll("[data-value]")
-            .forEach((x) =>
-              x.setAttribute("aria-pressed", x.dataset.value === "mc"),
-            );
+          openMcConfirmation();
           break;
+        case "keypad":
+          setLoginCode(
+            Sevago.Keypad.apply(loginCode, el.dataset.kp, codeRule().maxLength),
+          );
+          break;
+        case "motion-toggle":
+          // UI preference only (local); never touches timers or Bag state.
+          state.settings.motion = el.checked;
+          save();
+          document.body.dataset.motion = el.checked ? "on" : "off";
+          break;
+        case "select-mode":
+          selection = { mode: !selection.mode, ids: [] };
+          listRerender();
+          break;
+        case "select-bag": {
+          const id = el.dataset.id;
+          if (selection.ids.includes(id))
+            selection.ids = selection.ids.filter((x) => x !== id);
+          else {
+            const ok = selectable(bag(id));
+            if (!ok.ok) throw Error(ok.reason);
+            selection.ids = [...selection.ids, id];
+          }
+          listRerender();
+          break;
+        }
+        case "select-clear":
+          selection.ids = [];
+          listRerender();
+          break;
+        case "batch-in-open":
+          openBatchIn();
+          break;
+        case "bi-remove":
+        case "bi-close":
+          receiveAction(a, el);
+          break;
+        case "quick-off": {
+          const id = selection.ids.find((x) => selectKind(bag(x)) === "off");
+          if (!id) throw Error("Chọn Bag đang ON để kết thúc OFF.");
+          openOff(id);
+          break;
+        }
+        case "off-step":
+        case "off-next":
+        case "off-prev":
+        case "off-reason":
+        case "off-child":
+        case "off-check":
+          offAction(a, el);
+          break;
+        case "zoom-image": {
+          const z = dialog.querySelector(".image-zoom");
+          z.querySelector("img").src = el.dataset.src;
+          z.querySelector("img").alt = el.dataset.label;
+          z.querySelector("span").textContent = el.dataset.label;
+          z.hidden = false;
+          break;
+        }
+        case "zoom-close":
+          dialog.querySelector(".image-zoom").hidden = true;
+          break;
+        case "sd-piece":
+        case "sd-stone":
+        case "sd-step":
+        case "sd-supply":
+        case "sd-add-piece":
+        case "sd-remove-piece":
+        case "sd-qa-toggle":
+        case "sd-qa-target":
+        case "sd-qa-apply":
+        case "sd-review":
+        case "sd-edit":
+          stoneAction(a, el);
+          break;
+        case "mc-batch":
+          biz().mcConfirmationBatchId = el.dataset.id;
+          renderMc();
+          break;
+        case "mc-receive":
+          await mcReceive();
+          renderMc(true);
+          break;
+        case "mc-confirm-one":
+          await mcConfirm([el.dataset.bag]);
+          break;
+        case "mc-confirm-all":
+          await mcConfirm(
+            mcBatch()
+              .rows.filter(
+                (r) =>
+                  r.status !== "confirmed" &&
+                  !Sevago.Mc.validateRow(state, mcBatch(), r),
+              )
+              .map((r) => r.bagId),
+          );
+          break;
+        case "mc-close":
+          if (mcBusy)
+            throw Error("Đang xác nhận OUT. Chờ hoàn tất trước khi đóng.");
+          closeDialog();
+          break;
+        case "demo-daily-20":
+          demoDaily20();
+          break;
+        case "demo-mc-case":
+          await demoMcCase();
+          break;
+        case "demo-mc-wrong-receiver":
+          await mcReceive({ receiverId: "06313", mcIndex: 1 });
+          closeDialog();
+          break;
+        case "demo-mc-fail-one": {
+          const row = Sevago.Mc.pending(state)[1]?.row;
+          if (!row) throw Error("Cần ít nhất 2 Bag chờ xác nhận MC.");
+          Services.api.failOnce(":" + row.bagId);
+          toast(
+            "Lần xác nhận kế tiếp của Bag " + row.bagId + " sẽ bị MES từ chối.",
+          );
+          closeDialog();
+          break;
+        }
         case "close":
+          if (dialog.dataset.drawer === "mc" && mcBusy)
+            throw Error("Đang xác nhận OUT. Chờ hoàn tất trước khi đóng.");
+          receivingSession = null; // left Quick Receive without IN
           closeDialog();
           break;
         case "fullscreen":
@@ -1489,7 +2693,59 @@
           break;
         case "open-bag":
         case "return-bag":
-          openBag(el.dataset.id);
+          openOrScan(el.dataset.id);
+          break;
+        case "scan-mode":
+          scanCtx.mode = el.dataset.mode;
+          scanCtx.error = "";
+          renderScanModal();
+          break;
+        case "scan-demo":
+          // Demo scanner: same path as a hardware HID scan.
+          manualScan(el.dataset.code);
+          break;
+        case "scan-remove":
+          scanCtx.items = scanCtx.items.filter((x) => x !== el.dataset.id);
+          renderScanModal();
+          break;
+        case "scan-manual":
+          scanCtx.manual = true;
+          renderScanModal();
+          break;
+        case "scan-manual-confirm": {
+          if (!can("manualScan"))
+            throw Error("Chưa được cấp quyền nhập mã dự phòng.");
+          const code = dialog.querySelector("[name=manualCode]").value.trim(),
+            reason = dialog.querySelector("[name=manualReason]").value.trim();
+          if (!reason) throw Error("Nhập lý do nhập mã thủ công.");
+          Sevago.Scan.audit(state, "manual-code", { code, reason });
+          handleModalScan(code, "manual");
+          break;
+        }
+        case "scan-cancel":
+          scanCtx = null;
+          receivingSession = null;
+          closeDialog();
+          // Scans made in the modal change the list (verified rows, checkboxes).
+          if (view === "list") listRerender();
+          break;
+        case "scan-open-list":
+          scanCtx = null;
+          incomingList();
+          break;
+        case "scan-batch-in": {
+          const ids = [...scanCtx.items];
+          scanCtx = null;
+          closeDialog();
+          openReceive(ids);
+          break;
+        }
+        case "scan-arm":
+          if (state.devices.scanner !== "connected")
+            throw Error(
+              "Scanner mô phỏng mất kết nối. Dùng nhập mã dự phòng theo quyền.",
+            );
+          openScanModal({});
           break;
         case "filter":
           filter = el.dataset.filter;
@@ -1499,10 +2755,9 @@
           render();
           break;
         case "clear-search":
-          query = "";
-          state.ui.query = "";
-          save();
+          setQuery("");
           render();
+          $("#bag-search")?.focus({ preventScroll: true });
           break;
         case "search-keyboard":
           Keyboard.open($("#bag-search"));
@@ -1511,7 +2766,9 @@
           await refresh();
           break;
         case "scan":
-          showScan();
+          // Header scan icon / demo menu: the V7 scan modal (typed codes in the
+          // old dialog are no proof of a physical Bag).
+          openScanModal({});
           break;
         case "scan-sample":
           scan("381746438");
@@ -1528,22 +2785,31 @@
         case "info":
           showInfo();
           break;
-        case "guide":
+        case "guide": {
+          const op = Core.operation(state, b),
+            g = op.guide;
           showDrawer(
             "Hướng dẫn kỹ thuật",
             context(b) +
-              `<p>${esc(b.technical)}</p><p class="context-note warning">Chưa có drawing / proto card chính thức. Không dùng hướng dẫn mẫu để sản xuất thật.</p><ol><li>Đối chiếu mã Bag và kiểm đếm trước IN.</li><li>Chuẩn bị đúng công đoạn, xác nhận ON.</li><li>Tạm dừng khi ngừng làm; gửi phát sinh nếu cần.</li><li>OFF → Đối soát → OUT theo cấu hình công đoạn.</li></ol>`,
+              `<p class="choice-heading">${esc(g?.title || "Hướng dẫn công đoạn " + op.name)}</p><p>${esc(b.technical)}</p>${g?.steps?.length ? `<ol>${g.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}<p class="context-note warning">Chưa có drawing / proto card chính thức. Không dùng hướng dẫn mẫu để sản xuất thật.</p>`,
           );
           break;
+        }
         case "product-image":
           showDialog(
             "Hình sản phẩm",
-            `<div class="product-preview">${icon("gem")}</div><p class="context-note">Chưa có ảnh sản phẩm thật cho ${esc(b.item)}. Đây là ký hiệu nhận diện, không phải bản vẽ sản xuất.</p>`,
+            b.image
+              ? `<div class="product-preview"><img src="${esc(b.image)}" alt="${esc(b.name)}" style="width:100%;max-height:70dvh;object-fit:contain"></div>`
+              : `<div class="product-preview">${icon("gem")}</div><p class="context-note">Chưa có ảnh sản phẩm thật cho ${esc(b.item)}. Đây là ký hiệu nhận diện, không phải bản vẽ sản xuất.</p>`,
           );
           break;
         case "receive":
           if (b.state !== "in") throw Error("Bag không ở trạng thái chờ IN.");
-          receive();
+          if (!Sevago.Scan.verified(state, b.id)) {
+            openScanModal({ expectedId: b.id });
+            break;
+          }
+          openReceive([b.id]);
           break;
         case "start":
           if (b.state !== "ready") throw Error("Cần nhận Bag trước khi ON.");
@@ -1576,7 +2842,7 @@
             }, "Đã tiếp tục gia công.");
           break;
         case "finish":
-          if (b.state === "on") showFinish();
+          if (b.state === "on") openOff(b.id);
           break;
         case "weigh":
           if (!can("weigh")) throw Error("Chưa được cấp quyền cân.");
@@ -1593,11 +2859,7 @@
           break;
         case "reject":
           if (b.state !== "in") throw Error("Chỉ từ chối IN trước khi nhận.");
-          receivingBagId = b.id;
-          receivingFormState =
-            receivingDrafts[b.id] ||
-            Sevago.Receiving.create(b, Sevago.Receiving.policy(state, b));
-          receivingReject();
+          receivingReject(b.id);
           break;
         case "machine-issue":
           newRequest("issue", "Sự cố máy");
@@ -1607,13 +2869,20 @@
             ? requestDetail(b.blockingRequest)
             : navigate("requests");
           break;
+        case "pause-filter":
+          dialog
+            .querySelectorAll("[data-action=pause-filter]")
+            .forEach((x) => x.setAttribute("aria-pressed", x === el));
+          filterPause();
+          break;
         case "choice": {
           const group = el.closest(".choice-group"),
             input = group.querySelector("input");
           input.value = el.dataset.value;
           group
-            .querySelectorAll("button")
+            .querySelectorAll("[data-action=choice]")
             .forEach((x) => x.setAttribute("aria-pressed", x === el));
+          if (input.name === "pauseAction") updatePauseModal();
           if (input.name === "material") syncMaterialFields(input.value);
           if (input.name === "weightType") {
             scale.stable = false;
@@ -1742,7 +3011,11 @@
               "Hãy tạm dừng hoặc hoàn thành chuẩn bị trước khi chuyển công nhân / đăng xuất.",
             );
           closeDialog();
+          Sevago.Scan.audit(state, a === "logout" ? "logout" : "switch-worker");
           state.auth = Mock.makeSession();
+          state.scanVerifications = {};
+          loginCode = "";
+          loginStatus = { state: "idle", message: "" };
           save();
           view = "list";
           render();
@@ -1846,7 +3119,6 @@
               state.activeExecutionBagId =
                 rows.find((b) => b.state === "on")?.id || null;
               selectedId = state.currentId;
-              receivingDrafts = {};
               view = "work";
             },
             "Đã nạp ca QC mô phỏng.",
@@ -1922,36 +3194,69 @@
       }
     } catch (e) {
       error(e.message);
+    } finally {
+      // The button usually re-renders; clear the flag if it is still on screen.
+      if (el?.dataset?.loading && el.isConnected) {
+        delete el.dataset.loading;
+        el.removeAttribute("aria-busy");
+      }
     }
   }
   async function authenticate(code, password, card = false) {
-    if (busy) return;
+    if (busy || loginStatus.state === "loading") return; // anti double tap
     busy = true;
-    $("#saving").hidden = false;
+    loginStatus = { state: "loading", message: "" };
+    render();
     try {
-      const result = card
-        ? await Services.auth.card(code, state)
-        : await Services.auth.authenticate(code, password, state);
+      let result;
+      try {
+        if (!card && !String(code || "").trim())
+          throw Object.assign(Error("empty"), { code: "empty" });
+        result = card
+          ? await Services.auth.card(code, state)
+          : await Services.auth.loginByCode(code, state);
+      } catch (e) {
+        Sevago.Scan.audit(state, "login-failed", {
+          code: String(code || "").trim(),
+          reason: e.code || "system",
+        });
+        save();
+        throw e;
+      }
       state.auth = {
         authenticated: true,
         workerId: result.workerId,
-        workspaceConfirmed: false,
+        workspaceConfirmed: true,
         locked: false,
         lastActivity: Date.now(),
+        loginAt: Date.now(),
+        method: card ? "card" : "employee-code",
       };
+      state.scanVerifications = {};
+      Sevago.Scan.audit(state, "login", { method: state.auth.method });
       state.currentId =
         Core.active(state)?.id || assigned().find((b) => b.state !== "out")?.id;
       selectedId = state.currentId;
       state.activeExecutionBagId = Core.active(state)?.id || null;
       save();
+      loginStatus = { state: "success", message: "" };
+      const btnEl = $(".login-submit");
+      if (btnEl) {
+        btnEl.dataset.state = "success";
+        btnEl.innerHTML = "✓ Đăng nhập thành công";
+      }
+      await new Promise((r) => setTimeout(r, 150));
+      loginCode = "";
+      loginStatus = { state: "idle", message: "" };
       closeDialog();
       view = "list";
       render();
     } catch (e) {
-      error(e.message);
+      // Keep the typed code so the worker can correct it; no technical detail.
+      loginStatus = { state: "error", message: friendly(e) };
+      render();
     } finally {
       busy = false;
-      $("#saving").hidden = true;
     }
   }
   async function submitForm(form) {
@@ -1970,7 +3275,7 @@
     }
     try {
       if (type === "login") {
-        await authenticate(value("employee"), value("password"));
+        await authenticate(loginCode);
         return;
       }
       if (type === "card") {
@@ -1978,13 +3283,17 @@
         return;
       }
       if (type === "unlock") {
-        const result = await Services.auth.authenticate(
-          worker().code,
-          value("password"),
-          state,
-        );
-        if (result.workerId !== state.auth.workerId)
-          throw Error("Không đúng công nhân của phiên đang khóa.");
+        try {
+          const result = await Services.auth.loginByCode(loginCode, state);
+          if (result.workerId !== state.auth.workerId)
+            throw Object.assign(Error("mismatch"), { code: "mismatch" });
+        } catch (e) {
+          loginStatus = { state: "error", message: friendly(e) };
+          render();
+          return;
+        }
+        loginCode = "";
+        loginStatus = { state: "idle", message: "" };
         state.auth.locked = false;
         state.auth.lastActivity = Date.now();
         save();
@@ -1993,6 +3302,65 @@
       }
       if (type === "scan") {
         manualScan(value("code"));
+        return;
+      }
+      if (type === "batch-in") {
+        await confirmReceive();
+        return;
+      }
+      if (type === "off") {
+        await submitOff();
+        return;
+      }
+      if (type === "stone-declaration") {
+        const sb = bag(biz().declarationBagId),
+          d = sb && state.stoneDeclarationDrafts[sb.id];
+        if (!d) throw Error("Phiếu đá không còn tồn tại.");
+        Sevago.BusinessActions.assert(state, sb, "broken-request");
+        const errors = Sevago.Stone.validate(
+          state,
+          sb,
+          d,
+          state.stoneDeclarations,
+        );
+        if (errors.length) throw Error(errors[0]);
+        const payload = Sevago.Stone.payload(state, sb, d);
+        await commit(
+          () => {
+            if (state.stoneDeclarations.some((x) => x.draftId === d.id))
+              throw Error("Phiếu này đã được gửi. Không gửi trùng.");
+            const id =
+              "PD-" +
+              String(state.stoneDeclarations.length + 1).padStart(4, "0");
+            state.stoneDeclarations.push({
+              id,
+              ...payload,
+              status: "submitted",
+              submittedAt: Date.now(),
+            });
+            delete state.stoneDeclarationDrafts[sb.id];
+            Object.assign(biz(), {
+              declarationBagId: null,
+              selectedProductPiece: null,
+              selectedStoneCode: null,
+            });
+            event(
+              sb,
+              `Gửi phiếu đá ${id} · ${payload.affectedPieces} chiếc · ${payload.summary.length} mã đá`,
+            );
+            if (
+              sb.state === "pause" &&
+              Sevago.Pause.task(sb)?.action === "broken-request"
+            )
+              Sevago.Pause.finish(sb, { kind: "stone", id });
+          },
+          "Đã gửi phiếu đá lên MES · Bag giữ nguyên trạng thái.",
+          {
+            guard: () =>
+              Sevago.BusinessActions.assert(state, sb, "broken-request"),
+            key: "stone:" + d.id,
+          },
+        );
         return;
       }
       if (type === "kiosk") {
@@ -2007,6 +3375,7 @@
               ...state.settings,
               model: value("model"),
               demoMultiIn: !!data.get("demoMultiIn"),
+              kioskAuthorized: !!data.get("kioskAuthorized"),
               maxReceivedBags: Core.numeric(value("maxReceivedBags"), {
                 integer: true,
                 min: 1,
@@ -2021,10 +3390,6 @@
           "Đã lưu cấu hình demo.",
           { local: true, guard: false },
         );
-        return;
-      }
-      if (type === "incoming-scan") {
-        incomingScan(value("code"));
         return;
       }
       if (type === "receiving-reject") {
@@ -2064,42 +3429,11 @@
         );
         return;
       }
-      if (type === "incoming-receive") {
-        updateReceiving();
-        const target = bag(receivingBagId),
-          draft = receivingFormState,
-          checked = Sevago.Receiving.evaluate(state, target, draft);
-        if (!checked.ok) throw Error(checked.messages.join(" "));
-        const id = target.id;
-        await commit(
-          () => {
-            Sevago.Receiving.apply(state, target, draft);
-            delete receivingDrafts[id];
-          },
-          "Đã IN Bag " + id + " · Đã nhận, chờ làm.",
-          {
-            guard: () => Core.assertReceive(state, bag(id)),
-            afterSuccess: () => {
-              showDrawer(
-                "Đã nhận Bag " + id,
-                '<p class="context-note success">Đã lưu IN thành công. Bag mới chờ làm, chưa ON. Bag đang sản xuất giữ nguyên trạng thái và Timer.</p>',
-                btn("Nhận tiếp Bag khác", "incoming") + btn("Đóng", "close"),
-                "",
-                selectedId,
-                "incoming-success",
-              );
-            },
-          },
-        );
-        return;
-      }
       if (modalBagId !== selectedId)
         throw Error("Ngữ cảnh Bag đã thay đổi. Đóng và mở lại thao tác.");
       const b = bag();
       Core.assertBag(state, b, "execute");
-      if (type === "receive") {
-        throw Error("Tiếp nhận Bag qua Drawer kiểm tra và cân IN.");
-      } else if (type === "start") {
+      if (type === "start") {
         if (b.state !== "ready") throw Error("Bag chưa sẵn sàng ON.");
         await commit(() => {
           if (b.requiresSetup || state.settings.setup) {
@@ -2112,14 +3446,22 @@
           }
         }, "Đã bắt đầu.");
       } else if (type === "pause" || type === "pause-task") {
-        const id = value("pauseAction"),
-          option = Sevago.Pause.option(state, b, id),
-          note = value("note");
-        if (id === "other" && !note) throw Error("Lý do khác cần ghi chú.");
+        const id = value("pauseAction");
+        if (!id) throw Error("Chọn lý do tạm dừng.");
+        const option = Sevago.Pause.option(state, b, id),
+          evidence = value("evidence"),
+          note = value("note") + (evidence ? " · Bằng chứng: " + evidence : "");
+        if (option.requiredNote && !value("note"))
+          throw Error("Lý do này cần ghi chú.");
+        if (option.requiredEvidence && !evidence)
+          throw Error("Lý do này cần bằng chứng.");
         if (type === "pause" && b.state !== "on")
           throw Error("Bag đã đổi trạng thái, không tạo trùng PAUSE.");
         if (type === "pause-task" && b.state !== "pause")
           throw Error("Bag không ở PAUSE.");
+        // Anti double tap: the confirm button stays disabled while saving.
+        const confirmBtn = dialog.querySelector("#confirm-pause");
+        if (confirmBtn) confirmBtn.disabled = true;
         await commit(
           () => {
             if (type === "pause") {
@@ -2129,13 +3471,15 @@
               transition(b, "pause", "Tạm dừng · " + b.reason);
               Sevago.Pause.ensure(b);
             }
-            Sevago.Pause.choose(state, b, id, note);
+            Sevago.Pause.choose(state, b, id, note, Date.now(), option);
           },
           "Đã ghi nhận " +
             (type === "pause" ? "PAUSE" : "tác vụ trong phiên PAUSE") +
             ".",
           { afterSuccess: () => openPauseBusiness(id) },
         );
+        // API failure keeps the modal (and ON) — re-enable the confirm button.
+        if (dialog.querySelector("#confirm-pause")) updatePauseModal();
       } else if (type === "finish") {
         const good = Core.numeric(value("good"), {
             integer: true,
@@ -2290,26 +3634,39 @@
     }
   });
   document.addEventListener("input", (e) => {
-    if (e.target.closest("[data-form=incoming-receive]")) updateReceiving();
     if (e.target.closest('[data-form^="request-"],[data-form=weigh]'))
       capturePauseDraft();
-    if (e.target.id === "bag-search") {
-      query = e.target.value;
-      state.ui.query = query;
-      state.ui.scroll = 0;
+    if (e.target.id === "employee-code") {
+      // Physical keyboard: keep only allowed characters, as a string.
+      const rule = codeRule(),
+        clean = Sevago.Keypad.sanitize(
+          e.target.value,
+          rule.pattern,
+          rule.maxLength,
+        );
+      if (clean !== e.target.value) e.target.value = clean;
+      setLoginCode(clean);
+    }
+    if (e.target.name === "pauseSearch") filterPause();
+    if (
+      ["note", "evidence"].includes(e.target.name) &&
+      dialog.querySelector("#confirm-pause")
+    )
+      updatePauseModal();
+    const offDraft = offBagId && state.offDrafts[offBagId];
+    if (offDraft && ["offGood", "offNg", "offNote"].includes(e.target.name)) {
+      offDraft[
+        { offGood: "good", offNg: "ng", offNote: "note" }[e.target.name]
+      ] = e.target.value;
       save();
+    }
+    if (e.target.id === "bag-search") {
+      setQuery(e.target.value);
       $("#bag-rows")?.replaceChildren();
       if ($("#bag-rows")) $("#bag-rows").innerHTML = rowsHtml();
       if ($("#visible-count")) $("#visible-count").textContent = visibleCount();
       const clear = $("[data-action=clear-search]");
       if (clear) clear.hidden = !query;
-    }
-    if (e.target.name === "simIncomingWeight") {
-      if (receivingFormState) receivingFormState.reading = null;
-      if ($("#incoming-scale-status"))
-        $("#incoming-scale-status").textContent =
-          "Giá trị đã đổi · Đọc lại cân IN.";
-      updateReceiving();
     }
     if (e.target.name === "simWeight" && $("#scale-status")) {
       scale.stable = false;
@@ -2317,7 +3674,32 @@
         "Giá trị đã thay đổi · Đọc / xác nhận nhập tay lại";
     }
   });
+  document.addEventListener("focusout", (e) => {
+    if (e.target.id !== "bag-search") return;
+    e.target.closest(".search-scan")?.classList.remove("is-armed");
+    e.target.placeholder = "Tìm hoặc quét mã Bag...";
+  });
   document.addEventListener("keydown", (e) => {
+    if (e.target.id === "bag-search" && e.key.length === 1) {
+      const now = performance.now();
+      if (now - searchBurst.last > 60)
+        searchBurst = { start: now, last: now, count: 0 };
+      searchBurst.count++;
+      searchBurst.last = now;
+    }
+    if (e.key === "Enter" && e.target.id === "bag-search") {
+      e.preventDefault();
+      const value = e.target.value.trim(),
+        burst =
+          searchBurst.count >= 6 &&
+          searchBurst.count >= value.length &&
+          (searchBurst.last - searchBurst.start) /
+            Math.max(1, searchBurst.count - 1) <
+            50;
+      searchBurst = { start: 0, last: 0, count: 0 };
+      lookupSearch(e.target.value, burst);
+      return;
+    }
     if (
       e.key === "Enter" &&
       e.target.matches("input:not([type=checkbox]):not([type=radio])") &&
@@ -2339,11 +3721,38 @@
   });
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
+    if (dialog.dataset.drawer === "mc" && mcBusy) return;
+    receivingSession = null;
     closeDialog();
   });
   document.addEventListener("change", (e) => {
-    if (e.target.closest("[data-form=incoming-receive]")) updateReceiving();
-    else capturePauseDraft();
+    if (e.target.id === "bag-search") {
+      // Only the virtual keyboard's OK (synthetic change) commits a lookup;
+      // a native change on blur must not open a Bag.
+      if (!e.isTrusted) lookupSearch(e.target.value);
+      return;
+    }
+    if (e.target.name === "sd-count") {
+      const d = state.stoneDeclarationDrafts[biz().declarationBagId];
+      try {
+        if (!biz().selectedStoneCode)
+          throw Error("Chọn mã đá trong BOM trước.");
+        Sevago.Stone.setCount(
+          d,
+          biz().selectedProductPiece,
+          biz().selectedStoneCode,
+          e.target.dataset.group,
+          e.target.value === "" ? 0 : e.target.value,
+        );
+        save();
+        renderStone();
+      } catch (err) {
+        const fe = dialog.querySelector(".form-error");
+        if (fe) fe.textContent = err.message;
+      }
+      return;
+    }
+    capturePauseDraft();
   });
   Services.qc.subscribe(onQcAssignment);
   const scanner = new Services.HidScannerAdapter(scan);

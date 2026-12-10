@@ -19,6 +19,10 @@ Giữ stack HTML / CSS / JavaScript thuần của dự án. Không thêm framewo
 | `src/execution-view.js` | V4 controlled Chevron, surface 50/50, timer, contextual actions, Bag Information |
 | `execution.css` | Scoped execution / Drawer layout, không đổi list / login |
 | `list.css` | Compact Density cho danh sách Bag (`.is-list`): header 56 · toolbar 44 · thead 36 · row 56 · footer 36. Không áp dụng cho IN/ON/PAUSE/OFF/OUT, keypad, bàn phím ảo |
+| `src/business-actions.js` | V6 · Quyết định nghiệp vụ theo ngữ cảnh: công đoạn, trạng thái Bag, quyền, quy tắc `contextualActions` |
+| `src/stone-declaration.js` | V6 · Model phiếu khai báo đổi bể đá (nháp, BOM, tổng hợp, kiểm tra) và form fullscreen |
+| `src/mc-confirmation.js` | V6 · Kiểm tra dữ liệu cân MC, Bag chờ xác nhận, màn xác thực cân MC |
+| `business.css` | V6 · Form fullscreen 1024×600 cho phiếu đá và xác thực MC |
 | `tests/flows.mjs` | Kiểm thử tương tác và responsive bằng Playwright |
 
 ## Component tái sử dụng

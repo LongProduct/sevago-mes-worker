@@ -44,6 +44,28 @@ Sevago.Core = (() => {
       r.status = r.status === "done" ? "done" : r.status || "waiting";
     }
     s.activeExecutionBagId = s.activeExecutionBagId || active(s)?.id || null;
+    // V6 · business contexts kept apart from the active execution Bag.
+    s.businessContext = {
+      declarationBagId: null,
+      selectedProductPiece: null,
+      selectedStoneCode: null,
+      mcConfirmationBatchId: null,
+      ...(s.businessContext || {}),
+    };
+    // Seed MES parent/child relation once; never rewrite an existing relation.
+    for (const b of s.bags)
+      if (!b.childBags && Sevago.Mock.childBags?.[b.id])
+        b.childBags = JSON.parse(JSON.stringify(Sevago.Mock.childBags[b.id]));
+    s.stoneDeclarationDrafts = s.stoneDeclarationDrafts || {};
+    s.offDrafts = s.offDrafts || {};
+    // V7 · scan verifications live for the login session; audit log is capped.
+    s.scanVerifications = s.scanVerifications || {};
+    s.auditLog = s.auditLog || [];
+    s.stoneDeclarations = s.stoneDeclarations || [];
+    s.mcBatches = s.mcBatches || [];
+    // A reload during confirmation leaves rows "saving": treat them as pending.
+    for (const x of s.mcBatches)
+      for (const r of x.rows) if (r.status === "saving") r.status = "pending";
     return s;
   }
   function load(fallback) {

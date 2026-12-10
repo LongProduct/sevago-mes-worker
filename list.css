@@ -380,13 +380,16 @@
     display: inline;
   }
 }
-@media (max-width: 1100px) {
+/* Search moved to the header: full tab labels fit down to ~900px. */
+@media (max-width: 900px) {
   .is-list .filters .label-long {
     display: none;
   }
   .is-list .filters .label-short {
     display: inline;
   }
+}
+@media (max-width: 1100px) {
   .is-list .requests-button > svg {
     display: none;
   }
@@ -405,18 +408,10 @@
   }
 }
 @media (max-width: 999px) {
-  /* Tabs get their own row; tools wrap below — never horizontal page scroll. */
-  .list-toolbar {
-    flex-wrap: wrap;
-  }
+  /* Toolbar now holds tabs + Yêu cầu only: one row; tabs scroll inside
+     themselves as a last resort — never horizontal page scroll. */
   .is-list .filters {
-    flex: 1 1 100%;
-  }
-  .is-list .list-tools {
-    flex: 1 1 100%;
-  }
-  .is-list .table-search {
-    max-width: none;
+    flex: 0 1 auto;
   }
 }
 @media (max-width: 900px) {
@@ -485,4 +480,208 @@
 .compact-shell .footer.system-footer .footer-demo {
   height: 32px;
   min-height: 32px;
+}
+
+/* ---------- Unified Search & Scan + Refresh in the list header ---------- */
+.compact-shell .topbar:not(.topbar-execution) {
+  gap: 12px;
+}
+.search-scan {
+  flex: 1 1 320px;
+  min-width: 260px;
+  max-width: 340px;
+  height: 44px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--list-radius, 10px);
+  background: var(--surface);
+}
+.search-scan:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--ring-focus);
+}
+.search-scan.is-armed {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px var(--ring-focus);
+}
+.search-scan-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.search-scan-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.search-scan input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 15px;
+}
+.compact-shell .search-scan .btn.icon {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.compact-shell .search-scan .btn.icon[data-action="scan-arm"] {
+  color: var(--primary);
+}
+.compact-shell .search-scan .btn.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.refresh-button.is-loading svg {
+  animation: refresh-spin 0.9s linear infinite;
+}
+.refresh-button[disabled] {
+  opacity: 1;
+  color: var(--primary);
+}
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.table-wrap.is-refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .refresh-button.is-loading svg {
+    animation: none;
+  }
+}
+/* Toolbar: status tabs + requests only. */
+.is-list .list-tools {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+@media (max-width: 900px) {
+  .search-scan {
+    min-width: 200px;
+  }
+  .compact-shell .topbar:not(.topbar-execution) .profile span {
+    display: none;
+  }
+}
+
+/* ---------- Multi selection (only when selection mode is on) ---------- */
+.is-list .select-mode-button.btn {
+  gap: 6px;
+}
+.is-list .select-mode-button[aria-pressed="true"] {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.is-list .select-mode-button svg {
+  width: 18px;
+  height: 18px;
+}
+.is-list .table-wrap table.is-selecting th.select-col {
+  width: 56px;
+  padding: 0 0 0 8px;
+}
+.is-list .table-wrap td.select-cell {
+  width: 56px;
+  padding: 0 0 0 8px;
+}
+.select-box {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0;
+}
+.select-box svg {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 2px solid var(--border-strong);
+  border-radius: 6px;
+  color: transparent;
+  background: var(--surface);
+  box-sizing: content-box;
+}
+.select-box[aria-checked="true"] svg {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.select-box:disabled {
+  opacity: 0.35;
+}
+.is-list tbody tr.is-selected {
+  background: var(--primary-light);
+}
+/* Contextual selection action bar — rendered only when a Bag is selected. */
+.selection-bar {
+  flex-shrink: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--list-radius, 10px);
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  font-size: 14px;
+}
+.selection-bar strong {
+  font-variant-numeric: tabular-nums;
+}
+.selection-bar .sel-count strong {
+  font-size: 18px;
+  color: var(--primary);
+}
+.selection-bar .btn {
+  height: 48px;
+  min-height: 48px;
+}
+.selection-bar .btn:first-of-type {
+  margin-left: auto;
+}
+.selection-bar .btn.primary {
+  min-width: 200px;
+  font-size: 16px;
+}
+/* Selection mode adds a first column: shift the configured column widths. */
+.is-list table.is-selecting th:nth-child(1) {
+  width: 56px;
+}
+.is-list table.is-selecting th:nth-child(2) {
+  width: 28%;
+}
+.is-list table.is-selecting th:nth-child(3) {
+  width: 11%;
+}
+.is-list table.is-selecting th:nth-child(4) {
+  width: 22%;
+}
+.is-list table.is-selecting th:nth-child(5),
+.is-list table.is-selecting th:nth-child(6) {
+  width: 14%;
+}
+.is-list table.is-selecting th:nth-child(7) {
+  width: 44px;
 }

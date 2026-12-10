@@ -902,3 +902,240 @@ button:disabled {
 .support-body::-webkit-scrollbar-thumb {
   background: #bdc8c4;
 }
+/* V7 kiosk login: a single employee-code field spans the form. */
+.auth-panel .fields:has(> .field:only-child) {
+  grid-template-columns: 1fr;
+}
+
+/* ===================== V7 · Industrial kiosk login ===================== */
+/* 35/65 split, full height, integrated numeric keypad. No gradients. */
+.login-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  height: 100dvh;
+  min-height: 0;
+  background: var(--surface);
+  animation: login-in 180ms ease-out;
+}
+@keyframes login-in {
+  from {
+    opacity: 0;
+  }
+}
+.login-brand {
+  background: #07554b;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px;
+  min-width: 0;
+}
+.login-logo {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.login-factory {
+  width: 52px;
+  height: 52px;
+  color: #dcece6;
+}
+.login-brand h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+.login-sub {
+  font-size: 15px;
+  color: #c6ddd5;
+}
+.login-brand hr {
+  width: 80%;
+  border: 0;
+  border-top: 1px solid #ffffff3d;
+  margin: 10px 0;
+}
+.login-station {
+  font-size: 18px;
+  font-weight: 500;
+}
+.login-seat {
+  font-size: 16px;
+  color: #c6ddd5;
+}
+.login-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 40px;
+  min-width: 0;
+  min-height: 0;
+}
+.login-form {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.login-form h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.login-desc {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 72px;
+  padding: 4px 16px;
+  border: 2px solid #07554b;
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: text;
+}
+.login-field span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.login-field input {
+  border: 0;
+  outline: 0;
+  padding: 0;
+  height: 40px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: transparent;
+  min-width: 0;
+}
+.login-field input::placeholder {
+  color: #a1a8a5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.login-field:focus-within {
+  box-shadow: 0 0 0 3px var(--ring-focus);
+}
+.login-field.has-error {
+  border-color: var(--error-strong);
+  transition: border-color 150ms;
+}
+.login-error {
+  margin: -4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--error-strong);
+}
+.login-error[hidden] {
+  display: none;
+}
+/* Integrated numeric keypad (reusable component). */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.numpad-key {
+  height: 58px;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f3f3;
+  color: #1f2a26;
+  font-size: 26px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: background-color 100ms;
+  touch-action: manipulation;
+}
+.numpad-key:active {
+  background: #dbe2df;
+  filter: none;
+}
+.numpad-fn {
+  font-size: 22px;
+}
+.numpad-key svg {
+  width: 30px;
+  height: 30px;
+}
+.login-submit.btn.primary {
+  height: 56px;
+  min-height: 56px;
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  gap: 10px;
+}
+.login-submit.btn.primary:disabled {
+  background: #eef0ef;
+  color: #9aa4a0;
+  opacity: 1;
+}
+.login-submit[data-state="loading"]:disabled {
+  background: #07554b;
+  color: #fff;
+}
+.login-submit[data-state="success"] {
+  background: var(--success);
+  color: #fff;
+}
+.login-spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: refresh-spin 0.8s linear infinite;
+}
+.login-demo {
+  font-size: 13px;
+  color: var(--muted);
+}
+.login-form > .btn:not(.login-submit) {
+  min-height: 48px;
+}
+@media (min-height: 760px) {
+  .numpad-key {
+    height: 68px;
+  }
+  .login-form {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px), (orientation: portrait) {
+  .login-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+    min-height: 100dvh;
+  }
+  .login-brand {
+    padding: 16px;
+    gap: 4px;
+  }
+  .login-brand hr,
+  .login-factory {
+    display: none;
+  }
+  .login-form-panel {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-screen,
+  .login-spinner {
+    animation: none;
+  }
+}

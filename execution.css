@@ -1376,3 +1376,774 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ===================== V6 · Contextual header & focus workspace ===================== */
+/* 1024×600: execution header 64 · pad 12 · stepper 40 · 8 · workspace (flex) · 8 · action bar 68 · footer 32 */
+.compact-shell .topbar.topbar-execution {
+  height: 64px;
+  min-height: 64px;
+  padding: 0 12px;
+  gap: 10px;
+  justify-content: flex-start;
+}
+.topbar-execution .btn.icon {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.topbar-execution .header-back {
+  font-size: 22px;
+}
+.topbar-execution .btn.icon svg {
+  width: 22px;
+  height: 22px;
+}
+.header-bag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.header-bag h1 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.header-bag .badge {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.topbar-execution .quick-receive {
+  position: relative;
+  color: var(--primary);
+  border-color: #b8cdc3;
+}
+.topbar-execution .quick-receive .receive-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  line-height: 1;
+  border: 2px solid var(--surface);
+}
+.topbar-execution .profile-compact {
+  min-height: 48px;
+  height: 48px;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+}
+.topbar-execution .profile-compact strong {
+  font-size: 13px;
+  line-height: 1.2;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-execution .profile-compact small {
+  font-size: 11px;
+  line-height: 1.2;
+}
+@media (orientation: landscape) {
+  /* Same rows for every state (overrides the V4 ON/PAUSE rule). */
+  .exec-v6.work,
+  .exec-v6.work[data-state] {
+    grid-template-rows: auto minmax(0, 1fr) 68px;
+  }
+}
+/* Product information: large image, attributes, Bag metrics, guide. */
+.exec-v6 .execution-surface {
+  padding: 12px;
+}
+.exec-v6 .execution-product {
+  gap: 10px;
+}
+.exec-v6 .execution-product-top {
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.exec-v6 .product-image {
+  width: 168px;
+  height: 168px;
+  padding: 10px;
+}
+.exec-v6 .product-image img {
+  object-fit: contain;
+}
+.exec-v6 .product-image svg {
+  width: 88px;
+  height: 88px;
+}
+.exec-v6 .product-copy h2 {
+  font-size: 20px;
+}
+.exec-v6 .product-item {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.product-attrs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 6px 0 0;
+  width: 100%;
+}
+.product-attrs dt {
+  font-size: 11px;
+  color: var(--execution-small-text, var(--muted));
+}
+.product-attrs dd {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exec-v6 .bag-metrics dd {
+  font-size: 26px;
+}
+.exec-v6 .product-guide {
+  flex: 1 1 auto;
+}
+/* Execution information */
+.exec-v6 .operation-heading {
+  min-height: 44px;
+}
+.exec-v6 .operation-heading h2 {
+  font-size: 18px;
+}
+.exec-v6 .operation-heading p {
+  font-size: 12px;
+}
+.exec-v6 .more-button.btn.icon {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.exec-v6 .state-panel,
+.exec-v6 .state-panel[data-tone] {
+  box-shadow: none;
+  gap: 2px;
+}
+.exec-v6 .execution-timer {
+  font-size: 68px;
+  line-height: 1.02;
+}
+.exec-v6 .execution-timer-md {
+  font-size: 44px;
+}
+.time-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 0;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.time-strip > div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 8px;
+}
+.time-strip dt {
+  font-size: 11px;
+  color: var(--execution-small-text, var(--muted));
+}
+.time-strip dd {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.state-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warning);
+}
+.state-warning svg {
+  width: 16px;
+  height: 16px;
+}
+.exec-v6 .state-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 320px;
+}
+.exec-v6 .state-conditions {
+  font-size: 13px;
+  gap: 4px;
+}
+@media (max-width: 959px) {
+  .topbar-execution .profile-compact span {
+    display: none;
+  }
+  .exec-v6 .execution-product-top {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .exec-v6 .product-image {
+    width: 120px;
+    height: 120px;
+  }
+  .exec-v6 .execution-timer {
+    font-size: 52px;
+  }
+}
+@media (max-width: 560px) {
+  .compact-shell .topbar.topbar-execution {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .header-tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+@media (min-height: 760px) and (min-width: 960px) {
+  .exec-v6 .execution-product-top {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .exec-v6 .product-image {
+    width: 180px;
+    height: 180px;
+  }
+  .exec-v6 .execution-timer {
+    font-size: 72px;
+  }
+}
+
+/* ===================== Product Information V6.2 ===================== */
+/* Content-height groups separated by light dividers; nothing stretches to fill. */
+.exec-v6 .execution-product.product-v62 {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+}
+.product-v62 > * {
+  flex: 0 0 auto;
+  height: auto;
+}
+.product-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.product-head h2 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.product-head .product-item {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--execution-small-text, var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+.exec-v6 .product-head .guide-button {
+  flex-shrink: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  gap: 8px;
+  font-size: 15px;
+}
+.exec-v6 .product-head .guide-button svg {
+  width: 20px;
+  height: 20px;
+}
+.exec-v6 .product-head .guide-button svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+.product-main {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  align-items: start;
+}
+.exec-v6 .product-v62 .product-image {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  padding: 10px;
+}
+.exec-v6 .product-v62 .product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.exec-v6 .product-v62 .product-image > svg {
+  width: 76px;
+  height: 76px;
+}
+.product-zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.product-zoom svg {
+  width: 16px;
+  height: 16px;
+}
+.product-v62 .product-attrs {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin: 0;
+}
+.product-v62 .product-attrs dt {
+  font-size: 12px;
+}
+.product-v62 .product-attrs dd {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.exec-v6 .product-v62 .bag-metrics {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.exec-v6 .product-v62 .bag-metrics dt {
+  font-size: 12px;
+}
+.exec-v6 .product-v62 .bag-metrics dd {
+  font-size: 30px;
+  line-height: 1.15;
+}
+.exec-v6 .product-v62 .bag-metrics > div:nth-child(2) dd {
+  color: var(--primary);
+}
+.tech-specs {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.tech-specs h3 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--execution-small-text, var(--muted));
+  margin-bottom: 4px;
+}
+.tech-specs dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin: 0;
+}
+.tech-specs dt {
+  font-size: 12px;
+  color: var(--execution-small-text, var(--muted));
+}
+.tech-specs dd {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 959px) {
+  .product-main {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .exec-v6 .product-v62 .product-image {
+    width: 112px;
+    height: 112px;
+  }
+  .tech-specs dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-height: 760px) and (min-width: 960px) {
+  .product-main {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .exec-v6 .product-v62 .product-image {
+    width: 180px;
+    height: 180px;
+  }
+}
+/* V6.2 fit at 1024×600 (surface inner height 344px) without scrolling. */
+.exec-v6 .product-v62 .product-zoom svg {
+  width: 16px;
+  height: 16px;
+}
+.product-head .product-item {
+  line-height: 1.3;
+}
+.product-main {
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+.exec-v6 .product-v62 .product-image {
+  width: 116px;
+  height: 116px;
+  padding: 8px;
+}
+.exec-v6 .product-v62 .product-image > svg {
+  width: 64px;
+  height: 64px;
+}
+.product-v62 .product-attrs {
+  gap: 4px 14px;
+}
+.product-v62 .product-attrs dt,
+.exec-v6 .product-v62 .bag-metrics dt,
+.tech-specs dt {
+  line-height: 1.3;
+}
+.product-v62 .product-attrs dd {
+  line-height: 1.25;
+}
+.exec-v6 .product-v62 .bag-metrics dd {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.tech-specs h3 {
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+/* Spec columns size to their content so longer values (e.g. kiểu gắn đá) stay on one line. */
+.tech-specs dl {
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 24px;
+}
+@media (max-width: 959px) {
+  .tech-specs dl {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+/* ===================== Animated Execution Stepper ===================== */
+/* Modes come from the Bag state only. Size, shape, text and icons are unchanged;
+   only a background layer inside the clipped chevron moves. */
+.chevron-step[data-state="completed"] {
+  --chevron-color: #dcece6;
+  --chevron-text: #07554b;
+  --chevron-outline: transparent;
+}
+.chevron-step[data-state="ready"] {
+  --chevron-color: #f0f7f4;
+  --chevron-text: #07554b;
+  --chevron-outline: #07554b;
+}
+.chevron-step[data-state="running"] {
+  --chevron-color: #07554b;
+  --chevron-text: #ffffff;
+  --chevron-outline: transparent;
+}
+.chevron-step[data-state="paused"] {
+  --chevron-color: #f7d892;
+  --chevron-text: #80500a;
+  --chevron-outline: transparent;
+}
+.chevron-step[data-state="pending"] {
+  --chevron-color: #dde3ea;
+  --chevron-text: #3d4a5c;
+  --chevron-outline: transparent;
+}
+.chevron-step[data-state="completed"] .chevron-number {
+  background: #07554b;
+  color: #fff;
+}
+.chevron-step[data-state="running"] .chevron-number {
+  background: #fff;
+  color: #07554b;
+}
+.chevron-step[data-state="paused"] .chevron-number {
+  background: #80500a;
+  color: #f7d892;
+}
+.chevron-step[data-state="pending"] .chevron-number {
+  background: #3d4a5c;
+  color: #fff;
+}
+.chevron-inner {
+  overflow: hidden;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+/* Content sits above the motion layer and never moves. */
+.chevron-inner > * {
+  position: relative;
+  z-index: 1;
+}
+/* Flowing stripes: oversized layer translated by exactly one tile (40px). */
+.chevron-step[data-motion="running"] .chevron-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40px;
+  width: calc(100% + 40px);
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.08) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgb(255 255 255 / 0.08) 50%,
+    rgb(255 255 255 / 0.08) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 40px 40px;
+  animation: chevron-flow 2s linear infinite;
+  will-change: transform;
+}
+@keyframes chevron-flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+/* State transition (200–250ms) from the previous mode's colour. */
+.chevron-step[data-from] .chevron-inner {
+  animation: chevron-swap 220ms ease-out;
+}
+@keyframes chevron-swap {
+  from {
+    background-color: var(--prev-bg);
+  }
+}
+/* Motion off: user setting or OS preference. State colours remain. */
+body[data-motion="off"] .chevron-step .chevron-inner::before,
+body[data-motion="off"] .chevron-step .chevron-inner {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron-step .chevron-inner::before,
+  .chevron-step .chevron-inner {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* ===================== Semantic execution action bar ===================== */
+.exec-v6 .execution-action-bar {
+  gap: 12px;
+}
+.exec-v6 .execution-action-bar[data-layout="split"] {
+  grid-template-columns: 1fr 1fr;
+}
+.exec-v6 .execution-action-bar > .btn {
+  height: 56px;
+  min-height: 56px;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  gap: 10px;
+}
+.exec-v6 .execution-action-bar > .btn svg {
+  width: 24px;
+  height: 24px;
+}
+.execution-action-bar .btn[data-intent] {
+  --intent-bg: var(--exec-out);
+  --intent-fg: #fff;
+  background: var(--intent-bg);
+  color: var(--intent-fg);
+  border-color: transparent;
+}
+.execution-action-bar .btn[data-intent="in"] {
+  --intent-bg: var(--exec-in);
+}
+.execution-action-bar .btn[data-intent="setup"] {
+  --intent-bg: var(--exec-setup);
+}
+.execution-action-bar .btn[data-intent="on"] {
+  --intent-bg: var(--exec-on);
+}
+.execution-action-bar .btn[data-intent="resume"] {
+  --intent-bg: var(--exec-resume);
+}
+.execution-action-bar .btn[data-intent="pause"] {
+  --intent-bg: var(--exec-pause);
+  --intent-fg: var(--exec-pause-text);
+}
+.execution-action-bar .btn[data-intent="off"] {
+  --intent-bg: var(--exec-off);
+}
+.execution-action-bar .btn[data-intent="out"] {
+  --intent-bg: var(--exec-out);
+}
+.execution-action-bar .btn[data-intent]:hover {
+  background: var(--intent-bg);
+}
+/* Pressed */
+.execution-action-bar .btn[data-intent]:active {
+  filter: brightness(0.9);
+}
+/* Focus visible: keep the semantic fill, add a clear outer ring. */
+.execution-action-bar .btn[data-intent]:focus-visible {
+  background: var(--intent-bg);
+  text-decoration: none;
+  outline: 3px solid #0b1f33;
+  outline-offset: 2px;
+}
+/* Disabled */
+.execution-action-bar .btn[data-intent]:disabled {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+/* Loading: spinner replaces the icon, label stays. */
+.execution-action-bar .btn[data-loading="true"],
+body.is-busy .execution-action-bar .btn[data-intent] {
+  cursor: progress;
+  pointer-events: none;
+}
+.execution-action-bar .btn[data-loading="true"] > svg {
+  display: none;
+}
+.execution-action-bar .btn[data-loading="true"]::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: refresh-spin 0.8s linear infinite;
+}
+/* Timer colours follow the semantic intent where meaningful. */
+.exec-v6[data-state="on"] .execution-timer {
+  color: var(--exec-on);
+}
+.exec-v6[data-state="pause"] .execution-timer {
+  color: #80500a;
+}
+
+/* ===================== Bag information drawer (continuous) ===================== */
+/* Sticky head (Bag + close), single scrolling body, sections at content height. */
+#dialog.execution-drawer.bag-info-drawer .dialog-foot {
+  display: none;
+}
+#dialog.execution-drawer.bag-info-drawer .dialog-head {
+  min-height: 56px;
+  padding: 6px 8px 6px 16px;
+}
+#dialog.execution-drawer.bag-info-drawer .dialog-head h2 {
+  font-size: 18px;
+}
+#dialog.execution-drawer.bag-info-drawer .dialog-body {
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bag-info {
+  display: flex;
+  flex-direction: column;
+}
+.info-section {
+  flex: 0 0 auto;
+  padding: 16px 0;
+}
+.info-section + .info-section {
+  border-top: 1px solid var(--border);
+}
+.info-section h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.info-grid dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.info-grid dd {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.info-grid dd .badge {
+  font-size: 12px;
+}
+.info-text {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0 0 6px;
+}
+.info-none {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.info-list li {
+  padding: 8px 0;
+  font-size: 14px;
+}
+.info-list li + li {
+  border-top: 1px solid var(--border);
+}
+.info-list small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.info-list p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.bag-info .timeline {
+  margin-top: 12px;
+}
