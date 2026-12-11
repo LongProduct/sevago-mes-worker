@@ -19,6 +19,7 @@ vm.createContext(context);
 for (const file of [
   "src/mock-data.js",
   "src/core.js",
+  "src/execution-config.js",
   "src/services.js",
   "src/receiving.js",
   "src/pause-actions.js",
@@ -61,7 +62,10 @@ assert.equal(legacyWeight.weights.length, 2);
 assert.equal(legacyWeight.weights[0].value, 12.35);
 assert.equal(Mock.enrich(legacyWeight).weights.length, 2);
 const s = Core.load(fallback);
-assert.equal(s.bags.length, 36);
+// 36 legacy fixtures + independent demo lists of 05679 (16) and 00887 (12).
+assert.equal(s.bags.length, 78); // 36 B4 + 16 + 12 other workers + 14 Work Center scenarios
+assert.equal(s.bags.filter((b) => b.ownerId === "05679").length, 16);
+assert.equal(s.bags.filter((b) => b.ownerId === "00887").length, 12);
 assert.equal(Core.assigned(s).length, 30);
 assert.throws(() => Core.assertBag(s, s.bags[5]), /xác thực/);
 s.auth = {
@@ -94,6 +98,48 @@ await assert.rejects(
   Services.auth.authenticate("BLOCKED", "123456", s),
   /quyền/,
 );
+// Two-layer sessions: the mock backend checks both on every transaction.
+const code = (c) => (e) => e.code === c;
+await assert.rejects(
+  Services.api.transact("no-session", s),
+  code("auth-required"),
+);
+await assert.rejects(
+  Services.auth.systemLogin("worker.demo", "bad", s),
+  code("credentials"),
+);
+await assert.rejects(
+  Services.auth.systemLogin("office.demo", "123456", s),
+  code("module"),
+);
+await assert.rejects(
+  Services.auth.systemLogin("locked.demo", "123456", s),
+  code("account-locked"),
+);
+await assert.rejects(
+  Services.auth.systemLogin("b5.demo", "123456", s),
+  code("device"),
+);
+s.authSession = await Services.auth.systemLogin("worker.demo", "123456", s);
+assert.ok(!JSON.stringify(s.authSession).includes("123456"), "no password");
+assert.ok(!memory.get("sevago-mock-mes-sessions").includes("123456"));
+await assert.rejects(
+  Services.api.transact("no-worker", s),
+  code("worker-session"),
+);
+const ws = await Services.auth.loginByCode("06312", s);
+s.auth.sessionId = ws.sessionId;
+s.auth.workerId = "05679"; // claim another identity under 06312's session
+await assert.rejects(Services.api.transact("spoof", s), code("worker-session"));
+s.auth.workerId = "06312";
+Services.auth.expire(s);
+await assert.rejects(Services.api.transact("expired", s), code("auth-expired"));
+s.authSession = await Services.auth.systemLogin("worker.demo", "123456", s);
+await assert.rejects(
+  Services.api.transact("old-worker", s),
+  code("worker-session"),
+);
+s.auth.sessionId = (await Services.auth.loginByCode("06312", s)).sessionId;
 const [first, duplicate] = await Promise.all([
   Services.api.transact("duplicate", s),
   Services.api.transact("duplicate", s),
@@ -169,7 +215,15 @@ assert.equal(
 assert.equal(
   Core.operation(s, { wc: "B4", operation: { weightPrecision: 50 } })
     .weightPrecision,
-  3,
+  4,
+);
+// Unit comes from the Bag / config; else the project standard (Lượng),
+// never gram.
+assert.equal(Core.operation(s, { wc: "UNKNOWN-WC" }).weightUnit, "lượng");
+assert.equal(
+  Core.operation(s, { wc: "K6-1164031366-0002", weightUnit: "lượng" })
+    .weightUnit,
+  "lượng",
 );
 const wait = Core.waitTimes(
   {
@@ -193,5 +247,5 @@ assert.equal(
 );
 
 console.log(
-  "PASS: scope, permissions, sequential guard, state machine, precision, auth, idempotency, offline, scale failure, persistence; 36 demo fixtures.",
+  "PASS: scope, permissions, sequential guard, state machine, precision, auth, two-layer session checks (credentials / module / locked / device / expiry / worker spoofing), idempotency, offline, scale failure, persistence; 64 demo fixtures.",
 );

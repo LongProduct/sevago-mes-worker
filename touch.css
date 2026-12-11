@@ -175,6 +175,16 @@ button:disabled {
   justify-content: flex-start;
   color: var(--primary);
 }
+/* My Requests: shared execution Back button, same page/toolbar position. */
+.requests-page .toolbar { min-height: 80px; }
+.requests-page .page-copy { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; }
+.requests-page .page-copy .header-back {
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+  flex: 0 0 44px; padding: 0; border-radius: 8px;
+  background: #fff; border: 1px solid #e5e7eb;
+}
+.requests-page .header-back svg { width: 22px; height: 22px; }
+.requests-page .page-copy h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
 .work .toolbar h1 {
   font-size: 24px;
 }
@@ -1106,6 +1116,168 @@ button:disabled {
 .login-form > .btn:not(.login-submit) {
   min-height: 48px;
 }
+/* ============ Two-layer login · shared layout additions ============ */
+.login-step {
+  font-size: 13px;
+  font-weight: 600;
+  color: #07554b;
+  letter-spacing: 0.02em;
+  margin-bottom: -6px;
+}
+/* Authentication form: 56px fields with inline icon actions. */
+.auth-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 4px 0 14px;
+  border: 2px solid #c9d3cf;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.auth-field label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: text;
+}
+.auth-field label span {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.auth-field input {
+  border: 0;
+  outline: 0;
+  padding: 0;
+  height: 26px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--foreground);
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+}
+.auth-field input::placeholder {
+  color: #a1a8a5;
+  font-weight: 400;
+}
+.auth-field:focus-within {
+  border-color: #07554b;
+  box-shadow: 0 0 0 3px var(--ring-focus);
+}
+.auth-field.has-error {
+  border-color: var(--error-strong);
+}
+.auth-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5a55;
+  touch-action: manipulation;
+}
+.auth-icon:active,
+.auth-icon[aria-pressed="true"] {
+  background: #eef3f1;
+  color: #07554b;
+}
+.auth-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.auth-form {
+  gap: 12px;
+}
+.auth-form h1 {
+  font-size: 27px;
+}
+/* Worker Login: authenticated status + system logout on one quiet line. */
+.login-system {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: -2px 0 -4px;
+}
+.login-system > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.login-system > span svg {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+}
+.login-link.btn {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #07554b;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+}
+.login-link.btn svg {
+  width: 18px;
+  height: 18px;
+}
+.login-form:has(.login-system) .login-demo {
+  margin-top: -6px;
+}
+/* Authentication screen + virtual keyboard: the keyboard is a bottom-docked
+   overlay (fixed, bottom 0) and never resizes the 35/65 login layout or the
+   Brand Panel. app.js (fitAuthForm) measures the keyboard and translates the
+   form only by the amount needed to keep the fields and "Đăng nhập" visible. */
+body:has(.auth-screen) #virtual-keyboard {
+  bottom: 0;
+  animation: vk-slide-up 180ms ease-out;
+}
+body:has(.auth-screen) #virtual-keyboard.is-closing {
+  animation: vk-slide-down 160ms ease-in forwards;
+  pointer-events: none;
+}
+.auth-screen .login-form {
+  transition: transform 180ms ease-out;
+}
+@keyframes vk-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes vk-slide-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.auth-screen) #virtual-keyboard,
+  body:has(.auth-screen) #virtual-keyboard.is-closing {
+    animation: none;
+  }
+  .auth-screen .login-form {
+    transition: none;
+  }
+}
+/* Header · Đổi người (list) / icon (execution). */
+.switch-worker.btn {
+  gap: 6px;
+  white-space: nowrap;
+}
+.switch-worker.btn svg {
+  width: 20px;
+  height: 20px;
+}
 @media (min-height: 760px) {
   .numpad-key {
     height: 68px;
@@ -1138,4 +1310,143 @@ button:disabled {
   .login-spinner {
     animation: none;
   }
+}
+/* Worker Login · compact system account icon + popover (top right). */
+.login-screen {
+  position: relative;
+}
+.login-system {
+  min-height: 44px; /* same form height as with the former text button */
+}
+.sys-account {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+}
+.sys-account-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border, #d7dbd6);
+  border-radius: 999px;
+  background: #fff;
+  color: #07554b;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+.sys-account-btn svg {
+  width: 22px;
+  height: 22px;
+}
+@media (hover: hover) {
+  .sys-account-btn:hover {
+    background: #eef5f2;
+  }
+}
+.sys-account-btn:active,
+.sys-account-btn[aria-expanded="true"] {
+  background: #dcece6;
+  border-color: #07554b;
+}
+.sys-account-btn:focus-visible,
+.sys-menu [role="menuitem"]:focus-visible {
+  outline: 3px solid #07554b;
+  outline-offset: 2px;
+}
+.sys-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--border, #d7dbd6);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #0000001f;
+}
+.sys-menu[hidden] {
+  display: none;
+}
+.sys-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.sys-menu [role="menuitem"] svg {
+  width: 20px;
+  height: 20px;
+  color: var(--exec-off, #b93636);
+}
+.sys-menu [role="menuitem"]:active {
+  background: #f1f2f0;
+}
+@media (hover: hover) {
+  .sys-menu [role="menuitem"]:hover {
+    background: #f6f7f5;
+  }
+}
+/* Global Header · worker information = Đổi nhân viên (one button) +
+   divider + system account icon (shared SystemAccountMenu). */
+.topbar .worker-switch.profile {
+  height: 44px;
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.topbar .worker-switch strong {
+  font-weight: 600;
+}
+.topbar .worker-switch small {
+  color: var(--muted);
+}
+.topbar .worker-switch svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #07554b;
+}
+.topbar .worker-switch:active {
+  background: #dcece6;
+  border-color: #07554b;
+}
+.topbar .worker-switch:focus-visible {
+  outline: 3px solid #07554b;
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .topbar .worker-switch:hover {
+    background: transparent;
+  }
+}
+.header-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border, #d7dbd6);
+  flex: none;
+}
+.sys-account--header {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: none;
 }

@@ -57,11 +57,11 @@ Khi submit, guard chạy lại toàn bộ các điều kiện trên. Hệ thốn
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Single IN (Bag Detail, trạng thái IN)   | Nút "Nhận Bag · IN". Nếu chưa quét thì mở Modal quét trước.                                                                          |
 | Batch IN (danh sách)                    | Chỉ chọn được Bag đã quét → modal nhiều Bag                                                                                          |
-| Batch Scan                              | "Nhận IN · n Bag" → modal nhiều Bag                                                                                                  |
+| Smart Scan (11/12/2026)                 | Quét Bag chưa IN → modal, quét tiếp để thêm → "Xác nhận IN (n Bag)" ([SMART_SCAN](SMART_SCAN.md))                                                                                                 |
 | Quick Receive (Bag Detail đang ON)      | Danh sách chờ nhận → "Quét để nhận" → modal. Active Bag và timer giữ nguyên; khoảng dừng ghi theo `operation.receiving.interruption` |
 | HID scanner khi Drawer chờ nhận đang mở | Mở Modal quét chế độ nhận                                                                                                            |
 
-"Từ chối IN" vẫn có trên Bag Detail chỉ đọc (Bag chờ nhận khi đang làm Bag khác). Nút này mở Drawer lý do; sau đó Bag chuyển PENDING như trước.
+"Từ chối IN" vẫn có trên Bag Detail chỉ đọc (Bag chờ nhận khi đang làm Bag khác). **Cập nhật v1.5:** "Từ chối IN" nằm trong modal "Tiếp nhận Bag" (bước chọn lý do trong cùng modal, 14 lý do master data); nút trên Bag Detail là "Tiếp nhận · IN". Xem [WORK_CENTER_CONFIG §10](WORK_CENTER_CONFIG.md).
 
 ## 7. Phần cân được giữ nguyên
 
@@ -81,7 +81,7 @@ Phần cân ngoài IN không đổi: cân sản xuất / OUT, đối soát sau O
 
 1. **Sai lệch phát hiện khi nhận:** IN không còn kiểm đếm / cân. Nếu công nhân thấy thiếu hàng hoặc sai lệch, quy trình chính thức là "Từ chối IN" (PENDING) hay IN rồi báo ở OFF / OUT?
 2. **Trọng lượng đầu vào cho đối soát:** demo dùng TL bàn giao (`previousWeight`) làm mốc. Cần xác nhận đây là nguồn đúng cho đối soát hao hụt sau OFF.
-3. **Từ chối IN** chỉ còn trên Bag Detail chỉ đọc, không còn trong modal tiếp nhận. Có cần đưa nút này vào modal không?
+3. ~~Từ chối IN trong modal~~ — đã đưa vào modal ở v1.5.
 4. **Bag thiếu dữ liệu TL bàn giao:** demo hiển thị "—" và vẫn cho IN. Có cần chặn không?
 5. **Mã nhập dự phòng:** demo coi là đã xác thực, tương đương quét. Có cần MC duyệt trước khi IN không?
 6. Các mục cũ của [BATCH_IN_QUICK_OFF §BA](BATCH_IN_QUICK_OFF.md) về "Bag IN kèm giữ trọng lượng" và "kiểm đếm khi Batch IN" **không còn áp dụng**.

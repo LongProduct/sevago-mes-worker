@@ -1,7 +1,7 @@
 // V6 · Stone declaration & MC weight confirmation at 1024 × 600.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -22,6 +22,7 @@ async function session(code = "NV001") {
   await page.goto(url);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await systemLogin(page);
   await page
     .locator("[name=employee]")
     .fill(code === "NV002" ? "06313" : code === "NV001" ? "06312" : code);
@@ -193,7 +194,7 @@ assert.ok(await page.locator("[data-action=mc-confirm-all]").isDisabled());
 await A(page, "mc-close");
 await patch(
   page,
-  `const x=s.mcBatches.at(-1);x.receiverId="06312";x.rows[0].outWeight=12.1234;`,
+  `const x=s.mcBatches.at(-1);x.receiverId="06312";x.rows[0].outWeight=12.12345;`,
 );
 await openRow(page, "381746439");
 await A(page, "mc-weigh");

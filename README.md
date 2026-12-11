@@ -1,6 +1,20 @@
+> **Portable v1.8 — ảnh sản phẩm Demo local:** Wax mặc định có ảnh sáp; B4 có nhẫn, mặt dây, bông tai và vòng tay. Ảnh vuông/ngang/dọc, nhiều ảnh, ca thiếu/lỗi; dùng offline và không ghi đè ảnh MES. [Ca kiểm thử và nguồn ảnh](docs/DEMO_PRODUCT_PHOTOS.md).
+
+> Layout ảnh kế thừa **v1.7**: ảnh sản phẩm tự giãn theo phần trống của Bag Detail; thiếu ảnh giữ placeholder gọn. Có fullscreen gallery và zoom/pinch; dữ liệu MES / Timer giữ nguyên. [Chi tiết và kiểm thử](docs/ADAPTIVE_PRODUCT_IMAGE.md).
+
+> Dữ liệu mới: phiên Demo mới mặc định **Wax setting · WC-0006 · Xưởng Wax - Resin · Sáp 1**, gồm đúng 11 mã Bag MES. Phiên đã lưu giữ nguyên trạm / trạng thái / Timer. B4 và các WC khác vẫn chọn được trong cấu hình Demo. Xem [nguồn dữ liệu và giới hạn](docs/MES_BAG_DATA.md).
+
 # SEVAGO Worker Execution App
 
-**V7:** đăng nhập Kiosk bằng mã nhân viên trên bàn phím số tích hợp — **06312** / 05679 / 00887 ([LOGIN_V7](docs/LOGIN_V7.md)) → Chế độ thử → *Ca 20 Bag · MC bàn giao 3 đợt*. Chạm Bag chưa nhận / chưa làm → quét mã Bag vật lý → tự mở Bag. [Chi tiết](docs/SCAN_FIRST_V7.md).
+**Đăng nhập 2 lớp:** tài khoản hệ thống **worker.demo / 123456** → mã nhân viên trên bàn phím số — **06312** / 05679 / 00887. Đổi người không cần nhập lại mật khẩu ([LOGIN_V7](docs/LOGIN_V7.md)) → Chế độ thử → *Ca 20 Bag · MC bàn giao 3 đợt*. Chạm Bag chưa nhận / chưa làm → quét mã Bag vật lý → tự mở Bag. [Chi tiết](docs/SCAN_FIRST_V7.md).
+
+**Work Center theo cấu hình (v1.5):** Chế độ thử → *Cấu hình Kiosk / WC mẫu* → chọn trạm (B4 · Gia công, WC-0006 · Wax setting, WC-0137 · Stone check, WC-M01 · Đúc máy) → đăng nhập lại 06312. IN / Từ chối IN / OUT / máy / SETUP đổi theo cấu hình Work Center; Bag Wax setting thật K6F-F1821736-01935. Mã MC giám sát demo: MC-021, MC-034 ([WORK_CENTER_CONFIG](docs/WORK_CENTER_CONFIG.md)).
+
+**Smart Scan (v1.7):** một Scanner, không chọn chế độ. Quét Bag chưa IN mở giao diện tiếp nhận; quét tiếp để thêm Bag, bỏ Bag, rồi "Xác nhận IN (n Bag)". Quét Bag đã IN mở thẳng Execution Detail. Khi đang làm Bag A, quét Bag mới thì IN xong quay lại Bag A, timer không đổi ([SMART_SCAN](docs/SMART_SCAN.md)). Không có máy quét: popup Quét mã Bag có lưới **Mô phỏng Scanner (Demo)** gồm các Bag chờ nhận thật trong Mock Data, kèm nút "Quét tất cả Bag mẫu" (chỉ có trong Demo Mode).
+
+**UI đồng bộ (11/12/2026):** Bag Detail có "Thông tin Bag" ở header sản phẩm, còn Hướng dẫn kỹ thuật là icon ở header Gia công ([EXECUTION_V6](docs/EXECUTION_V6.md)). Trang Yêu cầu của tôi dùng Global Header và System Footer của Home ([MY_REQUESTS_UI](docs/MY_REQUESTS_UI.md)).
+
+**Đơn vị trọng lượng (11/12/2026):** mọi trọng lượng Bag / nguyên liệu hiển thị bằng **Lượng**, 4 số lẻ, `1,250.0000 Lượng`, 0 → `0.0000`, thiếu → `—`, qua Shared Weight Formatter `Sevago.Format` ([WEIGHT_UNIT](docs/WEIGHT_UNIT.md)).
 
 Receiving / PAUSE: 06312 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). IN rút gọn: quét mã Bag → xác nhận IN, không cân / nhập liệu ([SIMPLIFIED_IN](docs/SIMPLIFIED_IN.md)). Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
 
@@ -28,9 +42,9 @@ Mở http://127.0.0.1:4173. Hoặc tải và mở `exports/SEVAGO-Worker-Executi
 
 ## Đăng nhập và thử một vòng
 
-- Tài khoản mẫu **NV001** hoặc **06312**, mật khẩu **123456**. Chạm ô nhập để mở bàn phím ảo. Quét thẻ mẫu `CARD-NV001` cũng được hỗ trợ.
-- Xác nhận vị trí cố định **XSX · Line 01 · B4 · Seat 08 · M-1233**. Vào thẳng danh sách 30 Bag của NV001 (36 Bag trong registry).
-- Chạm bất kỳ vùng phù hợp trên dòng **381746438** → nhận IN (3 chiếc, 12.500 g) → ON → thử PAUSE/RESUME → OFF (đạt + lỗi = số lượng nhận) → Cân Bag: TARE → Đọc cân → Lưu cân đầu ra → OUT → trở về danh sách.
+- Bước 1: tài khoản hệ thống **worker.demo**, mật khẩu **123456** (bàn phím ảo QWERTY). Bước 2: mã nhân viên **06312** trên bàn phím số.
+- Vào thẳng danh sách 30 Bag của 06312 tại **XSX · Line 01 · B4 · Seat 08 · M-1233** (64 Bag trong registry; 05679 và 00887 có danh sách riêng 16 / 12 Bag).
+- Chạm bất kỳ vùng phù hợp trên dòng **381746438** → nhận IN (3 chiếc, 12.5000 Lượng) → ON → thử PAUSE/RESUME → OFF (đạt + lỗi = số lượng nhận) → Cân Bag: TARE → Đọc cân → Lưu cân đầu ra → OUT → trở về danh sách.
 - Cân không tự OUT; quét mã không tự IN / ON. Bag OUT mở chỉ xem.
 - Đổi trả / cấp nguyên liệu / Solder: chọn catalog, lượng, lý do → gửi yêu cầu. Trong chi tiết yêu cầu có khu vực **mô phỏng phản hồi**: tiếp nhận → hoàn tất xử lý → công nhân xác nhận đã nhận nếu có quyền.
 - Phát sinh có checkbox cần dừng Bag → PENDING. Hoàn tất phản hồi đưa về PAUSE nếu trước đó ON; công nhân bấm tiếp tục riêng.

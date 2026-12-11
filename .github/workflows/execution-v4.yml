@@ -46,6 +46,10 @@ jobs:
             sleep 1
           done
           node tests/core.mjs
+          node tests/mes-data-core.mjs
+          node tests/mes-data.mjs
+          node tests/adaptive-image.mjs
+          node tests/demo-product-photos.mjs
           node tests/receiving-pause-core.mjs
           node tests/receiving-pause.mjs
           SHOT_DIR=/tmp node tests/list-compact.mjs
@@ -56,10 +60,19 @@ jobs:
           SHOT_DIR=/tmp node tests/pause-center.mjs
           SHOT_DIR=/tmp node tests/bag-info.mjs
           SHOT_DIR=/tmp node tests/login-scan.mjs
+          SHOT_DIR=/tmp node tests/worker-switch.mjs
+          node tests/work-center.mjs
+          node tests/auth-keyboard.mjs
+          node tests/system-menu.mjs
+          node tests/header-worker.mjs
+          node tests/smart-scan.mjs
+          node tests/demo-scanner.mjs
+          node tests/my-requests.mjs
+          node tests/weight-unit.mjs
           # Portable build: test the exported app itself over file:// (offline).
           python3 scripts/build_portable.py
           APP_URL="file://$PWD/exports/SEVAGO-Worker-Portable/app/index.html" node tests/portable.mjs
-          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.3.html" node tests/portable.mjs
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.8.html" node tests/portable.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,5 +80,6 @@ jobs:
           path: |
             /tmp/sevago-v4-*
             /tmp/sevago-list-*
+            /tmp/adaptive-*
             /tmp/receiving-pause-*
           retention-days: 7

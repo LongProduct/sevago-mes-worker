@@ -1,7 +1,13 @@
 // Animated Execution Stepper + semantic Action Bar (1024 × 600).
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import {
+  openRow,
+  openIncomingList,
+  hidScan,
+  systemLogin,
+  runAction,
+} from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -150,6 +156,7 @@ const rgb = {
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -270,7 +277,7 @@ assert.deepEqual(
 );
 // Motion toggle (UI preference) never touches timers or state.
 const before = await bag();
-await A("account");
+await runAction(page, "account");
 await page.locator("[data-action=motion-toggle]").uncheck();
 await A("close");
 assert.equal(await page.evaluate(() => document.body.dataset.motion), "off");
@@ -279,7 +286,7 @@ assert.equal((await stepper()).bg.ON, "rgb(7, 85, 75)", "state colour kept");
 const after = await bag();
 assert.equal(after.state, before.state);
 assert.equal(after.runSince, before.runSince);
-await A("account");
+await runAction(page, "account");
 await page.locator("[data-action=motion-toggle]").check();
 await A("close");
 assert.deepEqual((await stepper()).moving, ["ON"]);

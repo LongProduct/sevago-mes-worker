@@ -13,10 +13,8 @@ Sevago.Receiving = (() => {
     const op = Sevago.Core.operation(s, b);
     return { precision: op.weightPrecision, unit: op.weightUnit };
   }
-  const format = (value, p) =>
-    value === null || value === undefined || value === ""
-      ? "—"
-      : Number(value).toFixed(p.precision);
+  // Shared Weight Formatter (Lượng, 4 decimals).
+  const format = (value, p) => Sevago.Format.weightNumber(value, p.unit);
   // The only checks needed to confirm IN.
   function check(s, b) {
     const messages = [];

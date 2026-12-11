@@ -1,7 +1,7 @@
 // Bag Information Drawer — continuous, read-only layout (1024 × 600).
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -24,6 +24,7 @@ const S = () =>
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -115,7 +116,7 @@ const r = await page.evaluate(() => {
       (s) => s.hidden || s.getBoundingClientRect().height === 0,
     ).length,
     controls: body.querySelectorAll(
-      "button, details, summary, [role=tab], [aria-expanded], input, select, textarea, form",
+      'button:not([data-action="product-image"]), details, summary, [role=tab], [aria-expanded], input, select, textarea, form',
     ).length,
     nav: d.querySelectorAll(
       ".drawer-section-links, [data-action=drawer-section]",
@@ -172,14 +173,12 @@ for (const t of [
   "Hàm lượng",
   "Màu nguyên liệu",
   "Loại Bag",
-  "Mã Item cũ",
-  "Nhóm Bag",
   "381746438",
-  "B4 · Gia công",
+  "Gia công · B4",
   "3 chiếc",
-  "12.500 g",
+  "12.5000 Lượng",
   "AU-18K-Y",
-  "0.25 g",
+  "0.2500 Lượng",
   "Hướng dẫn mẫu",
   "Số mã đá",
   "BOM đá / chiếc",
@@ -188,7 +187,7 @@ for (const t of [
   "Gia công",
   "Tạm dừng / Pending",
   "Bắt đầu gia công · ON",
-  "12.410 g",
+  "12.4100 Lượng",
   "Nhập tay có lý do",
   "Cân bảo trì",
   "Dữ liệu cân MC",

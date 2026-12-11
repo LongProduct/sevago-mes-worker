@@ -1,7 +1,7 @@
 // V6 · Contextual header (list / execution variants) and focus workspace at 1024 × 600.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -40,6 +40,7 @@ const click = async (a) => {
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -145,11 +146,14 @@ for (const phase of [
       (e) => e.dataset.executionTimer,
     );
     const big = info.querySelector(".execution-timer");
-    const tools = [...h.querySelectorAll("button,a")].map((b) => [
-      b.dataset.action,
-      b.getBoundingClientRect().height,
-      b.getBoundingClientRect().width,
-    ]);
+    // Visible targets only (the system menu popover is closed).
+    const tools = [...h.querySelectorAll("button,a")]
+      .filter((b) => b.getClientRects().length)
+      .map((b) => [
+        b.dataset.action,
+        b.getBoundingClientRect().height,
+        b.getBoundingClientRect().width,
+      ]);
     return {
       variant: h.dataset.variant,
       header: rect(".topbar").height,
@@ -166,6 +170,14 @@ for (const phase of [
       surfaceScroll: surface.scrollHeight - surface.clientHeight,
       image: rect(".product-image").width,
       text: document.querySelector(".execution-surface").innerText,
+      guide: document.querySelectorAll(
+        ".operation-heading [data-action=guide][aria-label='Hướng dẫn kỹ thuật']",
+      ).length,
+      info: document.querySelectorAll(".product-head [data-action=info]")
+        .length,
+      heads: [".product-head", ".operation-heading"].map((s) =>
+        Math.round(document.querySelector(s).getBoundingClientRect().height),
+      ),
       timers,
       bigType: big?.dataset.executionTimer || null,
       bigSize: big ? parseFloat(getComputedStyle(big).fontSize) : 0,
@@ -194,13 +206,10 @@ for (const phase of [
   assert.ok(r.image >= 112, L + "image " + r.image);
   for (const f of [
     "Mã MO",
-    "Mã Item cũ",
-    "Nhóm Bag",
     "Hàm lượng",
     "Màu nguyên liệu",
     "Loại Bag",
     "R_481983",
-    "Hướng dẫn",
     "Thông tin Bag",
     "WC B4",
     "Seat 08",
@@ -208,6 +217,12 @@ for (const phase of [
     "XSX · Line 01",
   ])
     assert.ok(r.text.includes(f), L + "field " + f);
+  assert.equal(r.guide, 1, L + "guide icon in Gia công header");
+  assert.equal(r.info, 1, L + "Thông tin Bag in product header");
+  assert.ok(
+    r.heads.every((h) => h >= 44 && h <= 64),
+    L + "panel headers " + r.heads,
+  );
   assert.ok(
     /Số lượng|SL bàn giao/.test(r.text) &&
       /Trọng lượng IN|TL OUT trước/.test(r.text),
@@ -262,11 +277,54 @@ const pi = await page.evaluate(() => {
   return {
     title: col.querySelector(".product-head h2")?.innerText,
     item: col.querySelector(".product-head .product-item")?.innerText,
-    guideBtn: col
-      .querySelector(".product-head [data-action=guide]")
-      ?.getBoundingClientRect().height,
+    guideBtn: (() => {
+      const g = document.querySelector(
+        ".execution-information .operation-heading [data-action=guide]",
+      );
+      if (!g) return null;
+      const r = g.getBoundingClientRect(),
+        cs = getComputedStyle(g),
+        svg = g.querySelector("svg").getBoundingClientRect();
+      return {
+        w: r.width,
+        h: r.height,
+        text: g.innerText.trim(),
+        svgs: g.querySelectorAll("svg").length,
+        icon: svg.width,
+        label: g.getAttribute("aria-label"),
+        title: g.getAttribute("title"),
+        radius: cs.borderRadius,
+        bg: cs.backgroundColor,
+        color: cs.color,
+        headTop: g
+          .closest(".operation-heading")
+          .querySelector("h2")
+          .getBoundingClientRect().top,
+        top: r.top,
+      };
+    })(),
+    guideInProduct: col.querySelectorAll("[data-action=guide]").length,
+    infoBtn: (() => {
+      const i = col.querySelector(".product-head > [data-action=info]");
+      return (
+        i && {
+          text: i.innerText.trim(),
+          h: i.getBoundingClientRect().height,
+          chevron: i.querySelectorAll("svg").length,
+          primary: i.classList.contains("primary"),
+        }
+      );
+    })(),
+    infoInMetrics: col.querySelectorAll(".bag-metrics [data-action=info]")
+      .length,
+    metricCols: getComputedStyle(
+      col.querySelector(".bag-metrics"),
+    ).gridTemplateColumns.split(" ").length,
     guideCard: document.querySelectorAll(".product-guide").length,
-    grow: [...col.children].map((c) => getComputedStyle(c).flexGrow),
+    grow: [...col.children]
+      .filter((c) => !c.classList.contains("product-main"))
+      .map((c) => getComputedStyle(c).flexGrow),
+    imageGrow: getComputedStyle(col.querySelector(".product-main")).flexGrow,
     specs: col.querySelector(".tech-specs")?.innerText || "",
     metric: parseFloat(
       getComputedStyle(col.querySelector(".bag-metrics dd")).fontSize,
@@ -275,12 +333,33 @@ const pi = await page.evaluate(() => {
   };
 });
 assert.equal(pi.item, "R_481983-Y-W-16");
-assert.ok(pi.title && pi.guideBtn >= 44, "title + 44px guide button");
+assert.ok(pi.title, "product title");
+assert.deepEqual(
+  pi.infoBtn,
+  { text: "Thông tin Bag", h: 44, chevron: 1, primary: false },
+  "Thông tin Bag in product header (outline + chevron)",
+);
+assert.equal(pi.infoInMetrics, 0, "no Thông tin Bag beside SL / TL");
+assert.equal(pi.metricCols, 2, "SL / TL share the metrics row");
+assert.equal(pi.guideInProduct, 0, "guide moved out of the product header");
+const g = pi.guideBtn;
+assert.ok(g, "guide icon in Gia công header");
+assert.ok(g.w === 44 && g.h === 44, "guide 44×44 " + g.w + "×" + g.h);
+assert.equal(g.text, "", "icon-only guide");
+assert.equal(g.svgs, 1, "book icon only, no chevron");
+assert.ok(g.icon >= 20 && g.icon <= 24, "guide icon size " + g.icon);
+assert.equal(g.label, "Hướng dẫn kỹ thuật");
+assert.equal(g.title, "Hướng dẫn kỹ thuật");
+assert.equal(g.radius, "8px");
+assert.equal(g.bg, "rgb(255, 255, 255)");
+assert.equal(g.color, "rgb(7, 85, 75)");
+assert.ok(Math.abs(g.top - g.headTop) < 24, "guide on the Gia công title row");
 assert.equal(pi.guideCard, 0, "large guide card removed");
 assert.ok(
   pi.grow.every((g) => g === "0"),
-  "no group stretched with flex: 1",
+  "metadata / metrics / specifications keep content height",
 );
+assert.equal(pi.imageGrow, "1", "valid Demo image gets the remaining space");
 assert.match(pi.specs, /Số mã đá\s*3/);
 assert.match(pi.specs, /BOM đá \/ chiếc\s*38 viên/);
 assert.doesNotMatch(
@@ -289,7 +368,7 @@ assert.doesNotMatch(
   "no data → spec hidden",
 );
 assert.ok(pi.metric >= 28 && pi.metric <= 36, "metric font " + pi.metric);
-assert.match(pi.weight, /^12\.500\s*g$/, "MES precision kept");
+assert.match(pi.weight, /^12\.5000\s*Lượng$/, "MES precision kept");
 await click("guide");
 assert.match(
   await page.locator("#dialog.execution-drawer").innerText(),

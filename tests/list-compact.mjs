@@ -1,7 +1,7 @@
 // Compact Bag list (1024 × 600 touchscreen): density, independent scroll, toolbar actions, 30/60/100 Bags.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -26,6 +26,7 @@ const near = (a, b, msg) =>
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -273,9 +274,11 @@ await page.locator("[data-action=clear-search]").click();
 await page.locator("body").click({ position: { x: 600, y: 590 } });
 await page.keyboard.type("381746438", { delay: 5 });
 await page.keyboard.press("Enter");
-assert.equal(await page.locator("h1").innerText(), "Bag 381746438");
-await page.locator("[data-action=back]").first().click();
-assert.equal(await page.locator("#bag-search").inputValue(), "381746438");
+// Smart Scan: Bag chưa IN → Receiving Interface (never auto IN).
+await page.locator("#dialog[data-drawer=batch-in][open]").waitFor();
+assert.equal(await page.locator("#dialog .rc-code").innerText(), "381746438");
+assert.equal(await stateOf("381746438"), "in", "scan never IN");
+await page.locator("#dialog [data-action=bi-close]").click();
 // Virtual keyboard OK commits the same lookup.
 await page.locator("[data-action=clear-search]").click();
 await page.locator("[data-action=search-keyboard]").click();

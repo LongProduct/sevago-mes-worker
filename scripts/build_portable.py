@@ -11,9 +11,9 @@ icons and in-browser mock adapters, so it runs from file:// with no web server
 and no Python/Node runtime on the target machine. Launchers only open a browser.
 """
 from pathlib import Path
-import datetime, html, os, re, shutil, stat, subprocess, zipfile
+import base64, datetime, html, os, re, shutil, stat, subprocess, zipfile
 
-VERSION = "1.3"
+VERSION = "1.8"
 ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "exports"
 NAME = "SEVAGO-Worker-Portable"
@@ -39,6 +39,8 @@ source = (ROOT / "index.html").read_text()
 # Runtime files = exactly what index.html references (+ font licence).
 refs = re.findall(r'(?:href|src)="([^"?#:]+\.(?:css|js))(?:\?[^"]*)?"', source)
 runtime = sorted(set(refs)) + ["assets/OFL-BeVietnamPro.txt"]
+product_assets = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "assets/products").rglob("*") if p.is_file())
+runtime += product_assets
 for f in runtime:
     if not (ROOT / f).is_file():
         raise SystemExit(f"Missing runtime file: {f}")
@@ -192,9 +194,14 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Kiosk: start-linux.sh --kiosk / start-windows.bat --kiosk (thoát bằng Alt+F4).
 
 6. DÙNG DỮ LIỆU DEMO
-- Đăng nhập (Kiosk): chạm các số trên bàn phím số bên phải để nhập MÃ NHÂN VIÊN
-  (giữ nguyên số 0 đầu mã) → bấm "Đăng nhập". Không có mật khẩu.
-  Mã demo: 06312 (Thiên Bụt), 05679 (Mai Phương), 00887 (Trần Thị Trang).
+- Bước 1 · Đăng nhập hệ thống: tài khoản worker.demo, mật khẩu 123456
+  (chạm ô nhập hoặc icon bàn phím để mở bàn phím ảo; mật khẩu luôn được che).
+- Bước 2 · Đăng nhập nhân viên: chạm bàn phím số để nhập MÃ NHÂN VIÊN
+  (giữ nguyên số 0 đầu mã) → "Đăng nhập".
+  Mã demo: 06312 (Thiên Bụt), 05679 (Mai Phương · 16 Bag), 00887 (Trần Thị Trang · 12 Bag).
+- Đổi nhân viên: nút "Đổi người" trên header (hoặc icon trên màn Bag) → người mới
+  tự nhập mã của mình. Không cần nhập lại mật khẩu hệ thống. Bag và Timer giữ nguyên.
+- Menu nhân viên: Đổi nhân viên · Đổi ca · Khóa màn hình · Đăng xuất hệ thống.
   Thử lỗi: 04410 (đã ngừng hoạt động), 09999 (không có quyền tại trạm).
   Phím "Xóa" xóa toàn bộ, phím ⌫ xóa một số. Có thể gõ bằng bàn phím vật lý + Enter.
 - QUÉT TRƯỚC KHI LÀM (Scan-first): chạm Bag chưa nhận / chưa bắt đầu sẽ mở cửa sổ
@@ -210,8 +217,15 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Scanner giả lập: trong cửa sổ "Quét mã Bag" có các nút "Mô phỏng Scanner (Demo)"
   (đúng Bag, Bag khác, Bag công nhân khác, Bag sai công đoạn, mã không tồn tại).
   Máy quét USB dạng bàn phím (HID) dùng được trực tiếp: quét khi không cần chạm ô nhập nào.
-- Nhận Bag (IN): quét mã Bag → kiểm tra thông tin bàn giao (chỉ xem) → "Xác nhận IN".
-  Khi IN không cân và không nhập số lượng / trọng lượng.
+- Nhận Bag (IN): quét mã Bag → "Tiếp nhận · IN" → kiểm tra thông tin bàn giao (chỉ xem)
+  → "Xác nhận IN". Khi IN không cân và không nhập số lượng / trọng lượng.
+  "Từ chối IN" nằm trong cùng cửa sổ: chọn 1 lý do (tìm kiếm / lọc nhóm) → "Xác nhận từ chối".
+- Trạm / Work Center demo: Chế độ thử → "Cấu hình Kiosk / WC mẫu" → chọn trạm
+  (B4 · Gia công, WC-0006 · Wax setting, WC-0137 · Stone check, WC-M01 · Đúc máy (Demo))
+  → Lưu → đăng nhập lại 06312. Mỗi trạm có cấu hình IN / OUT riêng:
+  · Wax setting: OUT không cân, cần quét mã MC giám sát (demo: MC-021 hoặc MC-034).
+  · Stone check: IN dùng trọng lượng do MC ghi nhận; OUT cần dữ liệu cân MC.
+  · Đúc máy (Demo): có máy M-2201, yêu cầu SETUP trước ON.
 - Cân giả lập (cân sản xuất / OUT / MC): trong form cân nhập "Giá trị đặt lên cân (mô phỏng)" → TARE → Đọc cân.
 - Dữ liệu thử được lưu trong trình duyệt (Local Storage) và còn lại khi tải lại
   hoặc khởi động lại trình duyệt, miễn là mở cùng trình duyệt và cùng thư mục.
@@ -280,6 +294,12 @@ def inline_style(m):
 
 def inline_script(m):
     code = (APP / m.group(1)).read_text()
+    # Keep the folder build relative; embed local demo pictures in the single
+    # HTML so it remains self-contained when copied without its assets folder.
+    for rel in product_assets:
+        if rel.endswith((".webp", ".jpg", ".jpeg")) and rel in code:
+            mime = "image/webp" if rel.endswith(".webp") else "image/jpeg"
+            code = code.replace(rel, "data:" + mime + ";base64," + base64.b64encode((APP / rel).read_bytes()).decode())
     assert "</script" not in code.lower()
     return "<script>\n" + code + "\n</script>"
 
@@ -288,7 +308,10 @@ single = re.sub(r'<link\s+rel="stylesheet"\s+href="([^"]+)"\s*/?>', inline_style
 single = re.sub(r'<script src="([^"]+)"></script>', inline_script, single)
 single = single.replace(
     "</body>",
-    '<template id="embedded-font-license">'
+    '<template id="demo-photo-attributions">'
+    + html.escape((APP / "assets/products/SOURCES.md").read_text())
+    + "</template>\n"
+    + '<template id="embedded-font-license">'
     + html.escape((APP / "assets/OFL-BeVietnamPro.txt").read_text())
     + "</template>\n</body>",
 )

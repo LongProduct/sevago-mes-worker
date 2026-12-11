@@ -38,8 +38,9 @@ Sevago.Mc = (() => {
     if (b.state !== "off") return "Bag chưa ở trạng thái Chờ OUT.";
     if (b.blockingRequest) return "Bag còn yêu cầu chặn chưa xử lý.";
     const op = Sevago.Core.operation(s, b);
-    if (x.unit !== op.weightUnit)
-      return `Đơn vị MC (${x.unit}) khác công đoạn (${op.weightUnit}).`;
+    const F = Sevago.Format;
+    if (F.weightUnitKey(x.unit) !== F.weightUnitKey(op.weightUnit))
+      return `Đơn vị MC (${F.unitLabel(x.unit)}) khác công đoạn (${F.unitLabel(op.weightUnit)}).`;
     for (const k of ["inWeight", "outWeight", "finishedWeight", "lossWeight"]) {
       const v = r[k];
       if (!Number.isFinite(v)) return `Thiếu ${k}.`;
@@ -59,7 +60,9 @@ Sevago.Mc = (() => {
     const sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
     return {
       bags: rows.length,
-      weight: sum("outWeight"),
+      // Missing values are not summed as 0 (→ "—").
+      weight: Sevago.Format.sumWeights(rows.map((r) => [r.outWeight, x.unit]))
+        .value,
       qty: sum("finishedQty"),
       pending: rows.filter((r) => r.status !== "confirmed").length,
     };
@@ -67,7 +70,8 @@ Sevago.Mc = (() => {
   function render(c) {
     const { s, x, batches, esc, icon, btn, time, can, busy } = c,
       t = totals(x),
-      fmt = (v) => Number(v).toFixed(x.precision),
+      // Shared Weight Formatter: Lượng, 4 decimals, "—" when missing.
+      fmt = (v) => Sevago.Format.weightNumber(v, x.unit),
       batchError = validateBatch(s, x);
     const status = (r, err) =>
       r.status === "confirmed"
@@ -90,7 +94,7 @@ Sevago.Mc = (() => {
       batches.length > 1
         ? `<div class="mc-batches" role="tablist">${batches.map((b) => `<button type="button" role="tab" class="sd-chip" data-action="mc-batch" data-id="${esc(b.id)}" aria-pressed="${b.id === x.id}">${esc(b.mcId)} · ${time(b.sentAt)} · ${totals(b).pending} chờ</button>`).join("")}</div>`
         : "";
-    return `<div class="mc">${tabs}<dl class="mc-summary"><div><dt>Tổng số Bag</dt><dd>${t.bags}</dd></div><div><dt>Tổng trọng lượng</dt><dd>${fmt(t.weight)} <small>${esc(x.unit)}</small></dd></div><div><dt>Tổng SL thành phẩm</dt><dd>${t.qty} <small>chiếc</small></dd></div><div><dt>Chờ xác nhận</dt><dd data-mc-pending>${t.pending}</dd></div></dl><dl class="mc-people"><div><dt>MC gửi dữ liệu</dt><dd>${esc(x.mcName)} · ${esc(x.mcId)} · ${time(x.sentAt)}</dd></div><div><dt>Công nhân đang thao tác</dt><dd>${esc(c.operatorName)}</dd></div><div><dt>Công nhân nhận dữ liệu</dt><dd${batchError ? ' class="warning-text"' : ""}>${esc(workerName(x.receiverId))}</dd></div></dl>${batchError ? `<p class="mc-batch-error" role="alert">${esc(batchError)}</p>` : ""}<div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Mã Bag</th><th>TL IN</th><th>Tổng TL OUT</th><th>TL thành phẩm</th><th>SL thành phẩm</th><th>TL hao hụt</th><th>Trạng thái</th><th aria-label="Thao tác"></th></tr></thead><tbody>${rows}</tbody></table></div>${!can("mcConfirmAll") ? '<p class="sub">Bạn chỉ có quyền xác nhận từng Bag.</p>' : ""}</div>`;
+    return `<div class="mc">${tabs}<dl class="mc-summary"><div><dt>Tổng số Bag</dt><dd>${t.bags}</dd></div><div><dt>Tổng trọng lượng</dt><dd>${Sevago.Format.weightHtml(t.weight, x.unit)}</dd></div><div><dt>Tổng SL thành phẩm</dt><dd>${t.qty} <small>chiếc</small></dd></div><div><dt>Chờ xác nhận</dt><dd data-mc-pending>${t.pending}</dd></div></dl><dl class="mc-people"><div><dt>MC gửi dữ liệu</dt><dd>${esc(x.mcName)} · ${esc(x.mcId)} · ${time(x.sentAt)}</dd></div><div><dt>Công nhân đang thao tác</dt><dd>${esc(c.operatorName)}</dd></div><div><dt>Công nhân nhận dữ liệu</dt><dd${batchError ? ' class="warning-text"' : ""}>${esc(workerName(x.receiverId))}</dd></div></dl>${batchError ? `<p class="mc-batch-error" role="alert">${esc(batchError)}</p>` : ""}<div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Mã Bag</th><th>TL IN</th><th>Tổng TL OUT</th><th>TL thành phẩm</th><th>SL thành phẩm</th><th>TL hao hụt</th><th>Trạng thái</th><th aria-label="Thao tác"></th></tr></thead><tbody>${rows}</tbody></table></div>${!can("mcConfirmAll") ? '<p class="sub">Bạn chỉ có quyền xác nhận từng Bag.</p>' : ""}</div>`;
   }
   return {
     pending,

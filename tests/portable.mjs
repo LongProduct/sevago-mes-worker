@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium",
   url = process.env.APP_URL;
@@ -56,6 +56,7 @@ const boot = await page.evaluate(() => ({
     "Services",
     "Keyboard",
     "Execution",
+    "ProductImages",
     "Receiving",
     "Pause",
     "BusinessActions",
@@ -76,6 +77,7 @@ assert.ok(
   await page.evaluate(() => document.fonts.check('16px "Be Vietnam Pro"')),
   "embedded font available offline",
 );
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -102,6 +104,19 @@ assert.equal(
   "function",
   "fullscreen API available",
 );
+// Two-layer login offline: Đổi nhân viên → 05679 (own 16 Bags) → back.
+await page.keyboard.press("Escape").catch(() => {});
+await page.locator("[data-action=switch]").first().click();
+await page.locator("#employee-code").waitFor();
+assert.equal(await page.locator("#employee-code").inputValue(), "");
+await page.locator("[name=employee]").fill("05679");
+await page.locator(".login-form button[type=submit]").click();
+await page.locator("#bag-rows").waitFor();
+assert.equal(await page.locator("tbody tr[data-id]").count(), 16);
+await page.locator("[data-action=switch]").first().click();
+await page.locator("[name=employee]").fill("06312");
+await page.locator(".login-form button[type=submit]").click();
+await page.locator("#bag-rows").waitFor();
 // Footer shows persistent storage (no "Chỉ lưu phiên" fallback).
 assert.doesNotMatch(await page.locator(".footer").innerText(), /Chỉ lưu phiên/);
 await ctx.close();
@@ -118,6 +133,7 @@ assert.equal(
 );
 // Reset demo restores sample data.
 if (await page.locator("[name=employee]").count()) {
+  await systemLogin(page);
   await page.locator("[name=employee]").fill("06312");
   await page.locator("button[type=submit]").click();
   await page.locator("#bag-rows").waitFor();
@@ -138,5 +154,5 @@ fs.rmSync(profile, { recursive: true, force: true });
 assert.deepEqual(network, [], "no network requests");
 assert.deepEqual(errors, []);
 console.log(
-  `PASS portable ${engine}: file:// offline boot, 14 modules, embedded font, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
+  `PASS portable ${engine}: file:// offline boot, 15 modules, embedded font, two-layer login + Đổi nhân viên, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
 );

@@ -1641,18 +1641,22 @@
   }
 }
 
-/* ===================== Product Information V6.2 ===================== */
-/* Content-height groups separated by light dividers; nothing stretches to fill. */
+/* ===================== Adaptive Product Information ===================== */
+/* The left panel owns its remaining height; only decoded product photos grow.
+   Short panels put the compact photo beside metadata. Tall panels give the
+   photo a flexible, full-width track below metadata. No viewport scaling. */
 .exec-v6 .execution-product.product-v62 {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
   min-height: 0;
+  overflow: auto;
+  container: product-panel / size;
 }
 .product-v62 > * {
   flex: 0 0 auto;
-  height: auto;
+  min-width: 0;
 }
 .product-head {
   display: flex;
@@ -1669,54 +1673,181 @@
 .product-head .product-item {
   margin-top: 2px;
   font-size: 14px;
+  line-height: 1.3;
   color: var(--execution-small-text, var(--muted));
   font-variant-numeric: tabular-nums;
 }
-.exec-v6 .product-head .guide-button {
+/* Bag Detail actions: "Thông tin Bag" sits in the product header (secondary
+   outline), technical guide is a 44px icon-only button in the operation header. */
+.exec-v6 .product-head .bag-info-button {
   flex-shrink: 0;
   height: 44px;
   min-height: 44px;
   padding: 0 10px 0 12px;
-  gap: 8px;
+  gap: 6px;
   font-size: 15px;
 }
-.exec-v6 .product-head .guide-button svg {
-  width: 20px;
-  height: 20px;
-}
-.exec-v6 .product-head .guide-button svg:last-child {
+.exec-v6 .product-head .bag-info-button svg {
   width: 16px;
   height: 16px;
 }
+.exec-v6 .operation-heading .guide-button.btn.icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: #07554b;
+}
+.exec-v6 .operation-heading .guide-button.btn.icon svg {
+  width: 22px;
+  height: 22px;
+}
+.exec-v6 .operation-heading .guide-button + .more-button {
+  margin-left: 0;
+}
 .product-main {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-areas: "image attrs";
   align-items: start;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
-.exec-v6 .product-v62 .product-image {
+.product-main.has-valid-image {
+  flex: 1 1 0;
+  min-height: 80px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(48px, 1fr);
+  grid-template-areas: "attrs" "image";
+  align-items: stretch;
+}
+.product-main.has-valid-image:has(.product-attrs[hidden]) {
+  grid-template-rows: minmax(48px, 1fr);
+  grid-template-areas: "image";
+}
+.image-slot {
+  grid-area: image;
+  min-width: 0;
+  min-height: 48px;
   position: relative;
-  width: 140px;
-  height: 140px;
-  padding: 10px;
 }
-.exec-v6 .product-v62 .product-image img {
+.product-photo-label {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 68px);
+  padding: 2px 5px;
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bag-info-media {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.bag-info-media .image-slot {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 80px;
+}
+.bag-info-media .product-image {
+  position: relative;
+  width: 112px;
+  height: 80px;
+  padding: 4px;
+  background: var(--background);
+  border: 0;
+  border-radius: 6px;
+}
+.bag-info-media .product-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.exec-v6 .product-v62 .product-image > svg {
-  width: 76px;
-  height: 76px;
+.bag-info-media .is-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.bag-info-media .is-empty > svg {
+  width: 24px;
+  height: 24px;
+}
+.bag-info-media p {
+  font-size: 13px;
+  min-width: 0;
+}
+.bag-info-media p small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.exec-v6 .product-v62 .image-slot .product-image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.image-slot[data-media-state="ready"] {
+  contain: size;
+}
+.image-slot[data-media-state="ready"] .product-image {
+  display: flex;
+}
+.image-slot[data-media-state="ready"] .is-empty,
+.image-slot:not([data-media-state="ready"]) button.product-image {
+  display: none;
+}
+.exec-v6 .product-v62 .image-slot .product-image img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.exec-v6 .product-v62 .image-slot .is-empty {
+  width: 112px;
+  height: 80px;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  background: var(--background);
+}
+.exec-v6 .product-v62 .image-slot .is-empty > svg {
+  width: 28px;
+  height: 28px;
+}
+.exec-v6 .product-v62 .image-slot .is-empty small {
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
 }
 .product-zoom {
   position: absolute;
   right: 6px;
   bottom: 6px;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
@@ -1724,42 +1855,50 @@
   background: var(--surface);
   color: var(--foreground);
 }
-.product-zoom svg {
-  width: 16px;
-  height: 16px;
+.exec-v6 .product-v62 .product-zoom svg {
+  width: 20px;
+  height: 20px;
 }
 .product-v62 .product-attrs {
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 14px;
+  grid-area: attrs;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 14px;
   margin: 0;
+}
+.product-v62 .product-attrs[hidden] {
+  display: none;
 }
 .product-v62 .product-attrs dt {
   font-size: 12px;
+  line-height: 1.3;
 }
 .product-v62 .product-attrs dd {
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .exec-v6 .product-v62 .bag-metrics {
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding-top: 12px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 .exec-v6 .product-v62 .bag-metrics dt {
   font-size: 12px;
+  line-height: 1.3;
 }
 .exec-v6 .product-v62 .bag-metrics dd {
-  font-size: 30px;
-  line-height: 1.15;
+  font-size: 28px;
+  line-height: 1.1;
 }
 .exec-v6 .product-v62 .bag-metrics > div:nth-child(2) dd {
   color: var(--primary);
 }
 .tech-specs {
-  padding-top: 12px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 .tech-specs h3 {
@@ -1768,7 +1907,8 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--execution-small-text, var(--muted));
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  line-height: 1.2;
 }
 .tech-specs dl {
   display: grid;
@@ -1779,6 +1919,7 @@
 .tech-specs dt {
   font-size: 12px;
   color: var(--execution-small-text, var(--muted));
+  line-height: 1.3;
 }
 .tech-specs dd {
   font-size: 15px;
@@ -1786,75 +1927,142 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+@container product-panel (max-height: 430px) {
+  .product-main.has-valid-image {
+    grid-template-columns: minmax(80px, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "image attrs";
+    min-height: min-content;
+  }
+  .product-main.has-valid-image:has(.product-attrs[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "image";
+  }
+  .product-main.has-valid-image .product-attrs {
+    align-self: start;
+  }
+}
 @media (max-width: 959px) {
-  .product-main {
-    grid-template-columns: 112px minmax(0, 1fr);
-  }
-  .exec-v6 .product-v62 .product-image {
-    width: 112px;
-    height: 112px;
-  }
   .tech-specs dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-height: 760px) and (min-width: 960px) {
-  .product-main {
-    grid-template-columns: 180px minmax(0, 1fr);
+@media (orientation: portrait) {
+  .exec-v6 .execution-product.product-v62 {
+    container-type: inline-size;
   }
-  .exec-v6 .product-v62 .product-image {
-    width: 180px;
-    height: 180px;
+  .product-main.has-valid-image {
+    min-height: clamp(240px, 55vw, 420px);
   }
 }
-/* V6.2 fit at 1024×600 (surface inner height 344px) without scrolling. */
-.exec-v6 .product-v62 .product-zoom svg {
-  width: 16px;
-  height: 16px;
+
+/* Full-viewport photo inspection; shared dialog lifecycle and close control. */
+#dialog.image-viewer {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
-.product-head .product-item {
-  line-height: 1.3;
+#dialog.image-viewer .dialog-head {
+  min-height: 64px;
+  padding: 8px 16px;
 }
-.product-main {
-  grid-template-columns: 116px minmax(0, 1fr);
+#dialog.image-viewer .dialog-head h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
 }
-.exec-v6 .product-v62 .product-image {
-  width: 116px;
-  height: 116px;
-  padding: 8px;
+#dialog.image-viewer .dialog-head .btn {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  flex-shrink: 0;
 }
-.exec-v6 .product-v62 .product-image > svg {
-  width: 64px;
-  height: 64px;
+#dialog.image-viewer .dialog-body {
+  flex: 1 1 0;
+  display: flex;
+  padding: 8px 16px;
+  overflow: hidden;
 }
-.product-v62 .product-attrs {
-  gap: 4px 14px;
+#dialog.image-viewer .form-error {
+  display: none;
 }
-.product-v62 .product-attrs dt,
-.exec-v6 .product-v62 .bag-metrics dt,
-.tech-specs dt {
-  line-height: 1.3;
+.image-viewer-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: var(--background);
+  cursor: grab;
 }
-.product-v62 .product-attrs dd {
-  line-height: 1.25;
+.image-viewer-stage[data-zoomed="true"]:active {
+  cursor: grabbing;
 }
-.exec-v6 .product-v62 .bag-metrics dd {
-  font-size: 28px;
-  line-height: 1.1;
+.image-viewer-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform-origin: center;
+  will-change: transform;
 }
-.tech-specs h3 {
-  line-height: 1.2;
-  margin-bottom: 2px;
+.image-viewer-photo[hidden] {
+  display: none;
 }
-/* Spec columns size to their content so longer values (e.g. kiểu gắn đá) stay on one line. */
-.tech-specs dl {
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  column-gap: 24px;
+.image-viewer-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--muted);
 }
-@media (max-width: 959px) {
-  .tech-specs dl {
-    grid-template-columns: repeat(2, auto);
+.image-viewer-error[hidden] {
+  display: none;
+}
+#dialog.image-viewer .dialog-foot {
+  min-height: 64px;
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.image-viewer-gallery,
+.image-viewer-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.image-viewer-gallery[hidden] {
+  display: none;
+}
+#dialog.image-viewer .dialog-foot .btn {
+  height: 48px;
+  min-height: 48px;
+}
+#dialog.image-viewer .dialog-foot .icon {
+  width: 48px;
+  min-width: 48px;
+}
+.image-viewer-percent {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 500px) {
+  #dialog.image-viewer .dialog-foot {
+    justify-content: center;
+  }
+  #dialog.image-viewer .dialog-head {
+    padding-inline: 8px;
   }
 }
 

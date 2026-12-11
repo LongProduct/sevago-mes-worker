@@ -19,8 +19,8 @@ Hệ thống phân công Bag theo kế hoạch ngày (ví dụ 20 Bag/công nhâ
 - Kiểm tra: mã tồn tại; có quyền `execute` tại Workcenter của thiết bị (`settings.deviceWc`, demo B4); thuộc Seat được phân công (`worker.seats`, demo 08). Chấp nhận cả mã số (`06312`) và mã NV (`NV001`).
 - Đăng nhập thành công vào **thẳng danh sách Bag**, không còn màn xác nhận vị trí (vị trí vẫn hiển thị trên header và màn đăng nhập).
 - Mở khóa màn hình trên Kiosk: nhập lại mã nhân viên của đúng phiên.
-- Đổi ca / đăng xuất giữ quy tắc cũ (không cho đăng xuất khi có Bag ON / SETUP) và xóa các xác thực quét của phiên.
-- **Audit Log** (`state.auditLog`, tối đa 500 bản ghi): `login`, `login-failed`, `logout`, `switch-worker`, `scan-verified`, `scan-rejected`, `manual-code`, `demo-scenario`. Mỗi bản ghi có thời điểm, công nhân, thiết bị (WC / Seat) và chi tiết.
+- ~~Đổi ca / đăng xuất giữ quy tắc cũ~~ → thay bằng hai lớp phiên và Đổi nhân viên tối giản ([LOGIN_V7](LOGIN_V7.md), 11/12/2026). Đổi người vẫn xóa các xác thực quét của phiên.
+- **Audit Log** (`state.auditLog`, tối đa 500 bản ghi): `worker-login`, `login-failed`, `worker-switch`, `worker-session-end`, `auth-login`, `auth-logout`, `auth-expired`, `shift-change`, `screen-lock` / `screen-unlock` (xem [LOGIN_V7 §7](LOGIN_V7.md)), `scan-verified`, `scan-rejected`, `manual-code`, `demo-scenario`. Mỗi bản ghi có thời điểm, công nhân, thiết bị (WC / Seat) và chi tiết.
 
 ## 3. Danh sách Bag trong ngày
 
@@ -31,6 +31,9 @@ Hệ thống phân công Bag theo kế hoạch ngày (ví dụ 20 Bag/công nhâ
 - Vẫn thấy được 7 Bag ở 1024 × 600.
 
 ## 4. User Flow
+
+> **Cập nhật 11/12/2026 · Smart Scan:** một Scanner, không chọn chế độ. Quét Bag chưa IN mở Receiving Interface (quét tiếp để thêm, "Xác nhận IN (n Bag)"). Quét Bag đã IN mở Execution Detail. Mục 4, 6, 7, 8 bên dưới được thay bằng [SMART_SCAN](SMART_SCAN.md).
+
 
 ```
 Đăng nhập (mã NV) ─▶ Danh sách Bag trong ngày
@@ -84,9 +87,11 @@ Thứ tự kiểm tra: phiên hợp lệ → định dạng Barcode → Bag tồ
 | OUT | Không | Chỉ xem lịch sử |
 | Chờ QC | Theo PENDING | Theo State Machine hiện tại (PENDING có lý do QC) |
 
-Khi đang làm Bag A mà quét Bag B: B mở ở chế độ **chỉ xem** (quy tắc tuần tự cũ không đổi). Muốn IN B thì dùng Quick Receive. Active Bag và timer của A không đổi.
+Khi đang làm Bag A mà quét Bag B: nếu B chưa IN, Receiving Interface mở đè lên A ([SMART_SCAN](SMART_SCAN.md)). Nếu B đã IN, B mở ở chế độ **chỉ xem** (quy tắc tuần tự cũ không đổi). Muốn IN B thì dùng Quick Receive. Active Bag và timer của A không đổi.
 
 ## 7. Batch Scan → Batch IN
+
+> **11/12/2026:** không còn chế độ "Quét nhiều Bag · IN". Quét liên tục trong Receiving Interface ([SMART_SCAN](SMART_SCAN.md)).
 
 > **Cập nhật 10/12/2026:** form Batch IN / tiếp nhận nay là modal xác nhận chỉ đọc, không cân, không Bag chính / IN kèm. Xem [SIMPLIFIED_IN](SIMPLIFIED_IN.md).
 
@@ -96,6 +101,8 @@ Khi đang làm Bag A mà quét Bag B: B mở ở chế độ **chỉ xem** (quy 
 - Chọn nhiều Bag bằng checkbox chỉ áp dụng cho Bag **đã quét** trong phiên; Bag chưa quét bị khóa kèm lý do "Quét mã Bag vật lý trước khi chọn IN".
 
 ## 8. Quick Receive
+
+> **11/12/2026:** quét Bag mới ngay tại Execution Detail (HID hoặc "Nhận thêm Bag") → Receiving Interface đè lên Bag A → IN → quay lại Bag A ([SMART_SCAN](SMART_SCAN.md)).
 
 - Nút Nhận Bag trên header của Bag Detail mở Modal quét (chế độ Quick Receive).
 - Quét 1 Bag sẽ mở form tiếp nhận có sẵn với mã đã đối chiếu. Quét nhiều Bag sẽ mở Batch IN. Vẫn có nút "Danh sách chờ nhận" (danh sách cũ).

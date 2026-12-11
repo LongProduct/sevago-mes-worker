@@ -22,6 +22,11 @@ Sevago.Execution = (() => {
     residual: "Nguyên liệu dư",
     mc: "Cân MC",
   };
+  const F = () => Sevago.Format;
+  // Resolved Work Center configuration (ExecutionConfigurationResolver).
+  const cfgOf = (c) => c.cfg || Sevago.Config.resolve(c.state, c.b);
+  const qtyText = (b, v) => F().qty(v, b.qtyUnit);
+  const wText = (c, v) => F().weight(v, c.op.weightUnit, c.op.weightPrecision);
   const needsSetup = (b, state) =>
     Boolean(
       b.requiresSetup || state.settings.setup || b.setupMs || b.setupSince,
@@ -146,34 +151,38 @@ Sevago.Execution = (() => {
           ? ["Mở Bag " + other.id, "open-bag", `data-id="${other.id}"`]
           : ["Về danh sách", "back"],
       ];
+    // Standard action labels (one per state + Work Center configuration).
+    // "Từ chối IN" lives in the IN modal next to "Xác nhận IN".
+    const out = cfgOf(c).out;
     return {
-      in: [
-        ["Từ chối IN", "reject"],
-        ["Nhận Bag · IN", "receive"],
-      ],
+      in: [["Tiếp nhận · IN", "receive"]],
       ready: [
-        [needsSetup(b, state) ? "Chuẩn bị · SETUP" : "Bắt đầu · ON", "start"],
+        [needsSetup(b, state) ? "Bắt đầu SETUP" : "Bắt đầu · ON", "start"],
       ],
       setup: [
         ["Báo phát sinh", "issue"],
         ["Bắt đầu · ON", "setup-done"],
       ],
       on: [
-        ["Tạm dừng", "pause"],
-        ["Kết thúc · OFF", "finish"],
+        ["PAUSE", "pause"],
+        ["OFF", "finish"],
       ],
       pause: [
         ["Thao tác khác", "pause-actions"],
-        ["Tiếp tục sản xuất", "resume"],
+        ["Tiếp tục · RESUME", "resume"],
       ],
       pending: [
         ["Thông tin Bag", "info"],
         ["Xem yêu cầu xử lý", "pending-request"],
       ],
-      off: [
-        ["Cân / Đối soát", "weigh"],
-        ["Bàn giao · OUT", "handoff"],
-      ],
+      // Station weighing only when the OUT configuration uses the scale.
+      off:
+        out.weightMode === "station"
+          ? [
+              ["Cân / Đối soát", "weigh"],
+              ["Bàn giao · OUT", "handoff"],
+            ]
+          : [["Bàn giao · OUT", "handoff"]],
       out: [
         ["Lịch sử Bag", "info"],
         ["Về danh sách", "back"],
@@ -185,13 +194,14 @@ Sevago.Execution = (() => {
     if (action === "guide" || action === "info") return true;
     if (readOnly || b.state === "out") return false;
     if (!op.actions.includes(action)) return false;
+    // Station weighing after OFF only when the OUT config uses the scale.
+    if (action === "weigh" && b.state === "off")
+      return can("weigh") && cfgOf(c).out.weightMode === "station";
     if (action === "weigh") return can("weigh");
     if (action === "mc-weigh") return can("weigh") && can("mcWeigh");
     if (action === "machine-issue")
       return (
-        can("request") &&
-        state.settings.model === "HUMAN_MACHINE" &&
-        Boolean(op.machineId)
+        can("request") && Boolean(cfgOf(c).machine.applicable && op.machineId)
       );
     return can("request");
   }
@@ -289,7 +299,9 @@ Sevago.Execution = (() => {
     const { b, esc, icon, op, time, state } = c,
       standard = Number(op.standardMs || b.standardMs),
       std = Number.isFinite(standard) && standard > 0 ? standard : 0,
-      stdText = std ? duration(std) : "—";
+      // Raw MES display (e.g. "01:00") when the unit is not confirmed: shown
+      // as-is and never used for overtime warnings.
+      stdText = std ? duration(std) : b.standardTimeDisplay || "—";
     const panel = (tone, eyebrow, body, strip = "") =>
       `<div class="state-panel" data-tone="${tone}"><p class="state-eyebrow">${eyebrow}</p>${body}</div>${strip}`;
     // Time strip: never repeats the time shown as the big timer.
@@ -341,14 +353,14 @@ Sevago.Execution = (() => {
         return panel(
           "neutral",
           "Chờ nhận Bag",
-          `<p class="state-title">${verified ? "Đã quét Barcode · Xác nhận IN" : "Quét mã Bag trước khi IN"}</p><p class="state-note">Bàn giao ${b.qty} chiếc · ${Number(b.previousWeight ?? b.input ?? 0).toFixed(op.weightPrecision)} ${esc(op.weightUnit)} · Không cần cân hoặc nhập lại khi IN</p>`,
+          `<p class="state-title">${verified ? "Đã quét Barcode · Xác nhận IN" : "Quét mã Bag trước khi IN"}</p><p class="state-note">Bàn giao ${esc(qtyText(b, b.qty))} · ${esc(wText(c, b.previousWeight ?? b.input))}${cfgOf(c).in.mode === "mc-weight" ? " · Dùng trọng lượng do MC ghi nhận" : " · Không cần cân hoặc nhập lại khi IN"}${stdText !== "—" ? " · Tiêu chuẩn " + esc(stdText) : ""}</p>`,
         );
       }
       case "ready":
         return panel(
           "ready",
           "Sẵn sàng sản xuất",
-          `<p class="state-hero">${icon("check")}<span>Sẵn sàng sản xuất</span></p><p class="state-note">Đã IN lúc ${time(b.receivedAt)} · ${b.receivedQty ?? b.qty} chiếc${needsSetup(b, state) ? " · Công đoạn yêu cầu SETUP trước ON" : ""}${std ? " · Tiêu chuẩn " + stdText : ""}</p>`,
+          `<p class="state-hero">${icon("check")}<span>Sẵn sàng sản xuất</span></p><p class="state-note">Đã IN lúc ${time(b.receivedAt)} · ${esc(qtyText(b, b.receivedQty ?? b.qty))}${needsSetup(b, state) ? " · Công đoạn yêu cầu SETUP trước ON" : ""}${std ? " · Tiêu chuẩn " + stdText : ""}</p>`,
         );
       case "setup":
         return panel(
@@ -368,7 +380,7 @@ Sevago.Execution = (() => {
         return panel(
           "warning",
           "Đang tạm dừng · PAUSE",
-          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><p class="timer-label">Thời gian tạm dừng</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Không tự tiếp tục · Hoàn tất nghiệp vụ rồi bấm Tiếp tục sản xuất</p>${warn}`,
+          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><p class="timer-label">Thời gian tạm dừng</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Không tự tiếp tục · Hoàn tất nghiệp vụ rồi bấm Tiếp tục · RESUME</p>${warn}`,
           strip([runItem, pendingItem, stdItem]),
         );
       case "pending": {
@@ -389,29 +401,60 @@ Sevago.Execution = (() => {
           strip([runItem, pauseItem, stdItem]),
         );
       }
-      case "off":
+      case "off": {
+        const out = cfgOf(c).out,
+          outNote = out.missing
+            ? [true, out.message]
+            : out.weightMode === "none"
+              ? [
+                  false,
+                  "OUT không yêu cầu cân" +
+                    (out.mcSupervisor === "required"
+                      ? " · Cần MC giám sát xác nhận"
+                      : ""),
+                ]
+              : out.weightMode === "mc"
+                ? [false, "OUT dùng trọng lượng MC xác nhận"]
+                : b.weighing
+                  ? [
+                      false,
+                      `Cân đầu ra ${wText(c, b.weighing.output)} · Đã đối soát`,
+                    ]
+                  : out.weighRequired
+                    ? [true, "Bắt buộc cân đầu ra trước khi OUT"]
+                    : [false, "Cân / đối soát nếu công đoạn yêu cầu"];
         return panel(
           "ready",
           "Đã kết thúc · Chờ bàn giao",
           facts([
-            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
+            [
+              "Đạt",
+              `${b.good ?? 0} <small>${esc(F().qtyUnit(b.qtyUnit))}</small>`,
+            ],
             [
               "Lỗi",
-              `${b.ng ?? 0} <small>chiếc</small>`,
+              `${b.ng ?? 0} <small>${esc(F().qtyUnit(b.qtyUnit))}</small>`,
               b.ng ? "is-warning" : "",
             ],
           ]) +
             contextual(c) +
-            `<p class="state-note${!b.weighing && state.settings.requireOutputScale ? " warning-text" : ""}">${b.weighing ? `Cân đầu ra ${Number(b.weighing.output).toFixed(op.weightPrecision)} ${esc(op.weightUnit)} · Đã đối soát` : state.settings.requireOutputScale ? "Bắt buộc cân đầu ra trước khi OUT" : "Cân / đối soát nếu công đoạn yêu cầu"}</p>${warn}`,
+            `<p class="state-note${outNote[0] ? " warning-text" : ""}">${esc(outNote[1])}</p>${warn}`,
           strip([runItem, pauseItem, pendingItem, stdItem]),
         );
+      }
       case "out":
         return panel(
           "done",
           "Đã bàn giao · Chỉ xem",
           facts([
-            ["Đạt", `${b.good ?? 0} <small>chiếc</small>`],
-            ["Lỗi", `${b.ng ?? 0} <small>chiếc</small>`],
+            [
+              "Đạt",
+              `${b.good ?? 0} <small>${esc(F().qtyUnit(b.qtyUnit))}</small>`,
+            ],
+            [
+              "Lỗi",
+              `${b.ng ?? 0} <small>${esc(F().qtyUnit(b.qtyUnit))}</small>`,
+            ],
           ]) + `<p class="state-note">OUT lúc ${time(b.outAt)}</p>`,
           strip([runItem, pauseItem, pendingItem, stdItem]),
         );
@@ -464,7 +507,10 @@ Sevago.Execution = (() => {
   function page(c) {
     const { b, state, esc, icon, btn, op, readOnly } = c,
       m = metrics(c);
-    const amount = Number(b.input || 0).toFixed(op.weightPrecision),
+    const cfg = cfgOf(c),
+      Fm = F(),
+      weightValue = b.receivedAt ? b.input : (b.previousWeight ?? b.input),
+      amount = Fm.weightNumber(weightValue, op.weightUnit),
       fields = op.fields.filter(
         (f) => ![undefined, null, ""].includes(fieldValue(c, f)),
       );
@@ -473,23 +519,36 @@ Sevago.Execution = (() => {
       !readOnly &&
       ["ready", "setup", "off"].includes(b.state) &&
       more(c).includes("data-action=");
-    const machine =
-      state.settings.model === "HUMAN_MACHINE" && op.machineId
-        ? "Máy " + esc(op.machineId)
-        : "Chỉ người";
+    // Machine only when the Work Center has / may have one.
+    const machine = cfg.machine.applicable
+      ? cfg.machine.id
+        ? "Máy " + esc(cfg.machine.id)
+        : "Máy chưa xác định"
+      : cfg.executionMode.value === "HUMAN_ONLY" || !cfg.machine.applicable
+        ? "Chỉ người"
+        : "";
+    // Only fields with data; the product code is already in the header.
     const attrs = [
-      ["Mã MO", esc(b.mo)],
-      ["Loại Bag", esc(b.bagType || "—")],
-      ["Hàm lượng", esc(b.purity)],
-      ["Màu nguyên liệu", esc(b.color)],
-      ["Mã Item cũ", esc(b.previousItem || "—")],
-      ["Nhóm Bag", esc(b.bagCategory || "—")],
-    ];
+      ["Mã MO", b.mo],
+      ["Loại Bag", b.bagType],
+      ["Hàm lượng", b.purity],
+      ["Màu nguyên liệu", b.color],
+      ["Mã Item cũ", b.previousItem],
+      ["Nhóm Bag", b.bagCategory],
+    ]
+      .filter(([, v]) => !Fm.isNil(v))
+      .map(([k, v]) => [k, esc(v)]);
     const specs = technicalSpecs(c);
+    const title = b.name || b.item || b.id,
+      longCode = String(b.item || "").length > 24;
     const opMeta = [
-      esc(c.line),
+      cfg.wc.standardCode && cfg.wc.standardCode !== b.wc
+        ? esc(cfg.wc.standardCode)
+        : "",
+      cfg.wc.productionUnit ? esc(cfg.wc.productionUnit) : "",
+      cfg.wc.line ? esc(cfg.wc.line) : "",
       "WC " + esc(b.wc),
-      esc(c.seat),
+      cfg.wc.seat ? "Seat " + esc(cfg.wc.seat) : "",
       machine,
       ...fields.map(
         (f) =>
@@ -498,8 +557,8 @@ Sevago.Execution = (() => {
           esc(fieldValue(c, f)) +
           (f.unit ? " " + esc(f.unit) : ""),
       ),
-    ];
-    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2>${esc(b.name)}</h2><p class="product-item">${esc(b.item)}</p></div>${btn(icon("book") + "Hướng dẫn" + icon("chevron"), "guide", "guide-button", 'aria-label="Hướng dẫn kỹ thuật theo công đoạn"')}</header><div class="product-main"><button class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm ${esc(b.name)}">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}">` : icon("gem")}<span class="product-zoom" aria-hidden="true">${icon("maximize")}</span></button><dl class="product-attrs">${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${b.receivedQty ?? b.qty} <small>chiếc</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd>${amount} <small>${esc(op.weightUnit)}</small></dd></div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(op.name)}</h2><p>${opMeta.join(" · ")}</p></div>${showMore ? btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"') : ""}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
+    ].filter(Boolean);
+    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${showMore ? btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"') : ""}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
       .map(([t, a, attrs = ""], i) => {
         const intent = intentOf(c, a);
         return btn(
@@ -513,6 +572,13 @@ Sevago.Execution = (() => {
   }
   // Bag information drawer: one continuous, read-only scroll. Every former tab
   // is an always-visible section (no navigation buttons, tabs or accordions).
+  const wcLine = (c) => {
+    const w = cfgOf(c).wc;
+    return [w.name, w.standardCode !== c.b.wc ? w.standardCode : "", c.b.wc]
+      .filter(Boolean)
+      .map(c.esc)
+      .join(" · ");
+  };
   function info(c) {
     const { b, esc, badge, op, time } = c,
       m = metrics(c),
@@ -535,29 +601,49 @@ Sevago.Execution = (() => {
     const sections = [
       [
         "Thông tin sản phẩm",
-        grid([
-          kv("Tên sản phẩm", esc(b.name)),
-          kv("Mã Item", esc(b.item)),
-          kv("Mã Item cũ", esc(b.previousItem || "—")),
-          kv("Mã MO", esc(b.mo)),
-          kv("Hàm lượng", esc(b.purity)),
-          kv("Màu nguyên liệu", esc(b.color)),
-          kv("Loại Bag", esc(b.bagType || "—")),
-          kv("Nhóm Bag", esc(b.bagCategory || "—")),
-        ]),
+        (Sevago.ProductImages?.info(b, c) || "") +
+          grid(
+            [
+              ["Tên sản phẩm", b.name],
+              ["Mã Item", b.item],
+              ["Mã Item cũ", b.previousItem],
+              ["Mã MO", b.mo],
+              ["Hàm lượng", b.purity],
+              ["Màu nguyên liệu", b.color],
+              ["Loại Bag", b.bagType],
+              ["Nhóm Bag", b.bagCategory],
+            ]
+              .filter(([, v]) => !F().isNil(v))
+              .map(([k, v]) => kv(k, esc(v))),
+          ),
       ],
       [
         "Thông tin chung",
         grid([
           kv("Mã Bag", esc(b.id)),
           kv("Trạng thái", badge(b)),
-          kv("Công đoạn", esc(b.wc) + " · " + esc(op.name)),
-          kv("Số lượng nhận", String(b.receivedQty ?? b.qty) + " chiếc"),
+          ...(b.originalMesStatus
+            ? [kv("Trạng thái gốc MES", esc(b.originalMesStatus))]
+            : []),
+          ...(b.dataLabel ? [kv("Nguồn dữ liệu", esc(b.dataLabel))] : []),
+          kv("Công đoạn", wcLine(c)),
+          ...(cfgOf(c).wc.productionUnit || cfgOf(c).wc.line
+            ? [
+                kv(
+                  "Xưởng / Line",
+                  [cfgOf(c).wc.productionUnit, cfgOf(c).wc.line]
+                    .filter(Boolean)
+                    .map(esc)
+                    .join(" · "),
+                ),
+              ]
+            : []),
+          kv("Số lượng nhận", esc(qtyText(b, b.receivedQty ?? b.qty))),
           kv(
             "Trọng lượng IN",
-            Number(b.input || 0).toFixed(op.weightPrecision) +
-              " " +
-              esc(op.weightUnit),
+            esc(
+              wText(c, b.receivedAt ? b.input : (b.previousWeight ?? b.input)),
+            ),
           ),
           ...(b.reason ? [kv("Lý do / ghi chú chờ", esc(b.reason))] : []),
         ]),
@@ -565,14 +651,14 @@ Sevago.Execution = (() => {
       [
         "Nguyên vật liệu",
         materialRecords.length
-          ? `<ul class="info-list">${materialRecords.map((r) => `<li><strong>${esc(r.material)}</strong> · ${r.amount} ${esc(r.unit)} · ${esc(c.requestStatus[r.status] || r.status)}</li>`).join("")}</ul>`
+          ? `<ul class="info-list">${materialRecords.map((r) => `<li><strong>${esc(r.material)}</strong> · ${esc(F().measure(r.amount, r.unit))} · ${esc(c.requestStatus[r.status] || r.status)}</li>`).join("")}</ul>`
           : none(
               "Chưa có danh sách định mức nguyên liệu chính thức cho Bag này.",
             ),
       ],
       [
         "Thông tin kỹ thuật",
-        `<p class="info-text">${esc(b.technical)}</p>${b.productionNote ? `<p class="info-none">${esc(b.productionNote)}</p>` : ""}${
+        `${b.technical ? `<p class="info-text">${esc(b.technical)}</p>` : b.productionNote || op.fields.length || specs.length ? "" : none("Chưa có thông tin kỹ thuật.")}${b.productionNote ? `<p class="info-none">${esc(b.productionNote)}</p>` : ""}${
           op.fields.length || specs.length
             ? grid([
                 ...op.fields.map((f) =>
@@ -623,7 +709,7 @@ Sevago.Execution = (() => {
               .reverse()
               .map(
                 (w) =>
-                  `<li><strong>${Number(w.value).toFixed(op.weightPrecision)} ${esc(op.weightUnit)} · ${esc(weightNames[w.type] || w.type)}</strong><small>${time(w.at)} · ${weightSource(w)}</small>${w.reason ? `<p>${esc(w.reason)}</p>` : ""}</li>`,
+                  `<li><strong>${esc(wText(c, w.value))} · ${esc(weightNames[w.type] || w.type)}</strong><small>${time(w.at)} · ${weightSource(w)}</small>${w.reason ? `<p>${esc(w.reason)}</p>` : ""}</li>`,
               )
               .join("")}</ul>`
           : none("Chưa có bản ghi cân."),
@@ -657,5 +743,6 @@ Sevago.Execution = (() => {
     pauseCenter,
     pauseLayout,
     pauseTasks,
+    actionMap,
   };
 })();

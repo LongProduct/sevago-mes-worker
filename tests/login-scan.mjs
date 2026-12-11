@@ -1,7 +1,7 @@
 // V7 · Kiosk login (employee code) + Scan-first workflow (1024 × 600).
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { hidScan } from "./helpers.mjs";
+import { hidScan, systemLogin, runAction } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -60,6 +60,23 @@ const patchState = async (fn) => {
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+// Layer 01 first (Authentication Login), then the Worker Login below.
+await systemLogin(page);
+assert.match(await page.locator(".login-step").innerText(), /Bước 2 \/ 2/);
+assert.match(
+  await page.locator(".login-system").innerText(),
+  /Đã xác thực hệ thống/,
+);
+// System logout moved to the top-right account icon (no text button).
+assert.equal(
+  await page.locator(".login-form [data-action=system-logout]").count(),
+  0,
+);
+assert.equal(await page.locator(".sys-account-btn").count(), 1);
+assert.equal(
+  await page.locator(".login-form h1").innerText(),
+  "Đăng nhập nhân viên",
+);
 const layout = await page.evaluate(() => {
   const brand = document.querySelector(".login-brand").getBoundingClientRect(),
     btnEl = document.querySelector(".login-submit").getBoundingClientRect(),
@@ -213,7 +230,7 @@ await page.locator("#bag-rows").waitFor();
 assert.equal(await h1(), "Danh sách Bag", "straight to Bag List");
 let s = await S();
 assert.equal(
-  s.auditLog.filter((e) => e.type === "login").length,
+  s.auditLog.filter((e) => e.type === "worker-login").length,
   1,
   "no duplicate login",
 );
@@ -222,29 +239,27 @@ assert.ok(
 );
 assert.ok(!JSON.stringify(s).includes("loginCode"), "typed code not persisted");
 assert.match(await page.locator(".topbar .profile").innerText(), /Thiên Bụt/);
-// Logout → empty login (no automatic re-login).
-await A("account");
-await A("logout");
+// Đổi nhân viên (Worker Menu) → empty Worker Login (no automatic re-login).
+await A("switch"); // header worker information = Đổi nhân viên
+await page.waitForTimeout(150);
 assert.equal(await page.locator("#employee-code").inputValue(), "");
-assert.ok((await S()).auditLog.some((e) => e.type === "logout"));
+assert.ok((await S()).auditLog.some((e) => e.type === "worker-switch"));
 assert.deepEqual(
   (await S()).scanVerifications,
   {},
-  "logout clears scan verifications",
+  "switch clears scan verifications",
 );
 // Other demo employees.
 await kp(["0", "5", "6", "7", "9"]);
 await submitBtn.click();
 await page.locator("#bag-rows").waitFor();
 assert.match(await page.locator(".topbar .profile").innerText(), /Mai Phương/);
-await A("account");
-await A("logout");
+await A("switch"); // header "Đổi người"
 // Lock screen reuses the same layout + keypad; wrong worker rejected.
 await kp(["0", "6", "3", "1", "2"]);
 await submitBtn.click();
 await page.locator("#bag-rows").waitFor();
-await A("account");
-await A("lock");
+await runAction(page, "lock");
 assert.match(await page.locator(".login-form h1").innerText(), /khóa/);
 await kp(["0", "5", "6", "7", "9"]);
 await submitBtn.click();
@@ -309,7 +324,8 @@ assert.equal(await scanModal(), 1, "row opens the scan modal, not the detail");
 assert.equal(await h1(), "Danh sách Bag");
 assert.match(await page.locator(".scan-expected").innerText(), /381750008/);
 const box = await page.locator("#dialog").boundingBox();
-assert.ok(box.height <= 540 + 1, "modal fits 90dvh");
+// Demo Mode adds the scanner simulation grid (popup ≤ 100dvh − 16px).
+assert.ok(box.y >= 0 && box.y + box.height <= 600, "modal fits 1024×600");
 await page.screenshot({ path: `${shots}/sevago-v7-scan.png` });
 // With an expected Bag: unknown code, then any other Bag = mismatch; rescan.
 for (const [code, rx] of [
@@ -354,12 +370,18 @@ for (const [code, rx] of [
   assert.match(await scanError(), rx, code);
 }
 await A("scan-cancel");
-// HID scan with focus anywhere: validate → open (read-only while 003 is ON).
+// HID scan with focus anywhere: Smart Scan → Bag chưa IN opens the
+// Receiving Interface (no auto IN; 003 stays active / ON).
 await page.locator(".list-footer").click({ position: { x: 5, y: 5 } });
 await hidScan(page, "381750010");
-assert.equal(await h1(), "Bag 381750010");
+assert.equal(
+  await page.locator("#dialog[data-drawer=batch-in][open]").count(),
+  1,
+);
+assert.equal(await page.locator("#dialog .rc-code").innerText(), "381750010");
+assert.equal((await bagOf("381750010")).state, "in", "no auto IN");
 assert.equal((await S()).activeExecutionBagId, "381750003");
-await back();
+await page.locator("#dialog [data-action=bi-close]").first().click();
 // Typed code (slow, person) is not proof → scan modal; fast burst = scanner.
 await page.locator("#bag-search").fill("381750011");
 await page.locator("#bag-search").press("Enter");
@@ -371,8 +393,16 @@ await hideKeyboard();
 await page.keyboard.type("381750011", { delay: 5 });
 await page.keyboard.press("Enter");
 await page.waitForTimeout(300);
-assert.equal(await h1(), "Bag 381750011", "scanner burst into the search box");
-await back();
+// Scanner burst into the search box = same Smart Scan (Bag chưa IN → IN).
+assert.equal(
+  await page.locator("#dialog .rc-code").innerText(),
+  "381750011",
+  "scanner burst into the search box",
+);
+await page.locator("#dialog [data-action=bi-close]").first().click();
+await hideKeyboard();
+if (await page.locator("[data-action=clear-search]").isVisible())
+  await A("clear-search");
 
 /* ======================= Barcode never lands in another form ======================= */
 await page.locator('tr[data-id="381750003"]').click();
@@ -404,7 +434,7 @@ await A("incoming");
 assert.equal(await scanModal(), 1);
 assert.match(
   await page.locator("#dialog .dialog-sub").innerText(),
-  /Quick Receive/,
+  /Nhận thêm Bag/,
 );
 const b13 = await bagOf("381750013");
 await hidScan(page, "381750013");
@@ -455,36 +485,31 @@ assert.ok(
 );
 await back();
 
-/* ======================= Batch Scan → Batch IN ======================= */
-await A("scan-arm");
-await page
-  .locator('#dialog [data-action=scan-mode][data-mode="batch"]')
-  .click();
+/* ======================= Smart Scan → multi-Bag IN ======================= */
+// No mode choice: the first new Bag opens the Receiving Interface, every
+// further scan adds to it; errors stay inline and never add a Bag.
+const notice = () => page.locator("#dialog .rc-notice").innerText();
 for (const code of ["381750015", "381750016", "381750017"]) {
   await hidScan(page, code);
   await page.waitForTimeout(200);
 }
-await page.waitForTimeout(1300);
-await hidScan(page, "381750016");
-assert.match(await scanError(), /quét trùng/);
-await hidScan(page, "381759901");
-assert.match(await scanError(), /công nhân khác/);
-await hidScan(page, "381750004");
-assert.match(await scanError(), /không ở trạng thái chờ nhận/);
-assert.equal(await page.locator(".scan-batch-list li").count(), 3);
-await page
-  .locator('#dialog [data-action=scan-remove][data-id="381750017"]')
-  .click();
-assert.match(await page.locator(".scan-batch-sum").innerText(), /2 Bag/);
-await page.screenshot({ path: `${shots}/sevago-v7-batch-scan.png` });
-await A("scan-batch-in");
 assert.equal(
   await page.locator("#dialog[data-drawer=batch-in][open]").count(),
   1,
-  "shared Batch IN form",
 );
+await hidScan(page, "381750016");
+assert.match(await notice(), /quét trùng/);
+await hidScan(page, "381759901");
+assert.match(await notice(), /công nhân khác/);
+await hidScan(page, "381750004");
+assert.match(await notice(), /Hoàn tất hoặc hủy danh sách tiếp nhận/);
+assert.equal(await page.locator(".bi-table tbody tr").count(), 3);
+await page
+  .locator('#dialog [data-action=bi-remove][data-id="381750017"]')
+  .click();
+assert.equal(await page.locator("#dialog [data-scan-count]").innerText(), "2");
+await page.screenshot({ path: `${shots}/sevago-v7-batch-scan.png` });
 assert.equal(await page.locator(".bi-table tbody tr").count(), 2);
-assert.match(await page.locator("#dialog").innerText(), /Tiếp nhận 2 Bag/);
 assert.equal(
   await page
     .locator(".bi-table tbody tr", { hasText: "Đã quét Barcode" })
@@ -492,8 +517,12 @@ assert.equal(
   2,
   "verified by the scans, nothing else to check",
 );
+assert.match(
+  await page.locator("#confirm-batch-in").innerText(),
+  /Xác nhận IN \(2 Bag\)/,
+);
 assert.ok(await page.locator("#confirm-batch-in").isEnabled());
-await A("bi-close");
+await page.locator("#dialog [data-action=bi-close]").first().click();
 for (const id of ["381750015", "381750016", "381750017"])
   assert.equal((await bagOf(id)).state, "in", "no auto IN");
 assert.equal((await S()).activeExecutionBagId, "381750003");
@@ -532,24 +561,27 @@ await page.locator('tr[data-id="381750004"]').click();
 assert.equal(await scanModal(), 1);
 await page
   .locator('#dialog [data-action=scan-demo][data-code="381750004"]')
+  .first()
   .click();
 await page.waitForTimeout(200);
 assert.equal(await h1(), "Bag 381750004");
 assert.equal((await bagOf("381750004")).state, "ready");
-// Existing rule kept: no logout while a Bag is ON (session + verifications kept).
+// Đổi nhân viên while a Bag is ON: no popup, Bag stays ON, timer untouched.
 await back();
-await A("account");
-await A("logout");
-assert.match(
-  await page.locator("#dialog .form-error").innerText(),
-  /tạm dừng/i,
-);
-assert.ok(Object.keys((await S()).scanVerifications).length > 0);
-await A("close");
+const onBefore = await bagOf("381750003");
+await A("switch");
+assert.equal(await page.locator("#employee-code").inputValue(), "");
+assert.equal(await page.locator("#dialog[open]").count(), 0, "no popup");
+const onAfter = await bagOf("381750003");
+assert.equal(onAfter.state, "on");
+assert.equal(onAfter.runSince, onBefore.runSince, "timer not reset");
+assert.deepEqual((await S()).scanVerifications, {});
+await kp(["0", "6", "3", "1", "2"]);
+await submitBtn.click();
+await page.locator("#bag-rows").waitFor();
 
 /* ======================= Single IN from Bag Detail ======================= */
 // Finish the active Bag context so 381750018 can be received from its detail.
-await A("close").catch(() => {});
 await patchState(
   'const b = s.bags.find((x) => x.id === "381750003"); Object.assign(b, { state: "ready", runSince: null, startedAt: null }); Object.assign(s.bags.find((x) => x.id === "381750002"), { state: "out", outAt: Date.now() }); s.activeExecutionBagId = null;',
 );
@@ -560,6 +592,7 @@ await page.waitForTimeout(150);
 assert.equal(await scanModal(), 1, "scan first");
 await page
   .locator('#dialog [data-action=scan-demo][data-code="381750018"]')
+  .first()
   .click();
 await page.waitForTimeout(250);
 assert.equal(await h1(), "Bag 381750018");
@@ -595,6 +628,6 @@ assert.equal(
 
 assert.deepEqual(errors, []);
 console.log(
-  `PASS V7 ${engine}: industrial kiosk login (35/65, integrated keypad, leading 0, inline errors: not found / inactive / no station rights / MES offline / unconfigured, loading + no double login, physical keyboard, audit, logout, lock, blocked off-kiosk); daily 20 Bags / 3 waves summary + tabs, ≥6 rows; row → scan modal, trap codes + rescan, correct scan opens detail without IN; header HID + search burst vs typed; barcode blocked from forms; Quick Receive scan keeps active Bag/timer; manual fallback needs reason + audit; Batch Scan (duplicate / wrong worker / wrong state / remove) → compact Batch IN confirmation; single IN from Detail (scan → confirm, no weighing); unscanned not selectable; routing OFF/OUT/ready; no console errors.`,
+  `PASS V7 ${engine}: industrial kiosk login (35/65, integrated keypad, leading 0, inline errors: not found / inactive / no station rights / MES offline / unconfigured, loading + no double login, physical keyboard, audit, Đổi nhân viên (also while ON), lock, blocked off-kiosk); daily 20 Bags / 3 waves summary + tabs, ≥6 rows; row → scan modal, trap codes + rescan, correct scan opens detail without IN; header HID + search burst vs typed; barcode blocked from forms; Quick Receive scan keeps active Bag/timer; manual fallback needs reason + audit; Batch Scan (duplicate / wrong worker / wrong state / remove) → compact Batch IN confirmation; single IN from Detail (scan → confirm, no weighing); unscanned not selectable; routing OFF/OUT/ready; no console errors.`,
 );
 await browser.close();

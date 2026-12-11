@@ -1,7 +1,7 @@
 // Adaptive Pause Action Center (center modal) at 1024 × 600.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -133,6 +133,7 @@ const modal = () =>
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();

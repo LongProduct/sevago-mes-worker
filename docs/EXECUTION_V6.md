@@ -26,7 +26,7 @@ Ngày triển khai: 10/12/2026. Màn hình danh sách Bag không đổi.
 
 Header 64 · padding 12 · Chevron 40 · vùng làm việc 368 · action bar 68 · footer 32. Không cuộn toàn trang.
 
-**Cột trái · Sản phẩm:** ảnh 168px (`object-fit: contain`, chạm để phóng to), Tên sản phẩm, Mã Item, MO, Hàm lượng, Màu NL, Loại Bag, Số lượng, Trọng lượng + đơn vị, Thông tin Bag, Hướng dẫn kỹ thuật.
+**Cột trái · Sản phẩm:** ảnh 168px (`object-fit: contain`, chạm để phóng to), Tên sản phẩm, Mã Item, MO, Hàm lượng, Màu NL, Loại Bag, Số lượng, Trọng lượng + đơn vị, Thông tin Bag (header sản phẩm). Cột phải: Hướng dẫn kỹ thuật (icon ở header Gia công).
 
 **Cột phải · Thực thi:** Công đoạn kèm dòng mô tả (Xưởng · Line · WC · Seat · Máy · trường đặc thù của công đoạn), vùng trạng thái và dải thời gian.
 
@@ -73,9 +73,13 @@ Một loại thời gian không bao giờ hiển thị hai lần. Cảnh báo "V
 
 ## Product Information V6.2
 
-- **Phần đầu:** tên sản phẩm (21px) và Mã Item ở dưới; góc phải là nút **Hướng dẫn** (icon sách, cao 44px). Nút mở Shared Right Drawer, nội dung theo công đoạn lấy từ `operation.guide` (demo-config). Đã bỏ card Hướng dẫn kỹ thuật lớn.
+- **Phần đầu:** tên sản phẩm (21px) và Mã Item ở dưới; góc phải là nút **Thông tin Bag** (viền Secondary Outline, icon Chevron Right, cao 44px), mở Drawer Thông tin Bag. Đã bỏ card Hướng dẫn kỹ thuật lớn.
 - **Thông tin sản phẩm:** ảnh sản phẩm (`object-fit: contain`, có icon phóng to, chạm để phóng to) và lưới 2 cột: Mã MO · Loại Bag · Hàm lượng · Màu nguyên liệu · Mã Item cũ · Nhóm Bag.
-- **Số liệu sản xuất:** một hàng gồm Số lượng nhận và Trọng lượng IN (28px, độ chính xác và đơn vị theo MES, ví dụ `12.500 g` với B4) cùng nút Thông tin Bag.
+- **Số liệu sản xuất:** một hàng gồm Số lượng nhận và Trọng lượng IN, chia đều hai cột (28px, 4 số lẻ, đơn vị Lượng nhỏ hơn, ví dụ `12.5000 Lượng` với B4, [WEIGHT_UNIT](WEIGHT_UNIT.md)). Không còn nút ở hàng này.
+- **Hướng dẫn kỹ thuật (11/12/2026):** nút chỉ có icon Book Open, đặt ở góc phải header Section Gia công, cùng hàng với tiêu đề (đứng trước nút ••• khi nút này có).
+  - 44×44px, icon 22px, bo góc 8px, nền trắng, viền nhẹ `--border`, màu icon `#07554B`. Không dùng Primary Filled.
+  - Tooltip (`title`) và `aria-label` là "Hướng dẫn kỹ thuật". Chạm vào mở Shared Right Drawer, nội dung theo công đoạn lấy từ `operation.guide` (demo-config).
+  - Có mặt ở mọi trạng thái Bag như trước. Chiều cao header hai panel, Adaptive Gallery và Execution Timer không đổi.
 - **Thông số kỹ thuật:** cấu hình trong `operation.technicalSpecs`. Mỗi trường lấy giá trị từ Bag (MES), `operation.values` hoặc BOM đá. Trường không có dữ liệu thì ẩn; không còn trường nào thì ẩn cả Section. Lưới tối đa 3 cột, không tạo card riêng.
 - **Bố cục:** các nhóm cao vừa nội dung (không `flex: 1`), phân tách bằng divider nhẹ, gap 12px. Vừa khít 1024 × 600 ở cả 8 trạng thái. Cột Timer bên phải không đổi.
 

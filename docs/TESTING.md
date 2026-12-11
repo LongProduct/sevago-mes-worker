@@ -1,5 +1,36 @@
 # Kiểm thử prototype
 
+**Mô phỏng quét nhiều Bag (11/12/2026):** `tests/demo-scanner.mjs` (Chromium + Firefox, 1024×600):
+- Lưới 6–10 Bag lấy từ Mock Data (đúng công nhân, Chưa IN).
+- Bấm = quét: popup vẫn mở, hiện "Đã quét", không tự IN / mở Detail.
+- Quét trùng / quét lại Bag đã IN / công nhân khác / sai công đoạn / không tồn tại đều báo lỗi trong popup.
+- Bỏ Bag thì nút trở lại "Chờ nhận".
+- "Quét tất cả" vẫn qua Validation: Bag bị thu hồi bị từ chối, mỗi lần quét có một dòng Audit.
+- Xác nhận IN: Bag chuyển Chờ làm, bộ đếm cập nhật; lưới tự thay Bag mới.
+- Quét lại Bag đã IN thì mở Detail. Nhận thêm Bag khi đang ON vẫn giữ Bag A và Timer.
+- Không hiển thị ngoài Demo Mode. Vừa 1024×600.
+
+**Smart Scan (11/12/2026):** `tests/smart-scan.mjs` (Chromium + Firefox, 1024×600):
+- Không có lựa chọn chế độ quét, không có nút Nhận Bag riêng.
+- Bag chưa IN → Receiving Interface: quét liên tục, bộ đếm, lỗi trùng / công nhân khác / ngoài phạm vi / không tồn tại hiện trong modal, bỏ Bag, "Xác nhận IN (n Bag)", không tự IN / ON, không có trạng thái "Đã nhận – Chưa IN".
+- Bag đã IN → Execution Detail không qua modal IN; danh sách đang chờ thì chặn mở Bag đã IN.
+- Định tuyến ON / PAUSE / PENDING / OFF / OUT (OUT chỉ xem).
+- Quick Receive từ Bag A đang ON: giữ Active Bag và timer, quay lại Bag A.
+- Thu hồi điều phối; trạng thái đổi và bị thu hồi trong lúc xác nhận (lỗi một phần, không IN trùng); MES offline; gõ mã tìm kiếm không thay cho việc quét.
+
+Đã cập nhật theo Smart Scan: `list-compact`, `list-batch-off`, `login-scan`, `receiving-pause`, `work-center` (chạm dòng + quét vẫn mở Detail); `execution-v6` và `motion-actions` theo header mới. [Nghiệp vụ](SMART_SCAN.md).
+
+**Work Center configuration (11/12/2026):** `tests/work-center.mjs` (Chromium + Firefox, 1024×600): ExecutionConfigurationResolver, tri-state, định dạng 4 số lẻ / đơn vị theo dữ liệu, chặn Bag sai trạm, Kịch bản A Wax setting (IN → ON → OFF → OUT không cân + MC giám sát), B Stone check (TL do MC, Từ chối IN 14 lý do), C máy + SETUP, E thiếu dữ liệu / mã dài, drawer không có dữ liệu admin, 630 Bag (làm mới < 2,5 s, tìm < 0,8 s). 13 suite × 2 trình duyệt và Portable v1.5 (zip + single) đều pass. [Nghiệp vụ](WORK_CENTER_CONFIG.md).
+
+**Đăng nhập 2 lớp & Đổi nhân viên (11/12/2026):** `tests/worker-switch.mjs` (Chromium + Firefox, 1024×600). Phạm vi:
+- Layer 01: URL trực tiếp và Local Storage giả mạo đều bị chặn; bố cục 35/65 và kích thước; bàn phím QWERTY (chữ thường / hoa, `.`, Space, ⌫, Enter chuyển ô, preview che mật khẩu, hiện / ẩn, không che ô); lỗi credentials / module / locked / device; chạm đúp chỉ gửi một request; không lưu mật khẩu.
+- Layer 02: Bước 2/2; lỗi inline; bàn phím vật lý; giữ số 0 đầu mã.
+- Kịch bản chính 1–20: 06312 → 05679 → 06312, Bag ON và Timer giữ nguyên, IN thuộc 05679, Layer 01 giữ nguyên, phiên cũ kết thúc ở backend.
+- Xung đột máy; cô lập tìm kiếm / chọn / danh sách; sai mã sau khi đổi người; đổi qua lại nhiều lần; chặn đổi người khi đang gửi giao dịch; PAUSE giữ nguyên.
+- Khóa / UNLOCK; Đổi ca; tải lại trang; hết hạn phiên (trong app và khi đang đổi người); Đăng xuất hệ thống.
+
+Các suite cũ đăng nhập qua `systemLogin()` trong `tests/helpers.mjs`. `core.mjs` kiểm tra phiên backend (không có phiên, sai mật khẩu, không có Module, tài khoản khóa, sai thiết bị, hết hạn, giả mạo `workerId`). Chi tiết nghiệp vụ: [LOGIN_V7](LOGIN_V7.md).
+
 **IN rút gọn (10/12/2026):** `receiving-pause-core` (cần quét, giữ SL/TL bàn giao, không tạo bản ghi cân, chặn IN trùng / revision cũ / công nhân khác / offline), `receiving-pause` (Quick Receive → modal → IN, Active Bag + timer giữ nguyên, Từ chối IN), `list-batch-off` (Batch IN không có UI cân, lỗi một phần + thử lại, bỏ Bag → layout 1 Bag, Hủy không IN), `execution-v6`, `login-scan` (Single IN từ Bag Detail, Batch Scan "Tiếp nhận 2 Bag"). 11 suite × Chromium + Firefox đều pass. [Nghiệp vụ](SIMPLIFIED_IN.md).
 
 Suite hiện hành cho Receiving / Contextual PAUSE: `receiving-pause-core.mjs` và `receiving-pause.mjs`. Bao gồm A–F, cấu hình dung sai / unit / source, bất biến execution, QC events qua rollback, một pause session nhiều tác vụ, draft decimal, không tự RESUME và OFF / OUT. `list-compact.mjs` vẫn kiểm tra 30/60/100 Bag, sáu tab và layout danh sách. Các assertions cũ dựa vào IN ngay hoặc mở tác vụ trực tiếp khi ON được thay bằng suite mới theo nghiệp vụ cập nhật. [Chi tiết](RECEIVING_AND_PAUSE.md).
@@ -55,8 +86,40 @@ Kiểm tra hình học thêm các điều kiện không chồng lấn giữa Pro
 
 `tests/business-v6.mjs` (Chromium + Firefox, 1024×600): nghiệp vụ theo ngữ cảnh (hiện trực tiếp ở Chờ OUT, ẩn khi ON, PAUSE chỉ có phiếu đá); MC: tổng hợp / bảng / quyền NV001 (từng Bag + tất cả) và NV002 (chỉ từng Bag), xác nhận một phần thất bại + thử lại, chạm đúp không OUT trùng, giữ nguyên Bag đang thực thi, sai công nhân nhận, sai độ chính xác; phiếu đá: đủ trường, BOM / hình đá, stepper + keypad dùng chung, chuyển chiếc không mất dữ liệu, phân bổ nhanh, giới hạn BOM theo cấu hình, bước kiểm tra, nháp còn sau khi đóng, API lỗi giữ nháp, không gửi trùng, Item không có BOM, luồng PAUSE → phiếu đá → tác vụ hoàn tất, không tự tiếp tục.
 
-`tests/execution-v6.mjs` (Chromium + Firefox, 1024×600): header `list` không đổi (56px, logo, vị trí); header `execution` 64px ở cả 8 trạng thái (Bag + status trên header, không có Bag page header, vùng chạm ≥ 44px, counter Quick Receive = số Bag chưa IN); Chevron 40, action bar 68, footer 32 không có Seat; không cuộn trang; ảnh 168px; timer 64–72px; không lặp thời gian; READY không có timer 0; ON chỉ Tạm dừng / OFF; đủ trường sản phẩm / công đoạn; Quick Receive khi ON: drawer, IN, Bag đang thực thi và timer giữ nguyên, khoảng dừng chỉ được ghi nhận.
+`tests/execution-v6.mjs` (Chromium + Firefox, 1024×600): header `list` không đổi (56px, logo, vị trí); header `execution` 64px ở cả 8 trạng thái (Bag + status trên header, không có Bag page header, vùng chạm ≥ 44px, counter Quick Receive = số Bag chưa IN); Chevron 40, action bar 68, footer 32 không có Seat; không cuộn trang; ảnh 168px; timer 64–72px; "Thông tin Bag" ở header sản phẩm (viền, chevron, 44px), không còn nút cạnh SL / TL (2 cột); Hướng dẫn kỹ thuật là icon 44×44 ở header Gia công ở mọi trạng thái (chỉ icon sách 20–24px, bo 8px, nền trắng, `#07554B`, `aria-label` / tooltip "Hướng dẫn kỹ thuật"); không lặp thời gian; READY không có timer 0; ON chỉ Tạm dừng / OFF; đủ trường sản phẩm / công đoạn; Quick Receive khi ON: drawer, IN, Bag đang thực thi và timer giữ nguyên, khoảng dừng chỉ được ghi nhận.
 
 ## V7 · Login & Scan-first
 
 `tests/login-scan.mjs` (Chromium + Firefox, 1024×600): Kiosk login bằng mã nhân viên (bàn phím số giữ số 0, bàn phím vật lý, mã không tồn tại / không có quyền WC bị từ chối, Audit, đăng xuất xóa xác thực quét, thiết bị không cấp quyền cần mật khẩu); ca 20 Bag / 3 đợt (tóm tắt, tab, ≥ 6 dòng); chạm dòng → Modal quét, mã sai / không khớp / không tồn tại → quét lại, quét đúng tự mở Detail không IN; HID trên header, chuỗi phím nhanh vs gõ tay trong ô tìm kiếm; barcode không lọt vào form; Quick Receive giữ Active Bag + timer; nhập mã dự phòng cần lý do + Audit; Batch Scan (trùng / sai công nhân / sai trạng thái / bỏ Bag) → Batch IN điền sẵn kiểm vật lý; Bag chưa quét không chọn được; điều hướng OFF / OUT / ready. Các test cũ dùng `tests/helpers.mjs` (`openRow` quét qua nút Scanner mô phỏng).
+
+
+## MES Bag data / Wax default
+
+Chạy `node tests/mes-data-core.mjs`, `node tests/mes-data.mjs` và `BROWSER=firefox node tests/mes-data.mjs`. Nguồn / phân biệt synthetic / migration: [MES_BAG_DATA.md](MES_BAG_DATA.md). Các suite B4 dùng `systemLogin` để provision B4 rõ ràng; suite dữ liệu MES giữ nguyên trạm mặc định Wax. Không dùng dữ liệu phát sinh để giả điền cho các trường MES chưa biết.
+
+
+## Adaptive product image / Portable v1.7
+
+`node tests/adaptive-image.mjs`, `BROWSER=firefox node tests/adaptive-image.mjs`: bốn viewport landscape, height-only resize, ảnh hợp lệ / thiếu / lỗi, gallery, zoom/pinch, invariant Bag+Timer, OFF và portrait. Chạy lại với APP_URL trỏ file HTML v1.7 để kiểm tra artifact offline. Không dùng ảnh ngẫu nhiên trong dữ liệu demo. Chi tiết / giới hạn kiểm thử Linux hardware: [ADAPTIVE_PRODUCT_IMAGE.md](ADAPTIVE_PRODUCT_IMAGE.md).
+
+
+## Local demo photography / v1.8
+
+`node tests/demo-product-photos.mjs` và `BROWSER=firefox node tests/demo-product-photos.mjs`. Chạy với APP_URL=file:// trên folder và HTML standalone để kiểm tra ảnh offline. Bao phủ 20 viewport×state, các loại sản phẩm/tỉ lệ, source Detail/Info/Preview, missing/broken, Demo-only và ưu tiên ảnh MES. Nguồn: [DEMO_PRODUCT_PHOTOS.md](DEMO_PRODUCT_PHOTOS.md).
+
+## UI đồng bộ · 11/12/2026
+
+- **Bag Detail actions** (`tests/execution-v6.mjs`): "Thông tin Bag" nằm ở header sản phẩm, Hướng dẫn kỹ thuật là icon 44×44 ở header Gia công trong cả 8 trạng thái, SL / TL chia 2 cột, header hai panel 44–64px.
+- **Yêu cầu của tôi** (`tests/my-requests.mjs`, 1024×600, Chromium + Firefox):
+  - Header giống hệt Home: cùng hộp 56px, padding, vị trí và kích thước của Logo, trạm, Search & Scan, Refresh, Fullscreen, Thông báo, Worker, Account. Không dùng header của Bag Detail.
+  - Hàng tiêu đề: nút Back dùng chung 44×44 bo 8px (Arrow Left), căn giữa theo chiều dọc với "Yêu cầu của tôi", không có nút "Yêu cầu · n".
+  - Footer giống Home: 36px, MES / Scanner / Cân có chấm trạng thái, "Chế độ thử · <version>" lấy cùng nguồn với Home. Không còn footer v3 cũ.
+  - Request Card, Status Badge, chi tiết yêu cầu, Device Center và nút Back không đổi. Không cuộn trang, không lỗi console.
+
+## Đơn vị trọng lượng · Lượng (11/12/2026)
+
+`tests/weight-unit.mjs` (Chromium + Firefox, 1024×600):
+- **Formatter:** 1 / 4.213 / 12.5 / 1250 → `1.0000` / `4.2130` / `12.5000` / `1,250.0000 Lượng`; 0 → `0.0000 Lượng`; null / "" / chữ → `—`; làm tròn 4 số lẻ; 37.5 g = 1 Lượng; tổng có giá trị thiếu thì thành `—`, không thành 0; `viên` / `chiếc` giữ nguyên.
+- **Migration:** Bag MES gửi bằng g được quy đổi một lần, kể cả lịch sử cân, và giữ `weightSource`; nạp lại không quy đổi lần nữa. Bag synthetic và yêu cầu cũ chuyển sang Lượng.
+- **UI:** Bag Detail (đơn vị nhỏ hơn giá trị, tabular-nums, không bị cắt), Thông tin Bag, Cân Bag (ô nhập 0.0001, dấu ".", chênh lệch), Cấp Solder, Xác thực cân MC. Không còn g / gr / gram / kg, không NaN, không lỗi console.
+- **Đã cập nhật:** `work-center`, `bag-info`, `execution-v6`, `list-batch-off`, `receiving-pause`, `core`.

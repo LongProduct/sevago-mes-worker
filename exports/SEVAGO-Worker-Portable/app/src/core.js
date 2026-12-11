@@ -12,7 +12,21 @@ Sevago.Core = (() => {
       s.modelVersion = 3;
     }
     s.bags = s.bags.map((b, i) => Sevago.Mock.enrich(b, i));
-    s.auth = s.auth || Sevago.Mock.makeSession();
+    // Demo: independent daily lists for the other kiosk employees (added once).
+    for (const [owner, base, count] of [
+      ["05679", 381760000, 16],
+      ["00887", 381770000, 12],
+    ])
+      if (!s.bags.some((b) => b.ownerId === owner))
+        s.bags.push(...Sevago.Mock.workerBags(owner, base, count));
+    // MES reference / synthetic Work Center scenarios (added once).
+    if (!s.bags.some((b) => b.id === "K6F-F1821736-01935"))
+      s.bags.push(...Sevago.Mock.scenarioBags("06312"));
+    Sevago.Mock.alignBagData(s);
+    s.auth = { ...Sevago.Mock.makeSession(), ...(s.auth || {}) };
+    // Layer 01 · Authentication Session (no password, only session metadata).
+    s.authSession = s.authSession || null;
+    s.shiftId = s.shiftId || "CA1";
     s.settings = s.settings || {
       model: "HUMAN_MACHINE",
       setup: false,
@@ -20,7 +34,16 @@ Sevago.Core = (() => {
       idleMinutes: 15,
       sound: false,
     };
-    s.settings = { demoMultiIn: true, maxReceivedBags: 10, ...s.settings };
+    s.settings = {
+      demoMode: true,
+      demoMultiIn: true,
+      maxReceivedBags: 10,
+      // Authentication Session lifetime (demo-config, BA/CTO to confirm).
+      authSessionMinutes: 480,
+      // One machine runs one worker's Bag at a time (demo-config).
+      machineExclusive: true,
+      ...s.settings,
+    };
     for (const b of s.bags) {
       if (b.pendingMs === undefined) {
         b.pendingMs = 0;
@@ -38,9 +61,9 @@ Sevago.Core = (() => {
     s.ui = s.ui || { filter: "all", query: "", scroll: 0 };
     s.revision = s.revision || 0;
     s.weighHistory = s.weighHistory || [];
+    normalizeWeights(s);
     for (const r of s.requests) {
       r.workerId = r.workerId || "06312";
-      r.unit = r.unit || "g";
       r.status = r.status === "done" ? "done" : r.status || "waiting";
     }
     s.activeExecutionBagId = s.activeExecutionBagId || active(s)?.id || null;
@@ -112,11 +135,26 @@ Sevago.Core = (() => {
   function persist(s) {
     if (persistent) localStorage.setItem(KEY, JSON.stringify(s));
   }
+  /* Kiosk station: the device provisioning decides the Work Center, line,
+     seat and machine. `??` keeps an explicitly empty value ("not set"). */
+  function station(s) {
+    const d = { ...Sevago.Mock.device, ...(s.settings?.device || {}) };
+    return {
+      ...d,
+      wc: s.settings?.deviceWc ?? d.wc,
+      seat: s.settings?.deviceSeat ?? d.seat,
+      seatRequired: d.seatRequired !== false,
+    };
+  }
+  // A worker may be qualified for several Work Centers (`wcs`); the station
+  // decides which one this session operates.
+  const workerWcs = (w) => w.wcs || [w.wc];
   function worker(s) {
-    return (
+    const w =
       Sevago.Mock.workers.find((w) => w.id === s.auth.workerId) ||
-      Sevago.Mock.workers[0]
-    );
+      Sevago.Mock.workers[0];
+    const wc = station(s).wc;
+    return wc && wc !== w.wc && workerWcs(w).includes(wc) ? { ...w, wc } : w;
   }
   const inScope = (s, b) =>
     Boolean(b && b.ownerId === worker(s).id && b.wc === worker(s).wc);
@@ -134,6 +172,8 @@ Sevago.Core = (() => {
     if (!s.auth.authenticated || s.auth.locked || !s.auth.workspaceConfirmed)
       throw Error("Phiên chưa được xác thực hoặc đang khóa.");
     if (!b) throw Error("Không tìm thấy Bag.");
+    if (b.assignmentRevoked)
+      throw Error(`Bag ${b.id} đã bị thu hồi điều phối. Liên hệ quản lý ca.`);
     if (!inScope(s, b))
       throw Error(
         b.ownerId !== worker(s).id
@@ -154,6 +194,32 @@ Sevago.Core = (() => {
           " trước khi thực thi Bag khác trong quy trình tuần tự mẫu.",
       );
   }
+  /* Shared touchscreen ≠ shared machine. Switching the worker on the screen
+     never pauses anything; only starting / resuming production checks that
+     the machine is not running another worker's Bag (demo-config
+     `machineExclusive`, HUMAN_MACHINE model only). */
+  function machineConflict(s, b) {
+    if (s.settings.model !== "HUMAN_MACHINE" || !s.settings.machineExclusive)
+      return null;
+    const machine = station(s).machine;
+    if (!machine) return null;
+    return (
+      s.bags.find(
+        (x) =>
+          x.id !== b.id &&
+          x.state === "on" &&
+          x.ownerId !== b.ownerId &&
+          x.runStation?.machine === machine,
+      ) || null
+    );
+  }
+  function assertMachine(s, b) {
+    const other = machineConflict(s, b);
+    if (other)
+      throw Error(
+        `Máy ${other.runStation.machine} đang chạy Bag ${other.id} của nhân viên khác. Nhân viên đó cần tạm dừng hoặc OFF trước.`,
+      );
+  }
   function operation(s, b) {
     const cfg = {
       ...(Sevago.Mock.operations?.[b.wc] || {}),
@@ -166,8 +232,11 @@ Sevago.Core = (() => {
       weightPrecision:
         Number.isInteger(precision) && precision >= 0 && precision <= 6
           ? precision
-          : 3,
-      weightUnit: cfg.weightUnit || "g",
+          : 4,
+      // Unit of the stored values: the Bag (MES data) first, then the Work
+      // Center config, else the project standard (Lượng). Display goes
+      // through Sevago.Format, which converts only when this is g / kg.
+      weightUnit: b.weightUnit || cfg.weightUnit || Sevago.Format.WEIGHT_UNIT,
       fields: cfg.fields || [],
       actions: cfg.actions || [
         "weigh",
@@ -235,6 +304,57 @@ Sevago.Core = (() => {
     if (!legal[b.state]?.includes(next))
       throw Error("Không được chuyển " + b.state + " → " + next + ".");
   }
+  /* Weight unit standard (Lượng). Runs on every load (idempotent: after it
+     every weight unit is "lượng", so nothing is converted twice).
+     - Records from MES / API in g or kg: values converted once with
+       Sevago.Format.toLuong (full precision kept, original kept in
+       `weightSource`).
+     - Synthetic demo records (and demo requests / MC batches / weighings):
+       the demo values were declared in "g" only as a label; they are
+       re-declared in Lượng with the same numbers (no physical source). */
+  function normalizeWeights(s) {
+    const F = Sevago.Format,
+      LUONG = F.WEIGHT_UNIT;
+    const foreign = (u) => {
+      const k = F.weightUnitKey(u);
+      return Boolean(k) && F.toLuong(1, k) !== 1;
+    };
+    const fromMes = (b) => /^mes/.test(String(b.dataOrigin || b.src || ""));
+    for (const b of s.bags) {
+      if (!foreign(b.weightUnit)) {
+        if (F.weightUnitKey(b.weightUnit)) b.weightUnit = LUONG;
+        continue;
+      }
+      if (fromMes(b)) {
+        const u = b.weightUnit,
+          conv = (v) => (F.isNil(v) ? v : F.toLuong(v, u)),
+          pick = (o, keys) => {
+            if (!o) return;
+            for (const k of keys) if (k in o) o[k] = conv(o[k]);
+          };
+        b.weightSource = {
+          unit: u,
+          previousWeight: b.previousWeight ?? null,
+          input: b.input ?? null,
+        };
+        pick(b, ["previousWeight", "input"]);
+        for (const w of b.weights || []) pick(w, ["value"]);
+        pick(b.weighing, ["output", "recovery", "added", "loss"]);
+        pick(b.mcConfirmation, [
+          "inWeight",
+          "outWeight",
+          "finishedWeight",
+          "lossWeight",
+        ]);
+      }
+      b.weightUnit = LUONG;
+    }
+    for (const r of s.requests || []) {
+      // Legacy material requests had no unit and meant the weight unit.
+      if (F.isNil(r.unit) || foreign(r.unit)) r.unit = LUONG;
+    }
+    for (const x of s.mcBatches || []) if (foreign(x.unit)) x.unit = LUONG;
+  }
   function numeric(
     value,
     { integer = false, min = 0, max = Infinity, precision = 3 } = {},
@@ -267,12 +387,16 @@ Sevago.Core = (() => {
     load,
     persist,
     worker,
+    station,
+    workerWcs,
     inScope,
     assigned,
     active,
     assertBag,
     validateState,
     assertReceive,
+    machineConflict,
+    assertMachine,
     bagGroup,
     operation,
     waitTimes,

@@ -685,3 +685,32 @@
 .is-list table.is-selecting th:nth-child(7) {
   width: 44px;
 }
+
+/* Two-layer login · "Đổi người" in the list header: keep one line at 1024px. */
+.compact-shell .topbar:not(.topbar-execution) .search-scan {
+  min-width: 220px;
+}
+.compact-shell .brand small,
+.compact-shell .profile strong,
+.compact-shell .profile small {
+  white-space: nowrap;
+}
+.compact-shell .topbar .switch-worker.btn {
+  padding-inline: 10px;
+  font-size: 14px;
+}
+
+/* ---------- My Requests · Home system footer at Home height (36px) ---------- */
+.compact-shell .footer.system-footer.page-footer,
+.compact-shell .footer.system-footer.page-footer .device-strip,
+.compact-shell .footer.system-footer.page-footer .footer-demo {
+  height: var(--list-footer);
+  min-height: var(--list-footer);
+}
+.compact-shell .footer.system-footer.page-footer {
+  font-size: 13px;
+}
+/* Shared Search & Scan keeps its hidden clear button outside the Bag list too. */
+.compact-shell .search-scan [hidden] {
+  display: none !important;
+}

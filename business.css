@@ -1263,6 +1263,135 @@ body[data-motion="off"] .scan-art i {
   font-size: 13px;
   padding: 0 10px;
 }
+/* Scanner simulation (Demo Mode only): waiting Bags as a compact grid,
+   reused in the scan popup and the Receiving Interface. */
+.demo-scan {
+  display: grid;
+  gap: 6px;
+}
+.demo-scan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.demo-scan-head > span {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.demo-scan .demo-scan-all.btn {
+  min-height: 44px;
+  gap: 6px;
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.demo-scan-all svg {
+  width: 18px;
+  height: 18px;
+}
+.demo-scan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.demo-scan .demo-bag.btn {
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-bag svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.demo-bag span {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.15;
+}
+.demo-bag b,
+.demo-bag small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-bag b {
+  font-weight: 600;
+}
+.demo-bag small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.demo-bag[aria-pressed="true"] small {
+  color: inherit;
+}
+.demo-bag[aria-pressed="true"] {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success);
+}
+.demo-scan-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.demo-scan-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Receiving Interface with the demo panel: the Bag list scrolls on its own. */
+.receive-modal .demo-scan {
+  padding: 6px 0;
+  border-top: 1px dashed var(--border-strong);
+  border-bottom: 1px dashed var(--border-strong);
+}
+.receive-modal .demo-scan ~ .rc .bi-table-wrap {
+  max-height: 146px;
+}
+/* An inline scan error (duplicate, wrong worker…) takes one line. */
+.receive-modal .rc-notice ~ .demo-scan ~ .rc .bi-table-wrap {
+  max-height: 112px;
+}
+.rc-scan.has-demo {
+  padding: 0 0 0 12px;
+}
+.rc-scan .demo-scan-all {
+  margin-left: auto;
+}
+.demo-scan-tag {
+  align-self: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+/* Demo Mode: the scanner simulation needs the wide popup at 1024×600. */
+#dialog.scan-modal[data-demo],
+#dialog.receive-modal[data-demo] {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100dvh - 16px);
+}
+#dialog[data-demo] .dialog-body > .form-error:empty {
+  display: none;
+}
+#dialog.receive-modal[data-demo] .dialog-body > * + * {
+  margin-top: 8px;
+}
+#dialog.receive-modal[data-demo] .rc-scan {
+  margin-bottom: 0;
+}
 /* List row affordance: scan required to open. */
 .row-scan {
   display: inline-grid;
@@ -1362,7 +1491,40 @@ body[data-motion="off"] .scan-art i {
   font-size: 14px;
 }
 .receive-modal .bi-table-wrap {
-  max-height: 300px;
+  max-height: 240px;
+}
+/* Smart Scan strip: continuous scanning inside the Receiving Interface. */
+.rc-scan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border: 1px dashed var(--border, #cbd5e1);
+  border-radius: 8px;
+  color: var(--muted, #64748b);
+  font-size: 14px;
+}
+.rc-scan svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.rc-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error-strong);
+  font-size: 14px;
+}
+.rc-notice svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .receive-modal .bi-actions .btn.icon {
   width: 44px;
@@ -1370,4 +1532,216 @@ body[data-motion="off"] .scan-art i {
 }
 .receive-modal .bi-table .num {
   white-space: nowrap;
+}
+
+/* ===== Work Center config alignment (IN / Reject IN / OUT) ===== */
+.rc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rc-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #e8efff;
+  color: var(--exec-in);
+  flex: none;
+}
+.rc-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.rc-code {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+.rc-head small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rc-facts .rc-wide {
+  grid-column: 1 / -1;
+}
+.rc-facts .rc-wide dd {
+  font-size: 15px;
+  word-break: break-all;
+}
+.rc-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rc-note svg {
+  width: 16px;
+  height: 16px;
+}
+#dialog.receive-modal .dialog-foot .btn.primary[data-intent="in"] {
+  background: var(--exec-in);
+  border-color: var(--exec-in);
+  color: #fff;
+}
+#dialog .dialog-foot .btn.danger-outline {
+  background: #fff;
+  color: var(--exec-off);
+  border: 2px solid var(--exec-off);
+}
+#dialog .dialog-foot .btn.danger {
+  background: var(--exec-off);
+  border-color: var(--exec-off);
+  color: #fff;
+}
+#dialog .dialog-foot .btn:disabled {
+  opacity: 0.5;
+}
+#dialog.receive-modal[data-size="reject"] {
+  width: min(680px, calc(100vw - 32px));
+}
+.rc-reject-bag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+  color: var(--error-strong);
+}
+.rc-reject-bag svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.rj-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rj-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rj-option {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #d7dbd6);
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+.rj-option small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+.rj-option[hidden] {
+  display: none;
+}
+.rj-dot {
+  grid-row: span 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+.rj-option[aria-checked="true"] {
+  border-color: var(--exec-off);
+  background: #fdf0f0;
+}
+.rj-option[aria-checked="true"] .rj-dot {
+  border: 6px solid var(--exec-off);
+}
+.rj-note textarea {
+  min-height: 64px;
+}
+/* OUT modal: MC supervisor scan */
+.out-supervisor {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warning-bg);
+}
+.out-supervisor[data-ok="true"] {
+  background: var(--success-bg);
+}
+.out-sup-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.out-sup-status svg {
+  width: 16px;
+  height: 16px;
+}
+#dialog.out-modal .dialog-foot .btn.primary[data-intent="out"] {
+  background: var(--exec-out);
+  border-color: var(--exec-out);
+  color: #fff;
+}
+/* Bag Detail: neutral image fallback, tap-to-view long codes */
+.exec-v4 .product-image.is-empty {
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  background: #f1f2f0;
+}
+.exec-v4 .product-image.is-empty svg {
+  width: 40px;
+  height: 40px;
+}
+.exec-v4 .product-image.is-empty small {
+  font-size: 12px;
+}
+.product-head h2.is-code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.code-chip {
+  display: block;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline dotted;
+}
+.code-full {
+  font-size: 18px;
+  font-weight: 600;
+  word-break: break-all;
+  user-select: all;
+}
+.product-head > div {
+  min-width: 0;
+  flex: 1;
 }

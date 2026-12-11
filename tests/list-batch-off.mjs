@@ -2,7 +2,7 @@
 // model, shared OFF form with parent/child Bags and the configured checklist.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const pw = loadPlaywright(),
   engine = process.env.BROWSER || "chromium";
 const browser = await pw[engine].launch({
@@ -33,16 +33,16 @@ async function keypad(name, value) {
     await page.locator(`#virtual-keyboard [data-key="${c}"]`).click();
   await page.locator("[data-key=ok]").click();
 }
-// Batch Scan via the header scanner icon; the modal is then cancelled so the
-// checkboxes can be exercised (verifications stay for the session).
+// Smart Scan: HID scans of Bags chưa IN open the Receiving Interface and keep
+// adding to it; it is then cancelled so the checkboxes can be exercised
+// (verifications stay for the session).
 async function batchScan(ids) {
-  await page.locator(".topbar [data-action=scan-arm]").click();
-  await page
-    .locator('#dialog [data-action=scan-mode][data-mode="batch"]')
-    .click();
   for (const id of ids) await hidScan(page, id);
-  assert.equal(await page.locator(".scan-batch-list li").count(), ids.length);
-  await page.locator("#dialog [data-action=scan-cancel]").click();
+  assert.equal(
+    await page.locator("#dialog [data-scan-count]").innerText(),
+    String(ids.length),
+  );
+  await page.locator("#dialog [data-action=bi-close]").first().click();
 }
 const noOverflow = () =>
   page.evaluate(
@@ -54,6 +54,7 @@ const noOverflow = () =>
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
@@ -107,7 +108,9 @@ const sel = (await S()).bags.filter((b) => ins.includes(b.id));
 assert.match(bar, new RegExp("SL\\s*" + sel.reduce((a, b) => a + b.qty, 0)));
 assert.match(
   bar,
-  new RegExp(sel.reduce((a, b) => a + b.previousWeight, 0).toFixed(3) + " g"),
+  new RegExp(
+    sel.reduce((a, b) => a + b.previousWeight, 0).toFixed(4) + " Lượng",
+  ),
 );
 // Deselect one, then reselect.
 await page.locator(`[data-action=select-bag][data-id="${ins[2]}"]`).click();
@@ -159,7 +162,7 @@ for (const label of [
   "SL bàn giao",
   "TL bàn giao",
   "Đã quét Barcode",
-  "Xác nhận IN · 3 Bag",
+  "Xác nhận IN (3 Bag)",
 ])
   assert.ok(batchText.includes(label), "batch IN shows " + label);
 assert.doesNotMatch(
@@ -223,21 +226,19 @@ assert.equal(await page.locator("#dialog[open]").count(), 0);
   const next = await page
     .locator("tbody tr[data-id]")
     .evaluateAll((r) => r.map((x) => x.dataset.id));
-  await page.locator(".topbar [data-action=scan-arm]").click();
-  await page
-    .locator('#dialog [data-action=scan-mode][data-mode="batch"]')
-    .click();
   await hidScan(page, next[0]);
   assert.match(
-    await page.locator(".scan-error").innerText(),
+    await page.locator(".page-error, #dialog").first().innerText(),
     /giới hạn/,
     "Multi-IN capacity enforced at scan",
   );
   assert.equal(
-    await page.locator(".scan-batch-list li:not(.scan-batch-empty)").count(),
+    await page.locator("#dialog[data-drawer=batch-in][open]").count(),
     0,
+    "Bag not added",
   );
-  await page.locator("#dialog [data-action=scan-cancel]").click();
+  if (await page.locator("#dialog[open]").count())
+    await page.locator("#dialog").evaluate((d) => d.close());
 }
 await page.evaluate((key) => {
   const s = JSON.parse(localStorage.getItem(key));

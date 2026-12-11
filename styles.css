@@ -1899,3 +1899,17 @@ tbody tr.current:hover {
     display: none !important;
   }
 }
+
+/* Shared weight display (Sevago.Format.weightHtml / weightNumber):
+   value prominent with tabular numbers, "Lượng" smaller. :where() keeps
+   component typography (e.g. Bag metrics) in charge. */
+:where(.weight-value, .weight-cell, .mc-table td, .scale-weight) {
+  font-variant-numeric: tabular-nums;
+}
+:where(.weight-value) {
+  white-space: nowrap;
+}
+:where(.weight-unit) {
+  font-size: 0.72em;
+  font-weight: 500;
+}

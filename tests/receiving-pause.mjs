@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan } from "./helpers.mjs";
+import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
 const engine = process.env.BROWSER || "chromium",
   browser = await loadPlaywright()[engine].launch({
     headless: true,
@@ -77,6 +77,7 @@ async function pauseTask(id) {
 await page.goto(url);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await submit("Đăng nhập");
 await page.locator("#bag-rows").waitFor();
@@ -139,9 +140,9 @@ for (let i = 0; i < 3; i++) {
     waiting[i],
     "Mã sản phẩm",
     "Số lượng bàn giao",
-    "Trọng lượng bàn giao",
-    "Đã quét Barcode",
-    "Hủy",
+    "Trọng lượng trước IN",
+    "Đã xác thực Barcode",
+    "Từ chối IN",
     "Xác nhận IN",
   ])
     assert.ok(text.includes(t), "IN modal shows " + t);
@@ -225,12 +226,28 @@ assert.equal((await current(waiting[4])).state, "in");
 await click("demo");
 await click("toggle-online");
 assert.equal((await current()).runSince, preserved.runSince);
-// Refusing IN stays available on the (read-only) detail of the waiting Bag.
+// Smart Scan: a new Bag opens the IN modal directly (Bag A stays active);
+// "Từ chối IN" is in the same modal.
 await hidScan(page, waiting[5]);
-assert.equal(await page.locator("h1").first().innerText(), "Bag " + waiting[5]);
-await click("reject");
-await page.locator('[data-value="Sai trọng lượng"]').click();
-await submit("Gửi yêu cầu kiểm tra");
+assert.equal(
+  await page.locator("#dialog[data-drawer=batch-in][open]").count(),
+  1,
+);
+assert.equal(await page.locator("#dialog .rc-code").innerText(), waiting[5]);
+assert.equal((await state()).currentId, a.id, "active Bag kept");
+await click("rj-open");
+// Reject IN = second step of the IN modal: search / category / single select.
+assert.equal(await page.locator("#dialog .rj-option").count(), 14);
+assert.ok(await page.locator("#confirm-reject-in").isDisabled());
+await page.locator('[data-action="rj-filter"][data-category="Vật tư"]').click();
+assert.equal(await page.locator("#dialog .rj-option").count(), 7);
+await page.locator('[data-action="rj-pick"][data-value="RJ11"]').click();
+assert.equal(
+  await page.locator('[data-value="RJ11"]').getAttribute("aria-checked"),
+  "true",
+);
+await page.locator("#confirm-reject-in").click();
+await page.waitForTimeout(400);
 assert.equal((await current(waiting[5])).state, "pending");
 assert.equal((await current(waiting[5])).receivedAt, null);
 assert.equal((await current()).state, "on");
@@ -289,7 +306,14 @@ await click("close");
 assert.equal((await current()).state, "pause");
 await pauseTask("material");
 assert.equal(Number(await page.locator("[name=amount]").inputValue()), 0.25);
-assert.equal(await page.locator("[name=amount]").getAttribute("step"), "0.001");
+assert.equal(
+  await page.locator("[name=amount]").getAttribute("step"),
+  "0.0001",
+);
+assert.equal(
+  await page.locator("[name=amount]").getAttribute("data-unit"),
+  "Lượng",
+);
 assert.equal((await current()).pauseSession.id, session);
 assert.equal((await current()).pauseSince, pauseSince);
 await submit("Gửi yêu cầu");

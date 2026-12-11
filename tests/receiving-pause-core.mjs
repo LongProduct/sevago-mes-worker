@@ -20,6 +20,7 @@ vm.createContext(context);
 for (const f of [
   "mock-data",
   "core",
+  "execution-config",
   "services",
   "receiving",
   "scan-first",

@@ -28,3 +28,64 @@ export async function hidScan(page, code) {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(250);
 }
+
+// Layer 01 · Authentication Login (demo account) → lands on Worker Login.
+// No-op when the Worker Login / app is already shown.
+export async function systemLogin(
+  page,
+  account = "worker.demo",
+  password = "123456",
+  // Existing suites exercise the synthetic B4 station. Keep that setup
+  // explicit now that a fresh user demo starts on the Wax reference dataset.
+  testStation = "B4",
+) {
+  await page
+    .locator("#auth-account, #employee-code, #bag-rows")
+    .first()
+    .waitFor();
+  if (!(await page.locator("#auth-account").count())) return;
+  await page.locator("#auth-account").fill(account);
+  await page.locator("#auth-password").fill(password);
+  await page.locator(".auth-form .login-submit").click();
+  await page.locator("#employee-code").waitFor();
+  if (testStation) {
+    const changed = await page.evaluate((wc) => {
+      const key = Sevago.Core.KEY,
+        s = JSON.parse(localStorage.getItem(key));
+      if (!s || Sevago.Core.station(s).wc === wc) return false;
+      s.settings.device = { ...Sevago.Mock.stations[wc] };
+      s.settings.deviceWc = wc;
+      delete s.settings.deviceSeat;
+      s.settings.model = wc === "B4" ? "HUMAN_MACHINE" : "HUMAN_ONLY";
+      localStorage.setItem(key, JSON.stringify(s));
+      return true;
+    }, testStation);
+    if (changed) {
+      await page.reload();
+      await page.locator("#employee-code").waitFor();
+    }
+  }
+}
+
+// Full login: system account (if needed) + employee code.
+export async function login(page, code = "06312") {
+  await systemLogin(page);
+  await page.locator("[name=employee]").fill(code);
+  await page.locator(".login-form button[type=submit]").click();
+  await page.locator("#bag-rows").waitFor();
+}
+
+// Business actions without a header entry point (Khóa màn hình, Đổi ca):
+// the logic is kept, so tests trigger the same app action directly.
+export async function runAction(page, action) {
+  await page.evaluate((a) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.action = a;
+    b.hidden = true;
+    document.body.append(b);
+    b.click();
+    b.remove();
+  }, action);
+  await page.waitForTimeout(150);
+}

@@ -41,7 +41,10 @@ Sevago.Pause = (() => {
         if (o.form && !cfg.actions.includes(o.form)) return false;
         if (
           o.form === "machine-issue" &&
-          (s.settings.model !== "HUMAN_MACHINE" || !cfg.machineId)
+          (!cfg.machineId ||
+            (Sevago.Config
+              ? !Sevago.Config.machine(s, b).applicable
+              : s.settings.model !== "HUMAN_MACHINE"))
         )
           return false;
         return true;

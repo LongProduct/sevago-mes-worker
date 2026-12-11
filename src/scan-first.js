@@ -31,6 +31,12 @@ Sevago.Scan = (() => {
         "mismatch",
         `Mã không khớp: đang chọn Bag ${expectedId} nhưng quét Bag ${code}. Quét lại đúng Bag.`,
       );
+    // MES revoked the assignment (re-dispatched): never act on the scan.
+    if (b.assignmentRevoked)
+      return fail(
+        "revoked",
+        `Bag ${code} đã bị thu hồi điều phối. Liên hệ quản lý ca.`,
+      );
     const me = Core.worker(s);
     if (b.ownerId !== me.id)
       return fail(
@@ -71,13 +77,23 @@ Sevago.Scan = (() => {
   }
   function audit(s, type, detail = {}) {
     s.auditLog = s.auditLog || [];
+    const d = Sevago.Core.station(s);
+    // Who did what, under which sessions, where. Never credentials.
     s.auditLog.push({
       at: Date.now(),
       type,
       workerId: s.auth?.workerId || null,
+      workerSessionId: s.auth?.sessionId || null,
+      authAccount: s.authSession?.account || null,
+      authSessionId: s.authSession?.id || null,
+      shiftId: s.shiftId || null,
       device: {
-        wc: s.settings.deviceWc || "B4",
-        seat: s.settings.deviceSeat || "08",
+        id: d.deviceId || null,
+        site: d.site,
+        line: d.line,
+        wc: d.wc,
+        seat: d.seat,
+        machine: s.settings.model === "HUMAN_MACHINE" ? d.machine : null,
       },
       ...detail,
     });

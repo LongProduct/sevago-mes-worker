@@ -45,16 +45,45 @@ Sevago.Keyboard = (() => {
       root.hidden ? "0px" : root.offsetHeight + "px",
     );
     document.body.classList.toggle("keyboard-open", !root.hidden);
+    // Screens that position their own form (Authentication login) listen to
+    // this event instead of being scrolled.
+    document.dispatchEvent(
+      new CustomEvent("keyboard:layout", {
+        detail: { open: !root.hidden, height: root.offsetHeight },
+      }),
+    );
+    if (target?.closest(".auth-screen")) return;
     setTimeout(
       () => target?.scrollIntoView({ block: "nearest", behavior: "instant" }),
       30,
     );
   }
-  function close() {
+  let closing = null;
+  function hide() {
+    clearTimeout(closing);
+    closing = null;
+    root.classList.remove("is-closing");
     root.hidden = true;
-    target = null;
     document.body.append(root);
     height();
+  }
+  function close() {
+    const wasOpen = !root.hidden,
+      // Slide-down only on the Authentication screen (other forms unchanged).
+      animate =
+        wasOpen &&
+        !closing &&
+        document.querySelector(".auth-screen") &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target = null;
+    if (!animate) return hide();
+    root.classList.add("is-closing");
+    document.dispatchEvent(
+      new CustomEvent("keyboard:layout", {
+        detail: { open: false, height: 0 },
+      }),
+    );
+    closing = setTimeout(hide, 160);
   }
   function open(el) {
     if (!eligible(el)) return;
@@ -66,8 +95,16 @@ Sevago.Keyboard = (() => {
       accent = false;
       symbols = false;
       shift = el.dataset.keyboard === "code";
+      // Account / password start in lower case (Shift for upper case).
+      if (["account", "password"].includes(el.dataset.keyboard)) shift = false;
     }
     el.inputMode = "none";
+    if (closing) {
+      // Re-opened during the slide-down: keep the keyboard, no flicker.
+      clearTimeout(closing);
+      closing = null;
+      root.classList.remove("is-closing");
+    }
     const host = el.closest("dialog") || document.body;
     host.append(root);
     root.hidden = false;
@@ -87,15 +124,18 @@ Sevago.Keyboard = (() => {
     const out = root.querySelector(".keyboard-value");
     if (out && target)
       out.textContent =
-        (target.type === "password" ? "•".repeat(draft.length) : draft) ||
-        "Chưa nhập";
+        // Passwords are never shown in the preview (even with Show Password).
+        (target.type === "password" || target.dataset.keyboard === "password"
+          ? "•".repeat(draft.length)
+          : draft) || "Chưa nhập";
   }
   function draw() {
     if (!target) return;
     const num = numeric() || digits(),
       code = target.dataset.keyboard === "code",
       pass =
-        target.type === "password" || target.dataset.keyboard === "password";
+        target.type === "password" || target.dataset.keyboard === "password",
+      account = target.dataset.keyboard === "account";
     const label =
       document.querySelector(`label[for="${target.id}"]`)?.textContent ||
       target.getAttribute("aria-label") ||
@@ -108,14 +148,14 @@ Sevago.Keyboard = (() => {
           ? Array.from(
               "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐ.,?!",
             )
-          : "1234567890 QWERTYUIOP ASDFGHJKL ZXCVBNM-_/"
+          : "1234567890 QWERTYUIOP ASDFGHJKL ZXCVBNM.-_"
               .replaceAll(" ", "")
               .split("");
     const keyButton = (k) =>
       `<button type="button" data-key="${escape(k)}">${escape(!shift && k.length === 1 ? k.toLowerCase() : k)}</button>`;
     const keyHTML =
       !num && !accent && !symbols
-        ? ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM-_/"]
+        ? ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM.-_"]
             .map(
               (row) =>
                 `<div class="keyboard-row">${Array.from(row).map(keyButton).join("")}</div>`,
@@ -130,7 +170,7 @@ Sevago.Keyboard = (() => {
             )
             .map(keyButton)
             .join("");
-    root.innerHTML = `<div class="keyboard-top"><strong>${escape(label)} ${escape(target.dataset.unit || "")}</strong><output class="keyboard-value" aria-live="polite"></output><button type="button" data-key="cancel">Hủy nhập</button><button type="button" data-key="hide">Ẩn ⌄</button></div><div class="keyboard-layout ${num ? "numeric" : accent || symbols ? "accent" : "alpha"}"><div class="keyboard-keys">${keyHTML}</div><div class="keyboard-tools">${!num ? `<button type="button" data-key="shift">${shift ? "ABC" : "abc"}</button>${!code && !pass ? `<button type="button" data-key="accent">${accent ? "ABC" : "Tiếng Việt"}</button><button type="button" data-key="space">Dấu cách</button>${target.tagName === "TEXTAREA" ? '<button type="button" data-key="enter">Xuống dòng ↵</button>' : ""}` : ""}${!code ? '<button type="button" data-key="symbols">Ký hiệu</button>' : ""}<button type="button" data-key="back">⌫ Xóa</button>` : ""}<button type="button" data-key="clear">Xóa tất cả</button><button type="button" class="primary" data-key="ok">Xác nhận</button></div></div><p class="keyboard-error" role="alert"></p>`;
+    root.innerHTML = `<div class="keyboard-top"><strong>${escape(label)} ${escape(target.dataset.unit || "")}</strong><output class="keyboard-value" aria-live="polite"></output><button type="button" data-key="cancel">Hủy nhập</button><button type="button" data-key="hide">Ẩn ⌄</button></div><div class="keyboard-layout ${num ? "numeric" : accent || symbols ? "accent" : "alpha"}"><div class="keyboard-keys">${keyHTML}</div><div class="keyboard-tools">${!num ? `<button type="button" data-key="shift">${shift ? "ABC" : "abc"}</button>${!code && !pass && !account ? `<button type="button" data-key="accent">${accent ? "ABC" : "Tiếng Việt"}</button>` : ""}${!code ? `<button type="button" data-key="space">Dấu cách</button>` : ""}${target.tagName === "TEXTAREA" ? '<button type="button" data-key="enter">Xuống dòng ↵</button>' : target.dataset.enter ? '<button type="button" data-key="enter">Enter ↵</button>' : ""}${!code ? '<button type="button" data-key="symbols">Ký hiệu</button>' : ""}<button type="button" data-key="back">⌫ Xóa</button>` : ""}<button type="button" data-key="clear">Xóa tất cả</button><button type="button" class="primary" data-key="ok">Xác nhận</button></div></div><p class="keyboard-error" role="alert"></p>`;
     preview();
     height();
   }
@@ -198,6 +238,14 @@ Sevago.Keyboard = (() => {
     if (k === "back" || k === "⌫") {
       replace = false;
       set(draft.slice(0, -1));
+      return;
+    }
+    if (k === "enter" && el.tagName !== "TEXTAREA") {
+      const next =
+        el.dataset.enter === "next" && document.getElementById(el.dataset.next);
+      close();
+      if (next) next.focus();
+      else if (el.dataset.enter === "submit") el.form?.requestSubmit();
       return;
     }
     let char = k === "space" ? " " : k === "enter" ? "\n" : k;
