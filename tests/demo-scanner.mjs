@@ -256,7 +256,7 @@ await patch(
 await page.locator(`tr[data-id="${active}"]`).click();
 await page.locator(".topbar-execution").waitFor();
 const a0 = await bagOf(active);
-await page.locator("[data-action=incoming]").click();
+await page.locator(".topbar-execution [data-action=scan]").click();
 await page.waitForTimeout(200);
 g = await grid();
 const [q1, q2] = g.map(([id]) => id).filter((id) => id !== revoked);

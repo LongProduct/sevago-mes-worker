@@ -87,12 +87,55 @@ assert.equal(L.ws.h, 44, "worker info 44px");
 assert.equal(L.acc.w, 44);
 assert.equal(L.acc.h, 44);
 assert.match(L.wsText, /Thiên Bụt/);
-assert.match(L.wsText, /06312 · Công nhân/);
-assert.doesNotMatch(L.wsText, /Đổi người/, "no separate Đổi người button");
+assert.match(L.wsText, /06312 · Đổi người/);
+assert.doesNotMatch(L.wsText, /Công nhân/);
+assert.match(L.wsText, /Đổi người/, "visible action inside the single worker button");
 assert.equal(L.old, 0, "no separate switch / account buttons");
 assert.ok(!L.overflow && !L.pageScroll, "fits 1024px");
 assert.ok(L.header <= 64, "header height " + L.header);
 if (shots) await page.screenshot({ path: `${shots}/header-list.png` });
+
+// The complete identity and action remain a single touch target on every shared header.
+const style = await page.locator('.worker-switch').evaluate(e => {
+  const c = getComputedStyle(e), svg = e.querySelector('svg').getBoundingClientRect();
+  return {bg:c.backgroundColor,border:c.borderColor,color:c.color,radius:c.borderRadius,padding:c.paddingLeft,icon:[svg.width,svg.height],buttons:e.querySelectorAll('button').length};
+});
+assert.deepEqual(style,{bg:'rgb(229, 240, 236)',border:'rgb(182, 208, 200)',color:'rgb(7, 85, 75)',radius:'8px',padding:'12px',icon:[20,20],buttons:0});
+const compact = await page.locator('.worker-switch').evaluate(e => {
+  const r=e.getBoundingClientRect(), small=e.querySelector('small'), name=e.querySelector('strong');
+  return {width:r.width,height:r.height,lines:[name.textContent,small.textContent],padding:getComputedStyle(e).padding,internalDivider:e.querySelectorAll('.worker-switch-action,.header-divider').length};
+});
+assert.ok(compact.width>=150 && compact.width<=180);
+assert.equal(compact.height,44);
+assert.equal(compact.padding,'6px 12px');
+assert.deepEqual(compact.lines,['Thiên Bụt','06312 · Đổi người']);
+assert.equal(compact.internalDivider,0);
+// Long names truncate; the code/action and other header targets stay visible.
+const longName = await page.locator('.worker-switch').evaluate(e => {
+  const name=e.querySelector('strong'),original=name.textContent;
+  name.textContent='Nguyễn Thị Hoàng Anh Phương Nguyễn Thị Hoàng Anh';
+  const label=e.querySelector('small'),r=e.getBoundingClientRect(),lr=label.getBoundingClientRect(),nr=name.getBoundingClientRect();
+  const result={width:r.width,overflow:name.scrollWidth>name.clientWidth,ellipsis:getComputedStyle(name).textOverflow,labelFits:lr.left>=r.left && lr.right<=r.right,labelText:label.textContent,nameH:nr.height};
+  name.textContent=original;
+  return result;
+});
+assert.equal(longName.width,180);
+assert.ok(longName.overflow && longName.labelFits);
+assert.equal(longName.ellipsis,'ellipsis');
+assert.equal(longName.nameH,16);
+assert.equal(longName.labelText,'06312 · Đổi người');
+for (const [width,height] of [[1280,720],[1366,768],[1920,1080]]) {
+  await page.setViewportSize({width,height});
+  const g=await group('.topbar');
+  assert.ok(!g.overflow&&!g.pageScroll);
+  assert.equal(g.header,L.header,'header never grows with worker switch');
+}
+await page.setViewportSize({width:1024,height:600});
+const requestsButton=page.locator('[data-action=requests]').first();
+await requestsButton.click();
+assert.match(await page.locator('.topbar .worker-switch').innerText(),/Đổi người/);
+assert.ok(!(await group('.topbar')).overflow,'supporting screen header fits');
+await page.locator('[data-action=back]').first().click();
 
 // Auth icon → popover with only Đăng xuất hệ thống (no Đổi nhân viên etc.).
 await page.locator(".topbar .sys-account-btn").click();
@@ -148,7 +191,8 @@ if (shots) await page.screenshot({ path: `${shots}/header-detail.png` });
 // Tap worker information → straight to Worker Login (no popup / dropdown).
 const bagBefore = (await S()).bags.find((b) => b.id === "381746438"),
   authBefore = (await S()).authSession.id;
-await page.locator(".topbar-execution .worker-switch").click();
+// Click the name area, not just the switch icon.
+await page.locator(".topbar-execution .worker-switch strong").click();
 await page.locator("[name=employee]").waitFor();
 assert.equal(
   await page.locator("dialog[open]").count(),
@@ -190,5 +234,5 @@ assert.equal(s.bags.find((b) => b.id === "381746438").state, "on");
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(
-  `PASS Header worker (${engine}): List / Detail order refresh · fullscreen · notifications · worker · divider · auth, 44px targets, no separate Đổi người / dropdown, header ${L.header}px / ${D.header}px, worker tap → Worker Login directly (session kept, Bag ON + timer unchanged), auth popover logout only.`,
+  `PASS Header worker (${engine}): List / Detail order refresh · fullscreen · notifications · worker · divider · auth, 44px targets, visible Đổi người in one button / no dropdown, header ${L.header}px / ${D.header}px, worker tap → Worker Login directly (session kept, Bag ON + timer unchanged), auth popover logout only.`,
 );

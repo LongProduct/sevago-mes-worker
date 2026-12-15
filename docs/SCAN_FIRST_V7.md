@@ -102,9 +102,9 @@ Khi đang làm Bag A mà quét Bag B: nếu B chưa IN, Receiving Interface mở
 
 ## 8. Quick Receive
 
-> **11/12/2026:** quét Bag mới ngay tại Execution Detail (HID hoặc "Nhận thêm Bag") → Receiving Interface đè lên Bag A → IN → quay lại Bag A ([SMART_SCAN](SMART_SCAN.md)).
+> **11/12/2026:** quét Bag mới ngay tại Execution Detail (HID hoặc icon Quét mã Bag) → Receiving Interface đè lên Bag A → IN → quay lại Bag A ([SMART_SCAN](SMART_SCAN.md)).
 
-- Nút Nhận Bag trên header của Bag Detail mở Modal quét (chế độ Quick Receive).
+- Từ 15/12/2026 header Bag Detail không còn nút Nhận Bag; nhận thêm Bag bằng máy quét HID hoặc icon Quét mã Bag ([EXECUTION_V6](EXECUTION_V6.md)).
 - Quét 1 Bag sẽ mở form tiếp nhận có sẵn với mã đã đối chiếu. Quét nhiều Bag sẽ mở Batch IN. Vẫn có nút "Danh sách chờ nhận" (danh sách cũ).
 - Không mở Bag mới thay cho Bag đang ON, không tự ON, không reset timer.
 - Khoảng thời gian nhận Bag được ghi theo `operation.receiving.interruption`:

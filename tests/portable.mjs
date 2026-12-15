@@ -84,8 +84,7 @@ await page.locator("#bag-rows").waitFor();
 assert.equal(await page.locator("tbody tr[data-id]").count(), 30);
 // One real flow offline: receive → ON → pause/resume via the adaptive modal.
 await openRow(page, "381746439");
-await A(page, "start");
-await page.getByRole("button", { name: "Xác nhận bắt đầu" }).click();
+await A(page, "start"); // Direct ON
 await page.waitForTimeout(400);
 await A(page, "pause");
 await page.locator('[data-action=choice][data-value="break"]').click();

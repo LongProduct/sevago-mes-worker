@@ -154,6 +154,7 @@ for (const phase of [
         b.getBoundingClientRect().height,
         b.getBoundingClientRect().width,
       ]);
+    const icons = [...h.querySelectorAll(".header-tools > .btn.icon")];
     return {
       variant: h.dataset.variant,
       header: rect(".topbar").height,
@@ -182,7 +183,20 @@ for (const phase of [
       bigType: big?.dataset.executionTimer || null,
       bigSize: big ? parseFloat(getComputedStyle(big).fontSize) : 0,
       tools,
-      counter: h.querySelector(".quick-receive .receive-count")?.innerText,
+      quickReceive: h.querySelectorAll(
+        ".quick-receive, .receive-count, [data-action=incoming]",
+      ).length,
+      iconTools: icons.map((b) => b.dataset.action),
+      gaps: icons
+        .slice(1)
+        .map((b, i) =>
+          Math.round(
+            b.getBoundingClientRect().left -
+              icons[i].getBoundingClientRect().right,
+          ),
+        ),
+      switcher: !!h.querySelector("[data-action=switch]"),
+      account: !!h.querySelector(".sys-account-btn"),
       actions: [
         ...document.querySelectorAll(".execution-action-bar>button"),
       ].map((b) => b.dataset.action),
@@ -254,18 +268,19 @@ for (const phase of [
       assert.ok(r.timers.includes(t), "ON shows " + t);
     assert.match(r.text, /Tiêu chuẩn/);
   }
-  const s = await state();
-  const incoming = s.bags.filter(
-    (b) =>
-      b.ownerId === "06312" &&
-      b.wc === "B4" &&
-      (b.state === "in" || (b.state === "pending" && !b.receivedAt)),
-  ).length;
-  assert.equal(
-    Number(r.counter),
-    incoming,
-    L + "Quick Receive counter = QC assigned, not IN",
+  // Quick Receive button removed: no icon, no badge, no leftover gap.
+  assert.equal(r.quickReceive, 0, L + "no Quick Receive button / badge");
+  assert.deepEqual(
+    r.iconTools,
+    ["scan", "fullscreen", "notifications"],
+    L + "header tools",
   );
+  assert.ok(
+    r.gaps.every((g) => g === r.gaps[0] && g >= 4 && g <= 12),
+    L + "even gaps " + r.gaps,
+  );
+  assert.ok(r.switcher, L + "Đổi nhân viên kept");
+  assert.ok(r.account, L + "account menu kept");
   if (["ready", "on", "pause", "off"].includes(phase))
     await page.screenshot({ path: `${shots}/sevago-v6-${phase}.png` });
 }
@@ -405,8 +420,8 @@ const target = before.bags.find(
     b.state === "in" &&
     b.id !== active.id,
 );
-await click("incoming");
-// Quick Receive opens the Barcode Scan Modal; scanning the new Bag opens the
+await click("scan");
+// The header scan icon opens the Barcode Scan Modal; scanning the new Bag opens the
 // compact IN confirmation (no weighing / fields); confirming keeps the active Bag.
 assert.equal(
   await page.locator("#dialog[data-drawer=scan][open]").count(),
@@ -439,6 +454,6 @@ assert.equal(a2.receivingInterruptions[0].policy, "record-only");
 assert.match(a2.events.at(-1).text, /Chỉ ghi nhận/);
 assert.deepEqual(errors, []);
 console.log(
-  `PASS V6 header ${engine}: list variant unchanged; execution variant 64px (back · Bag · status · icon scan · Quick Receive counter · fullscreen · bell · worker), no Bag page header; 8 states fit 1024×600 (stepper 40, bar 68, footer 32), image 168, timer 64–72, no duplicated times, all product/operation fields, ON = Pause/OFF only; Quick Receive keeps active Bag/timer, records interruption only; no console errors.`,
+  `PASS V6 header ${engine}: list variant unchanged; execution variant 64px (back · Bag · status · icon scan · fullscreen · bell · worker), no Bag page header; 8 states fit 1024×600 (stepper 40, bar 68, footer 32), image 168, timer 64–72, no duplicated times, all product/operation fields, ON = Pause/OFF only; receiving by scan keeps active Bag/timer, records interruption only; no console errors.`,
 );
 await browser.close();

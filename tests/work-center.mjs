@@ -283,8 +283,7 @@ assert.deepEqual(
   ["Bắt đầu · ON"],
 );
 // ON → standard labels PAUSE + OFF.
-await A("start");
-await page.locator('#dialog button[type="submit"]').click();
+await A("start"); // Direct ON: one tap
 await page.waitForTimeout(500);
 assert.equal((await bagOf("K6F-F1821736-01935")).state, "on");
 assert.deepEqual(

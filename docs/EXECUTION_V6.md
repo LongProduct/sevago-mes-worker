@@ -9,18 +9,19 @@ Ngày triển khai: 10/12/2026. Màn hình danh sách Bag không đổi.
 | Variant | Khi nào | Nội dung |
 |---|---|---|
 | `list` | Danh sách, màn hỗ trợ | Giữ nguyên: logo, module, Xưởng / Line / WC, Seat / Máy, Quét mã Bag, Fullscreen, Thông báo, Công nhân (56px) |
-| `execution` (`data-variant="execution"`) | Bag Detail | Một tầng 64px: ← Back · **Bag ID (h1)** · Status · icon Quét mã · icon Nhận Bag + counter · Fullscreen · Thông báo · Công nhân thu gọn |
+| `execution` (`data-variant="execution"`) | Bag Detail | Một tầng 64px: ← Back · **Bag ID (h1)** · Status · icon Quét mã · Fullscreen · Thông báo · Công nhân thu gọn |
 
 - Bag Page Header riêng phía dưới đã bỏ.
 - Các thông tin đưa ra khỏi header không bị mất: Xưởng / Line, WC, Seat và Máy chuyển sang dòng mô tả công đoạn ở cột phải.
 - Mọi nút trên header có vùng chạm 48 × 48px.
 
-## Quick Receive
+## Nhận thêm Bag (không còn nút riêng, 15/12/2026)
 
-- Icon Package Plus kèm counter. Counter là số Bag QC đã phân công nhưng chưa IN (`Sevago.Receiving.incoming`).
-- Chạm vào mở Shared Right Drawer với luồng có sẵn: chọn Bag → kiểm tra Bag vật lý / nguyên liệu → kiểm đếm → cân và đối soát → Xác nhận IN.
+- Đã bỏ nút Quick Receive (icon Package Plus + badge số Bag chờ nhận) khỏi header Bag Detail ở mọi trạng thái. Các nút còn lại tự dồn lại, khoảng cách đều nhau.
+- Nhận thêm Bag bằng cách **quét mã**: máy quét HID ngay tại Bag Detail, hoặc icon Quét mã Bag. Bag chưa IN → Receiving Interface (một hoặc nhiều Bag); Bag đã IN → mở Execution Detail ([SMART_SCAN](SMART_SCAN.md)).
+- Logic dùng chung được giữ: action `incoming`, danh sách chờ nhận, `Sevago.Receiving.incoming`. Danh sách chờ nhận dạng drawer hiện không có lối vào từ giao diện; Bag chờ nhận xem ở tab "Chờ nhận" của Danh sách Bag.
 - Không ghi đè Active Bag, không tự ON Bag mới, không reset Timer.
-- **Thời gian dừng khi nhận Bag khác:** quy định MES chưa được xác nhận. Cấu hình `operation.receiving.interruption = "record-only"` (demo-config): khoảng từ lúc mở Quick Receive đến lúc IN thành công, nếu Bag đang thực thi ở ON, được ghi vào `bag.receivingInterruptions[]` kèm một sự kiện lịch sử. Thời gian gia công **không bị trừ** và trạng thái không đổi. Đóng drawer mà không IN thì bỏ phiên này.
+- **Thời gian dừng khi nhận Bag khác:** quy định MES chưa được xác nhận. Cấu hình `operation.receiving.interruption = "record-only"` (demo-config): khoảng từ lần quét Bag mới đầu tiên đến lúc IN thành công, nếu Bag đang thực thi ở ON, được ghi vào `bag.receivingInterruptions[]` kèm một sự kiện lịch sử. Thời gian gia công **không bị trừ**. Đóng mà không IN thì bỏ phiên này. (Trước đây tính từ lúc bấm nút Quick Receive.)
 
 ## Workspace (1024 × 600)
 

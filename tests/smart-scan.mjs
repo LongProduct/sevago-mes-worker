@@ -234,8 +234,9 @@ assert.equal(s.activeExecutionBagId, xOn, "Active Bag not overridden");
 assert.equal(a1.state, "on", "no auto PAUSE / OFF / OUT");
 assert.equal(a1.runSince, a0.runSince, "timer not reset");
 assert.equal(a1.runMs, a0.runMs);
-// Header "Nhận thêm Bag" leads to the same Smart Scan.
-await A("incoming");
+// Header "Quét mã Bag" leads to the same Smart Scan (no Quick Receive button).
+assert.equal(await page.locator(".topbar [data-action=incoming]").count(), 0);
+await A("scan");
 assert.equal(
   await page.locator("#dialog[data-drawer=scan][open]").count(),
   1,

@@ -41,7 +41,7 @@ Mô phỏng bằng nút “QC phân công thêm · Demo” ở Chế độ thử
 
 ## Pause Action Center
 
-- Khi ON, không có hàng Quick Actions. Sticky bar chỉ có Tạm dừng / OFF. Thông tin Bag, Nhận thêm Bag và hướng dẫn hiện có được giữ.
+- Khi ON, không có hàng Quick Actions. Sticky bar chỉ có Tạm dừng / OFF. Thông tin Bag và hướng dẫn hiện có được giữ.
 - Tạm dừng → chọn lý do / nghiệp vụ → xác nhận PAUSE qua API → **chỉ sau thành công** mới mở form hiện có.
 - Các tác vụ gồm cân kiểm tra, đổi trả, NVL, Solder, máy, phát sinh, kỹ thuật, nghỉ, lý do khác và tác vụ theo quyền / operation.
 - Khi PAUSE: Thao tác khác / Tiếp tục sản xuất. Mở thêm nghiệp vụ không tạo PAUSE mới, không đổi `pauseSince`, không reset thời gian gia công.

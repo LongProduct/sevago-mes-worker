@@ -16,6 +16,12 @@
 
 **Đơn vị trọng lượng (11/12/2026):** mọi trọng lượng Bag / nguyên liệu hiển thị bằng **Lượng**, 4 số lẻ, `1,250.0000 Lượng`, 0 → `0.0000`, thiếu → `—`, qua Shared Weight Formatter `Sevago.Format` ([WEIGHT_UNIT](docs/WEIGHT_UNIT.md)).
 
+**Bàn phím số nổi (14/12/2026):** mọi trường số nghiệp vụ dùng Floating Numeric Keypad 7-8-9 / 4-5-6 / 1-2-3 / 0-00-. đặt cạnh ô nhập, không đẩy modal; chế độ số nguyên / thập phân (trọng lượng 4 số lẻ, Lượng); bàn phím đăng nhập và QWERTY giữ nguyên ([NUMERIC_KEYPAD](docs/NUMERIC_KEYPAD.md)).
+
+**ON một chạm (14/12/2026):** "Bắt đầu · ON" gửi giao dịch ngay, không còn popup xác nhận; vẫn kiểm tra đủ quy tắc, có loading trong nút, chống gửi trùng ([DIRECT_ON](docs/DIRECT_ON.md)).
+
+**OFF Checklist rút gọn (14/12/2026):** OFF còn 2 bước, dùng chung cho Bag Detail và Quick OFF: Lý do OFF → Tự kiểm, cả hai bước trong một Fullscreen Modal chung (header / stepper / footer cố định) (danh sách tiêu chí liên tục, kết luận tự động, Quay lại · Hoàn thành OFF). Không nhập SL đạt/lỗi, không màn xác nhận trung gian ([OFF_CHECKLIST](docs/OFF_CHECKLIST.md)).
+
 Receiving / PAUSE: 06312 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). IN rút gọn: quét mã Bag → xác nhận IN, không cân / nhập liệu ([SIMPLIFIED_IN](docs/SIMPLIFIED_IN.md)). Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
 
 [Nghiệp vụ, cấu hình, file và giới hạn](docs/RECEIVING_AND_PAUSE.md). Bộ kiểm thử cho quy trình mới: `node tests/receiving-pause-core.mjs`, `node tests/receiving-pause.mjs`, `node tests/list-compact.mjs`. Các giả định cũ về IN không cần kiểm tra / cân hoặc mở tác vụ trực tiếp khi ON đã được thay bằng acceptance suite mới.

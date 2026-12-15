@@ -321,28 +321,145 @@ assert.equal(
   "Danh sách Bag",
   "no Bag Detail needed",
 );
-// Jumping to review shows every missing condition; checklist cannot be skipped.
-await A("off-step", '[data-step="review"]');
-const errs = await page.locator(".sd-errors").innerText();
-assert.match(errs, /lý do OFF/);
-assert.match(errs, /Checklist tự kiểm còn 7/);
-await page.getByRole("button", { name: "Xác nhận OFF" }).click();
-await page.waitForTimeout(300);
-assert.equal((await bagOf("381746438")).state, "on");
+// Unified Fullscreen OFF Modal · step 1: lý do, ghi chú, phạm vi Bag con.
+assert.equal(
+  await page.locator("#dialog.fullscreen-form.off-dialog").count(),
+  1,
+  "step 1 already fullscreen",
+);
+assert.equal(
+  await page.locator("#dialog-title").innerText(),
+  "Kết thúc OFF · Bag 381746438",
+);
+assert.equal(
+  await page.locator(".off-steps li").count(),
+  2,
+  "stepper from step 1",
+);
+assert.equal(
+  await page
+    .locator('.off-steps [aria-current="step"]')
+    .getAttribute("data-step"),
+  "result",
+);
+assert.match(
+  await page.locator(".off-baginfo").innerText(),
+  /Bag 381746438[\s\S]*Số lượng[\s\S]*3 chiếc/,
+);
+assert.equal(
+  await page.locator("[name=offGood]").count(),
+  0,
+  "no good-quantity entry at step 1",
+);
+assert.equal(await page.locator("[name=offNg]").count(), 0);
+assert.equal(await page.locator(".off-reason[aria-checked=true]").count(), 0);
+const foot1 = await page.locator("#dialog .dialog-foot").innerText();
+assert.match(foot1, /Hủy/);
+assert.match(foot1, /Tiếp tục tự kiểm/);
+// Geometry shared by both steps (compared after moving to step 2).
+const frame = () =>
+  page.evaluate(() => {
+    const r = (sel) => {
+      const b = document.querySelector(sel).getBoundingClientRect();
+      return [b.x, b.y, b.width, b.height].map(Math.round).join(",");
+    };
+    return {
+      dialog: r("#dialog"),
+      head: r("#dialog .dialog-head"),
+      steps: r(".off-steps"),
+      info: r(".off-baginfo"),
+      foot: r("#dialog .dialog-foot"),
+      bodyTop: Math.round(
+        document.querySelector(".off-body").getBoundingClientRect().y,
+      ),
+      dialogEl:
+        document.querySelector("#dialog").dataset.marker ||
+        (document.querySelector("#dialog").dataset.marker = "same"),
+    };
+  });
+const frame1 = await frame();
+assert.equal(frame1.dialog, "0,0,1024,600", "fullscreen 1024×600");
+const hh = +frame1.head.split(",")[3],
+  sh = +frame1.steps.split(",")[3],
+  fh = +frame1.foot.split(",")[3];
+assert.ok(hh >= 48 && hh <= 56, "header 48–56: " + hh);
+assert.ok(sh >= 40 && sh <= 44, "stepper 40–44: " + sh);
+assert.ok(fh >= 60 && fh <= 68, "footer ≈64: " + fh);
+const reasonH = (await page.locator(".off-reason").first().boundingBox())
+  .height;
+assert.ok(reasonH <= 52, "reasons not stretched to the screen height");
+// Checklist cannot be reached without a reason.
+await A("off-next");
+assert.match(
+  await page.locator("#dialog .form-error").innerText(),
+  /lý do OFF/,
+);
+assert.equal(await page.locator(".cl-list").count(), 0);
+await page.screenshot({ path: `${shots}/sevago-off-step1.png` });
 // Partial OFF: only child C1 (1 chiếc).
-await A("off-step", '[data-step="result"]');
 await page
   .locator('[data-action=off-reason][data-value="Hết ca làm việc"]')
   .click();
-await A("off-step", '[data-step="children"]');
+assert.equal(
+  await page
+    .locator('.off-reason[data-value="Hết ca làm việc"]')
+    .getAttribute("aria-checked"),
+  "true",
+);
 await A("off-child", '[data-id="381746438-C2"]');
 assert.match(await page.locator(".off-scope").innerText(), /OFF từng phần/);
-await A("off-step", '[data-step="result"]');
-await keypad("offGood", "1");
-await A("off-step", '[data-step="checklist"]');
+await A("off-next");
+// Step 2 · same modal, same header / stepper / Bag info / footer positions.
+const frame2 = await frame();
+assert.equal(frame2.dialogEl, "same", "same dialog, not reopened");
+for (const k of ["dialog", "head", "steps", "info", "foot", "bodyTop"])
+  assert.equal(frame2[k], frame1[k], "no layout shift: " + k);
+assert.equal(
+  await page
+    .locator('.off-steps [aria-current="step"]')
+    .getAttribute("data-step"),
+  "checklist",
+);
+assert.equal(
+  await page.locator(".off-body.off-fade").count(),
+  1,
+  "fade on body",
+);
+assert.equal(
+  await page.locator(".off-body[data-step=checklist] .cl-list").count(),
+  1,
+);
+assert.equal(await page.locator(".off-steps li").count(), 2, "2 steps only");
+assert.equal(
+  await page.locator("#dialog [role=tab], #dialog .product-tab").count(),
+  0,
+);
 assert.match(await page.locator(".cl-head").innerText(), /0\/7/);
+assert.equal(
+  await page.locator(".cl-eval [aria-pressed=true]").count(),
+  0,
+  "no default Đạt",
+);
+assert.match(
+  await page.locator(".cl-conclusion").innerText(),
+  /Chưa hoàn thành tự kiểm[\s\S]*Còn 7 tiêu chí/,
+);
+const done = page.locator("[data-off-complete]");
+assert.ok(await done.isDisabled(), "Hoàn thành OFF waits for all criteria");
+const foot2 = await page.locator("#dialog .dialog-foot").innerText();
+assert.match(foot2, /Quay lại/);
+assert.doesNotMatch(foot2, /Tiếp tục|Xác nhận OFF/);
 const images = await page.locator(".cl-img").count();
-assert.ok(images > 0, "reference images shown when configured");
+assert.ok(images >= 5, "reference images (one or many) shown when configured");
+assert.equal(
+  await page
+    .locator(".cl-item")
+    .nth(3)
+    .locator(".cl-img[data-kind=ok]")
+    .count(),
+  2,
+  "several Đạt images on one criterion",
+);
 await page.locator(".cl-img").first().click();
 assert.equal(
   await page.locator(".image-zoom:not([hidden])").count(),
@@ -350,12 +467,48 @@ assert.equal(
   "image zoom",
 );
 await A("zoom-close");
+const rows = await page
+  .locator(".cl-item")
+  .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+assert.ok(
+  rows.every((h) => h >= 60 && h <= 80),
+  "compact rows 64–80px: " + rows,
+);
 const evalBtn = await page.locator(".cl-eval .btn").first().boundingBox();
-assert.ok(evalBtn.height >= 48, "Đạt / Không đạt ≥ 48px");
+assert.ok(evalBtn.height >= 44, "Đạt / Không đạt ≥ 44px");
+// Sticky header & footer: list scrolls, dialog head/foot stay put.
+const headTop = (await page.locator("#dialog .dialog-head").boundingBox()).y;
+await page.locator(".off-body").evaluate((e) => (e.scrollTop = 9999));
+assert.equal(
+  (await page.locator("#dialog .dialog-head").boundingBox()).y,
+  headTop,
+);
+const footBox = await page.locator("#dialog .dialog-foot").boundingBox();
+assert.ok(footBox.y + footBox.height <= 600, "footer visible");
+await page.locator(".off-body").evaluate((e) => (e.scrollTop = 0));
 const checks = page.locator('[data-action=off-check][data-value="ok"]');
 for (let i = 0; i < (await checks.count()); i++) await checks.nth(i).click();
+assert.match(
+  await page.locator(".cl-conclusion").innerText(),
+  /Tất cả tiêu chí đạt/,
+);
+// Result can be changed before completing.
 await page.locator('[data-action=off-check][data-value="ng"]').nth(1).click();
 assert.match(await page.locator(".cl-head").innerText(), /7\/7.*1 không đạt/s);
+assert.match(
+  await page.locator(".cl-conclusion").innerText(),
+  /Có tiêu chí không đạt[\s\S]*Kích thước/,
+);
+assert.equal(
+  await page.locator(".cl-conclusion [name=offNg]").count(),
+  1,
+  "defect pieces asked only on Không đạt (configured)",
+);
+assert.equal(
+  await page.locator("[name=offNg]").inputValue(),
+  "",
+  "defects never inferred from failed criteria",
+);
 assert.ok(
   await page.evaluate(() => {
     const body = document.querySelector(".off-body");
@@ -367,13 +520,34 @@ assert.ok(
   "no horizontal scroll",
 );
 await page.screenshot({ path: `${shots}/sevago-v8-checklist.png` });
-await A("off-step", '[data-step="review"]');
-assert.match(await page.locator(".sd-errors").innerText(), /không đạt/);
-await A("off-step", '[data-step="result"]');
+await page.locator("[data-off-complete]").click();
+await page.waitForTimeout(300);
+assert.match(
+  await page.locator("#dialog .form-error").innerText(),
+  /ghi chú|số chiếc lỗi/i,
+);
+assert.equal((await bagOf("381746438")).state, "on");
+await keypad("offNg", "0");
 await page.locator("[name=offNote]").fill("Kích thước lệch, chuyển sửa");
-await A("off-step", '[data-step="review"]');
-assert.equal(await page.locator(".sd-errors").count(), 0);
-await page.getByRole("button", { name: "Xác nhận OFF" }).click();
+await page.locator("[name=offNote]").dispatchEvent("input");
+await page.locator("#virtual-keyboard [data-key=hide]").click();
+// Quay lại keeps the answers (same fullscreen modal).
+await A("off-prev");
+assert.equal(
+  await page.locator("#dialog.off-dialog .off-step-reason").count(),
+  1,
+);
+assert.deepEqual(await frame(), frame1, "back: no layout shift");
+assert.equal(
+  await page
+    .locator('.off-reason[data-value="Hết ca làm việc"]')
+    .getAttribute("aria-checked"),
+  "true",
+  "reason kept",
+);
+await A("off-next");
+assert.match(await page.locator(".cl-head").innerText(), /7\/7/);
+await page.locator("[data-off-complete]").click();
 await page.waitForTimeout(500);
 let b = await bagOf("381746438");
 assert.equal(b.state, "on", "partial OFF keeps parent ON");
@@ -386,6 +560,9 @@ assert.equal(
   b.offRecords[0].checklist.filter((c) => c.result === "ng").length,
   1,
 );
+assert.equal(b.offRecords[0].conclusion, "ng");
+assert.equal(b.offRecords[0].good, 1);
+assert.equal(b.offRecords[0].ng, 0);
 // Full OFF of the remaining child from Bag Detail (same OFF form).
 await openRow(page, "381746438", "td:nth-child(3)");
 await A("finish");
@@ -397,14 +574,12 @@ assert.equal(
 await page
   .locator('[data-action=off-reason][data-value="Hoàn thành công đoạn"]')
   .click();
-await keypad("offGood", "2");
-await A("off-step", '[data-step="children"]');
 assert.equal(
   await page.locator(".off-child:not([disabled])").count(),
   1,
   "only eligible children",
 );
-await A("off-step", '[data-step="checklist"]');
+await A("off-next");
 assert.match(
   await page.locator(".cl-head").innerText(),
   /0\/7/,
@@ -412,8 +587,8 @@ assert.match(
 );
 const ok2 = page.locator('[data-action=off-check][data-value="ok"]');
 for (let i = 0; i < (await ok2.count()); i++) await ok2.nth(i).click();
-await A("off-step", '[data-step="review"]');
-const send = page.getByRole("button", { name: "Xác nhận OFF" });
+assert.equal(await page.locator(".cl-conclusion [name=offNg]").count(), 0);
+const send = page.locator("[data-off-complete]");
 await send.click();
 await send.click({ force: true }).catch(() => {});
 await page.waitForTimeout(500);

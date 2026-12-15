@@ -1101,6 +1101,9 @@ Sevago.Mock = (() => {
         batchOff: false,
         partialOff: true,
         checklistFailPolicy: "require-note",
+        // Simplified OFF Checklist: defect pieces are asked only when a criterion
+        // is "Không đạt" ("on-fail"); omit to never ask. Pending BA confirmation.
+        defectQty: "on-fail",
         source: "demo-config",
       },
       // Worker self-inspection checklists, selected by operation + product.
@@ -1139,7 +1142,8 @@ Sevago.Mock = (() => {
               step: 4,
               name: "Đá đủ số lượng",
               description: "Đủ số viên theo BOM / 1 chiếc.",
-              okImage: refImage("#2e7d5b", "Đ"),
+              // Several reference images per result are supported.
+              okImages: [refImage("#2e7d5b", "Đ1"), refImage("#2e7d5b", "Đ2")],
               ngImage: refImage("#bb4d00", "K"),
             },
             {

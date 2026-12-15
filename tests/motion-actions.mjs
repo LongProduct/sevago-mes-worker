@@ -237,13 +237,68 @@ for (const [phase, e] of Object.entries(expect)) {
 /* Business integration: motion follows confirmed MES state. */
 await fixture("ready");
 let rect = (await stepper()).rect;
+// Direct ON: one tap, no confirmation modal; loading state inside the button.
 await page.evaluate(() => Sevago.Services.api.failNext());
-await A("start");
-await submit("Xác nhận bắt đầu");
+await page.locator("[data-action=start]").click();
+const loading = await page.evaluate(() => {
+  const b = document.querySelector("[data-action=start]");
+  return {
+    disabled: b.disabled,
+    busy: b.getAttribute("aria-busy"),
+    loading: b.dataset.loading,
+    text: b.innerText,
+    dialog: document.querySelector("#dialog").open,
+  };
+});
+assert.deepEqual(
+  loading,
+  {
+    disabled: true,
+    busy: "true",
+    loading: "true",
+    text: "Đang bắt đầu…",
+    dialog: false,
+  },
+  "loading in button, no popup",
+);
+await page.waitForTimeout(400);
 assert.equal((await bag()).state, "ready");
+assert.equal((await bag()).runSince ?? null, null, "timer unchanged");
 assert.deepEqual((await stepper()).moving, [], "failed ON → no motion");
-await submit("Xác nhận bắt đầu");
+assert.match(await page.locator(".page-error").innerText(), /từ chối/);
+assert.equal(
+  await page.locator("[data-action=start]").innerText(),
+  "Bắt đầu · ON",
+  "button restored after failure",
+);
+assert.equal(await page.locator("[data-action=start]").isDisabled(), false);
+// Double tap sends a single ON transaction.
+await page.evaluate(() => {
+  const b = document.querySelector("[data-action=start]");
+  b.click();
+  b.click();
+});
+await page.waitForTimeout(500);
 assert.equal((await bag()).state, "on");
+assert.equal(
+  (await bag()).events.filter((e) => /Bắt đầu gia công · ON/.test(e.text))
+    .length,
+  1,
+  "no duplicate ON",
+);
+assert.equal(
+  await page.evaluate(() => document.querySelector("#dialog").open),
+  false,
+  "no success popup",
+);
+assert.deepEqual(
+  (await page.locator(".execution-action-bar .btn").allInnerTexts()).map((x) =>
+    x.trim(),
+  ),
+  ["PAUSE", "OFF"],
+  "ON replaced by PAUSE + OFF",
+);
+assert.ok((await bag()).runSince > 0, "timer started");
 assert.deepEqual(
   (await stepper()).moving,
   ["ON"],

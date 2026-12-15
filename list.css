@@ -442,7 +442,7 @@
     flex-wrap: wrap;
     padding-block: 6px;
   }
-  .compact-shell .profile span {
+  .compact-shell .profile:not(.worker-switch) span {
     display: none;
   }
   .is-list .table-wrap {
@@ -577,7 +577,7 @@
   .search-scan {
     min-width: 200px;
   }
-  .compact-shell .topbar:not(.topbar-execution) .profile span {
+  .compact-shell .topbar:not(.topbar-execution) .profile:not(.worker-switch) span {
     display: none;
   }
 }

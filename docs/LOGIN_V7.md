@@ -131,9 +131,7 @@ Lỗi hiển thị inline và mã đã nhập được giữ lại. Không có p
 ## 5. Đổi nhân viên (tối giản)
 
 Điểm vào:
-- Header danh sách: nút **Đổi người** (icon + chữ).
-- Header Bag Detail: icon Đổi nhân viên.
-- Menu nhân viên: mục **Đổi nhân viên**.
+- Header dùng chung (Danh sách Bag, Bag Detail, Yêu cầu của tôi): một nút gồm tên, dòng **mã · Đổi người** và icon chuyển người bên phải.
 - Màn khóa: nút **Đổi nhân viên**.
 
 Luồng (`switchWorker()` → `endWorker()`):
@@ -158,14 +156,14 @@ Danh sách Bag lọc theo `ownerId` và `wc` của người đang đăng nhập 
 
 Đổi người không PAUSE gì cả. Chỉ khi **bắt đầu / tiếp tục sản xuất** (ON, hết SETUP → ON, RESUME), hệ thống mới kiểm tra `Core.assertMachine`. Nếu máy của trạm (`device.machine`, mô hình Người + Máy, `settings.machineExclusive` bật) đang chạy Bag ON của **nhân viên khác** thì chặn, với thông báo "Máy M-1233 đang chạy Bag … của nhân viên khác…". Vị trí chạy được ghi vào `bag.runStation = {deviceId, seat, machine}`.
 
-### Header gọn: thông tin công nhân = Đổi nhân viên (11/12/2026)
+### Header: Worker Switch Button (15/12/2026)
 
-- Nút "Đổi người" và khối thông tin công nhân được gộp thành **một nút** (`.worker-switch`, cao 44px, bo 8px, padding 10px). Nút hiển thị tên (semibold), dòng phụ "mã · Công nhân" và icon chuyển nhân viên 20px. Có trạng thái pressed / focus-visible, không phụ thuộc hover, không có chevron hay dropdown.
+- Tái sử dụng `workerSwitch()` thành **một nút Compact** `.worker-switch`: rộng auto 150–180px, cao 44px, bo 8px, padding 6px 12px, gap 8px. Nền `#E5F0EC`, viền `#B6D0C8`, chữ/icon `#07554B`. Dòng 1: tên 14px semibold, truncate khi dài. Dòng 2: **mã · Đổi người** 12px, luôn hiển thị. Icon chuyển 20px ở bên phải. Bỏ vai trò và divider bên trong. Cùng một variant tại List, Detail và các trang hỗ trợ. Có default / hover / pressed / focus-visible; không có dropdown hoặc button con. Icon tài khoản hệ thống và divider bên ngoài vẫn độc lập.
 - Chạm nút → `switchWorker()` như cũ: kiểm tra giao dịch đang xử lý, kết thúc Worker Session rồi về thẳng Worker Login. Không có popup, không hiện / điền thông tin người trước. Authentication Session được giữ; Bag và Timer không đổi (không PAUSE / OFF / OUT).
 - Ngoài cùng bên phải: divider + icon tài khoản hệ thống tròn 44px. Icon này dùng lại `systemAccountMenu()` của Worker Login, popover chỉ có "Đăng xuất hệ thống", logic đăng xuất giữ nguyên.
 - Thứ tự nhóm phải:
   - Bag List: Làm mới → Fullscreen → Thông báo → Công nhân → | → Tài khoản.
-  - Bag Detail: Quét / Nhận thêm (giữ nguyên) → Fullscreen → Thông báo → Công nhân → | → Tài khoản.
+  - Bag Detail: Quét → Fullscreen → Thông báo → Công nhân → | → Tài khoản.
   - Chiều cao header không đổi (List 56px, Detail 64px ở 1024 × 600).
 - Menu nhân viên cũ (`account()`: Đổi ca, Khóa màn hình, thông tin tài khoản) **không còn điểm vào trên header**. Logic vẫn giữ nguyên: khóa tự động khi không thao tác vẫn chạy; test gọi trực tiếp action `lock` / `shift` qua `runAction()` trong `tests/helpers.mjs`.
 - Kiểm thử: `tests/header-worker.mjs`. Ảnh: `docs/screenshots/header-worker/`.

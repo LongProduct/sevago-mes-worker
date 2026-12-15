@@ -19,7 +19,7 @@ Mã nguồn: `smartScan()` trong `app.js`, dùng `Sevago.Scan.validate` trong `s
 | OFF (Chờ OUT) | Execution Detail · luồng OUT theo cấu hình (none / station / mc) |
 | OUT | Execution Detail chỉ xem (Lịch sử Bag / Về danh sách) |
 
-Mọi lần quét đều đi qua cùng một hàm, dù quét từ HID ở bất kỳ đâu, chuỗi phím nhanh trong ô tìm kiếm, Modal "Quét mã Bag" trên header, nút "Nhận thêm Bag" ở Execution Detail hay khi đang mở danh sách chờ nhận.
+Mọi lần quét đều đi qua cùng một hàm, dù quét từ HID ở bất kỳ đâu, chuỗi phím nhanh trong ô tìm kiếm, Modal "Quét mã Bag" trên header hay khi đang mở danh sách chờ nhận.
 
 - **Không có bước chọn chế độ.** Đã bỏ hai tab "Quét 1 Bag / Quét nhiều Bag · IN" trong Modal quét.
 - **Không tự IN khi quét.** IN chỉ xảy ra khi bấm "Xác nhận IN".
@@ -44,7 +44,7 @@ Mọi lần quét đều đi qua cùng một hàm, dù quét từ HID ở bất 
 
 ## 3. Quick Receive (đang làm Bag A)
 
-1. Ở Execution Detail của Bag A (ví dụ đang ON), quét một hoặc nhiều Bag mới bằng HID, hoặc bấm nút "Nhận thêm Bag" rồi quét.
+1. Ở Execution Detail của Bag A (ví dụ đang ON), quét một hoặc nhiều Bag mới bằng HID, hoặc bấm icon Quét mã Bag rồi quét.
 2. Receiving Interface mở đè lên Bag A, và Bag A vẫn hiển thị phía sau.
 3. Bấm "Xác nhận IN (n Bag)" để quay lại Bag A.
 
@@ -79,12 +79,12 @@ Mọi lần quét đều được ghi Audit (`scan-verified` với `mode: "smart
 
 - Giữ ô Search & Scan hợp nhất trên header. Không thêm nút quét riêng.
 - Danh sách Bag không có nút "Nhận Bag" riêng (đã kiểm tra; chỉ có "Chọn" / "Yêu cầu").
-- Execution Detail giữ hai icon đã có: Quét mã Bag và "Nhận thêm Bag" (có số Bag chờ nhận). Cả hai mở cùng một Smart Scan.
+- Execution Detail chỉ còn icon Quét mã Bag. Nút "Nhận thêm Bag" và badge đã bỏ từ 15/12/2026; nhận thêm Bag bằng cách quét.
 
 ## 6. Cần BA xác nhận
 
 1. **Chạm dòng Bag chưa IN rồi quét:** demo mở Bag Detail (nút "Tiếp nhận · IN"), giống như trước. Có muốn chuyển thẳng sang Receiving Interface không?
-2. **Hai icon trên header của Execution Detail** (Quét / Nhận thêm Bag) nay có cùng hành vi. Có gộp thành một icon không?
+2. ~~Hai icon trên header của Execution Detail~~: đã chốt 15/12/2026, bỏ nút Nhận thêm Bag, giữ icon Quét mã Bag.
 3. **Thu hồi điều phối:** demo dùng cờ `assignmentRevoked`. Cần trường / sự kiện MES thật và cách báo cho công nhân đang mở Bag đó.
 4. **Giới hạn Multi-IN** (`maxReceivedBags`, demo 10) tính cả Bag đang chờ trong danh sách hay chỉ Bag đã IN? Demo kiểm tra khi quét và kiểm tra lại khi xác nhận.
 
@@ -124,7 +124,7 @@ Chỉ hiện khi bật Demo Mode: `settings.demoMode !== false` và trạm có `
 | Mã không tồn tại | Luôn | Mã 381799999, báo lỗi |
 
 **Nhận thêm Bag khi đang ON:**
-1. Ở Execution Detail của Bag đang ON, bấm icon "Nhận thêm Bag".
+1. Ở Execution Detail của Bag đang ON, bấm icon Quét mã Bag.
 2. Popup có cùng lưới Bag; bấm các Bag, rồi bấm "Xác nhận IN (n Bag)".
 3. App quay lại Bag đang ON. Active Bag và Timer giữ nguyên.
 

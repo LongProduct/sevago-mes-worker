@@ -123,3 +123,23 @@ Chạy `node tests/mes-data-core.mjs`, `node tests/mes-data.mjs` và `BROWSER=fi
 - **Migration:** Bag MES gửi bằng g được quy đổi một lần, kể cả lịch sử cân, và giữ `weightSource`; nạp lại không quy đổi lần nữa. Bag synthetic và yêu cầu cũ chuyển sang Lượng.
 - **UI:** Bag Detail (đơn vị nhỏ hơn giá trị, tabular-nums, không bị cắt), Thông tin Bag, Cân Bag (ô nhập 0.0001, dấu ".", chênh lệch), Cấp Solder, Xác thực cân MC. Không còn g / gr / gram / kg, không NaN, không lỗi console.
 - **Đã cập nhật:** `work-center`, `bag-info`, `execution-v6`, `list-batch-off`, `receiving-pause`, `core`.
+
+## OFF Checklist rút gọn (14/12/2026)
+
+- `tests/off-checklist.mjs` (Node): 2 bước, lý do / "Khác" cần ghi chú, tiêu chí theo cấu hình (thứ tự, nhóm, nhiều ảnh), không mặc định Đạt, kết luận pending / ok / ng / none, đổi kết quả, số chiếc lỗi chỉ hỏi khi có Không đạt và `defectQty: "on-fail"` (không suy luận), policy `block`, lọc theo sản phẩm, phạm vi Bag con, migrate bản nháp 4 bước.
+- `tests/list-batch-off.mjs` (Chromium + Firefox, 1024×600): modal bước 1 (không có ô SL đạt, chặn khi chưa chọn lý do), bước 2 full-screen (2 ô stepper, không tab sản phẩm, hàng 64–80px, ảnh nhiều tấm + phóng to, header / footer sticky, Hoàn thành OFF disabled khi chưa chấm đủ, kết luận 3 trạng thái, Quay lại giữ kết quả), OFF từng phần / toàn phần, không gửi trùng.
+- Đã cập nhật `receiving-pause.mjs`, `mes-data.mjs`. `flows.mjs` / `execution-v4.mjs` (không chạy trong CI) vẫn dùng form OFF đời cũ.
+
+## ON một chạm (14/12/2026)
+
+- `tests/motion-actions.mjs`: không popup; loading trong nút; MES từ chối → giữ `ready`, Timer / Chevron không đổi, nút khôi phục; chạm đúp → 1 ON; thành công → PAUSE + OFF, không popup thành công.
+- `tests/worker-switch.mjs`: xung đột máy hiện trên trang. `work-center`, `mes-data`, `portable` dùng ON một chạm. `flows.mjs` / `execution-v4.mjs` (ngoài CI) vẫn dùng popup cũ.
+
+## Floating Numeric Keypad (14/12/2026)
+
+- `tests/numeric-keypad.mjs` (Chromium + Firefox, 1024×600): layout / kích thước, vị trí cạnh ô nhập (không che, modal và drawer không xê dịch, không reserve chiều cao), decimal 4 số lẻ (Lượng), integer, giá trị 0, vượt giới hạn, nhiều dấu thập phân, ⌫, Xóa, Xác nhận (không submit), Hủy, phím vật lý, chuyển trường, API cấu hình, QWERTY / keypad đăng nhập giữ nguyên. Chi tiết: [NUMERIC_KEYPAD](NUMERIC_KEYPAD.md).
+
+## Bỏ nút Quick Receive trên header Bag Detail (15/12/2026)
+
+- `tests/execution-v6.mjs`: ở 8 trạng thái (IN, ready, SETUP, ON, PAUSE, PENDING, OFF, OUT) header chỉ có Quét · Fullscreen · Thông báo · Đổi nhân viên · Tài khoản; không còn nút / badge; khoảng cách giữa các icon bằng nhau.
+- `smart-scan`, `demo-scanner`, `login-scan`, `mes-data`, `receiving-pause`: nhận một / nhiều Bag qua icon Quét mã Bag khi Bag khác đang ON; Active Bag và Timer giữ nguyên.

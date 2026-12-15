@@ -319,8 +319,7 @@ await A("receive");
 await page.locator("#confirm-batch-in").click();
 await page.waitForTimeout(400);
 assert.equal((await bagOf("381746438")).state, "ready");
-await A("start");
-await page.getByRole("button", { name: "Xác nhận bắt đầu" }).click();
+await A("start"); // Direct ON: no confirmation modal
 await page.waitForTimeout(400);
 const bagA = await bagOf("381746438");
 assert.equal(bagA.state, "on");
@@ -379,12 +378,11 @@ const bagB = await bagOf("381760001");
 assert.equal(bagB.state, "ready");
 assert.equal(bagB.receivingCheck.workerId, "05679", "IN belongs to 05679");
 // Shared screen ≠ shared machine: 05679 cannot ON while A runs on M-1233.
-await A("start");
-await page.getByRole("button", { name: "Xác nhận bắt đầu" }).click();
+await A("start"); // Direct ON: no confirmation modal
 await page.waitForTimeout(400);
 assert.equal((await bagOf("381760001")).state, "ready", "machine conflict");
 assert.match(
-  await page.locator("#dialog").innerText(),
+  await page.locator(".page-error").innerText(),
   /M-1233 đang chạy Bag 381746438/,
 );
 await page.keyboard.press("Escape");

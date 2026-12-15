@@ -58,7 +58,7 @@ Khi submit, guard chạy lại toàn bộ các điều kiện trên. Hệ thốn
 | Single IN (Bag Detail, trạng thái IN)   | Nút "Nhận Bag · IN". Nếu chưa quét thì mở Modal quét trước.                                                                          |
 | Batch IN (danh sách)                    | Chỉ chọn được Bag đã quét → modal nhiều Bag                                                                                          |
 | Smart Scan (11/12/2026)                 | Quét Bag chưa IN → modal, quét tiếp để thêm → "Xác nhận IN (n Bag)" ([SMART_SCAN](SMART_SCAN.md))                                                                                                 |
-| Quick Receive (Bag Detail đang ON)      | Danh sách chờ nhận → "Quét để nhận" → modal. Active Bag và timer giữ nguyên; khoảng dừng ghi theo `operation.receiving.interruption` |
+| Quick Receive (Bag Detail đang ON)      | Quét mã Bag (HID hoặc icon Quét) → modal. Active Bag và timer giữ nguyên; khoảng dừng ghi theo `operation.receiving.interruption` |
 | HID scanner khi Drawer chờ nhận đang mở | Mở Modal quét chế độ nhận                                                                                                            |
 
 "Từ chối IN" vẫn có trên Bag Detail chỉ đọc (Bag chờ nhận khi đang làm Bag khác). **Cập nhật v1.5:** "Từ chối IN" nằm trong modal "Tiếp nhận Bag" (bước chọn lý do trong cùng modal, 14 lý do master data); nút trên Bag Detail là "Tiếp nhận · IN". Xem [WORK_CENTER_CONFIG §10](WORK_CENTER_CONFIG.md).

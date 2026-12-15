@@ -430,11 +430,11 @@ assert.equal((await bagOf("381750003")).state, "on");
 await A("close");
 
 /* ======================= Quick Receive (single scan) ======================= */
-await A("incoming");
+await A("scan");
 assert.equal(await scanModal(), 1);
 assert.match(
   await page.locator("#dialog .dialog-sub").innerText(),
-  /Nhận thêm Bag/,
+  /Xác thực Bag vật lý/,
 );
 const b13 = await bagOf("381750013");
 await hidScan(page, "381750013");

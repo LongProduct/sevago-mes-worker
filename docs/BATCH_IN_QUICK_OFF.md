@@ -32,18 +32,18 @@ Luồng: QC phân công → bàn giao vật lý → chọn các Bag thực nhậ
 ## 3. Quick OFF và OFF Form dùng chung
 
 - Có thể OFF ngay từ danh sách (chọn Bag ON → Kết thúc OFF) hoặc từ Bag Detail (Kết thúc · OFF). Cả hai mở **cùng một form** (`src/off-form.js`). Mở form không làm thay đổi trạng thái.
-- Các bước: **Kết quả & lý do** (sản lượng đạt / lỗi bằng keypad, lý do OFF theo cấu hình, ghi chú) → **Bag con** (chỉ hiện khi Bag có Bag con) → **Tự kiểm** → **Xác nhận** (hiện toàn bộ lỗi kiểm tra).
+- Các bước (từ 14/12/2026, [OFF_CHECKLIST](OFF_CHECKLIST.md)): **1 · Lý do OFF** (lý do theo cấu hình, ghi chú, phạm vi Bag con) → **2 · Tự kiểm** (Checklist + kết luận, Quay lại · Hoàn thành OFF). Cả hai bước trong một Fullscreen Modal chung. Đã bỏ bước Xác nhận và ô sản lượng đạt / lỗi.
 - **Bag cha/con** (`bag.childBags`, quan hệ lấy từ MES, không bị sửa):
   - Chỉ Bag con chưa OFF mới chọn được.
   - Chọn tất cả: **OFF toàn phần**, Bag cha chuyển Chờ OUT, `good` / `ng` là tổng của các lần OFF.
   - Chọn một phần: **OFF từng phần**, chỉ các Bag con đã chọn chuyển OFF, Bag cha vẫn ON và timer không đổi.
-  - Bag không có Bag con: không hiện bước này.
+  - Bag không có Bag con: không hiện phần chọn Bag con.
 - Batch OFF nhiều Bag bị chặn bằng cấu hình `operation.off.batchOff = false`.
 
 ## 4. Checklist tự kiểm
 
 - Cấu hình theo công đoạn và sản phẩm trong `operation.checklists[]` (`appliesTo.items`, `appliesTo.stoneBom`). Bộ "Stone check" 4 tiêu chí chỉ áp dụng cho Item có BOM đá, không áp cho toàn công đoạn.
-- Mỗi tiêu chí gồm: bước, tên, mô tả, thông tin sản phẩm (ở phần đầu), ảnh Đạt / Không đạt (chỉ hiện khi có, chạm để phóng to), nút Đạt / Không đạt cao 48px.
+- Mỗi tiêu chí gồm: STT, tên, mô tả, nhóm, ảnh Đạt / Không đạt (một hoặc nhiều, chỉ hiện khi có, chạm để phóng to), nút Đạt / Không đạt cao 48px. Chi tiết: [OFF_CHECKLIST](OFF_CHECKLIST.md).
 - Có thanh tiến độ. Chỉ vùng nội dung cuộn. Action bar cố định. Không cuộn ngang. **Không bao giờ tự đánh dấu Đạt.**
 - Chưa đánh giá đủ tiêu chí thì không OFF được. Có tiêu chí không đạt thì xử lý theo `operation.off.checklistFailPolicy`: demo dùng `require-note` (bắt buộc ghi chú); đặt `block` thì chặn OFF.
 - Kết quả được lưu vào `bag.offRecords[].checklist`.

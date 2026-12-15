@@ -31,16 +31,15 @@ Sevago.ProductImages = (() => {
   const items = (b, state) => media(b, state).images;
   const available = (b, state) =>
     items(b, state).filter((x) => status.get(x.src) !== "error");
-  function panel(b, { esc, icon, state }) {
+  function panel(b, { esc, icon, state, variant = "detail" }) {
     const source = media(b, state);
     const list = available(b, state),
       first = list[0];
-    return `<div class="image-slot" data-product-media data-media-demo="${source.demo}" data-image-sources="${esc(JSON.stringify(list))}" data-media-state="${first ? (status.get(first.src) === "ready" ? "ready" : "loading") : "empty"}">${first ? `<button type="button" class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm ${esc(first.alt)}"><img data-product-photo src="${esc(first.src)}" alt="${esc(first.alt)}" decoding="async" draggable="false">${source.demo ? '<span class="product-photo-label">Ảnh mẫu Demo</span>' : ""}<span class="product-zoom" aria-hidden="true">${icon("maximize")}</span></button>` : ""}<div class="product-image is-empty" role="img" aria-label="Chưa có hình ảnh">${icon("package")}<small data-image-message>${first ? "Đang tải hình ảnh" : "Chưa có hình ảnh"}</small></div></div>`;
+    return `<div class="image-slot" data-gallery-variant="${variant === "drawer" ? "drawer" : "detail"}" data-product-media data-media-demo="${source.demo}" data-image-sources="${esc(JSON.stringify(list))}" data-media-state="${first ? (status.get(first.src) === "ready" ? "ready" : "loading") : "empty"}">${first ? `<button type="button" class="product-image" data-action="product-image" aria-label="Phóng to hình sản phẩm ${esc(first.alt)}"><img data-product-photo src="${esc(first.src)}" alt="${esc(first.alt)}" decoding="async" draggable="false">${source.demo && variant !== "drawer" ? '<span class="product-photo-label">Ảnh mẫu Demo</span>' : ""}<span class="product-zoom" aria-hidden="true">${icon("maximize")}</span></button>` : ""}<div class="product-image is-empty" role="img" aria-label="Chưa có hình ảnh">${icon("package")}<small data-image-message>${first ? "Đang tải hình ảnh" : "Chưa có hình ảnh"}</small></div></div>`;
   }
   function info(b, c) {
     const source = media(b, c.state);
-    if (!source.images.length) return "";
-    return `<div class="bag-info-media">${panel(b, c)}${source.demo ? `<p>Ảnh mẫu Demo · ${c.esc(source.label)}<small>${c.esc(source.credit)} · Không phải ảnh kỹ thuật MES.</small></p>` : ""}</div>`;
+    return `<div class="bag-info-media">${panel(b, { ...c, variant: "drawer" })}<div class="bag-info-media-caption"><strong>${c.esc(b.name || b.item || b.id)}</strong>${b.name && b.item ? `<span>${c.esc(b.item)}</span>` : ""}${source.demo ? `<span>Ảnh mẫu Demo</span><small>${c.esc(source.label)} · ${c.esc(source.credit)} · Không phải ảnh kỹ thuật MES.</small>` : ""}</div></div>`;
   }
   function syncPanel(slot, ready) {
     slot.dataset.mediaState = ready ? "ready" : "empty";

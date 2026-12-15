@@ -1,7 +1,13 @@
 // Real MES reference identifiers across the existing UI and business contexts.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
-import { systemLogin, hidScan, openIncomingList, openRow } from "./helpers.mjs";
+import {
+  systemLogin,
+  hidScan,
+  openIncomingList,
+  openRow,
+  runAction,
+} from "./helpers.mjs";
 const engine = process.env.BROWSER || "chromium";
 const browser = await loadPlaywright()[engine].launch({
   headless: true,
@@ -151,16 +157,16 @@ await page.locator("#confirm-batch-in").click();
 await page.waitForTimeout(350);
 assert.equal((await b(ids[0])).state, "ready");
 await A("start");
-await submit();
+await page.waitForTimeout(400);
 assert.equal((await b(ids[0])).state, "on");
 const original = await b(ids[0]);
 // Quick Receive / Smart batch scan: same alphanumeric IDs, no fake totals.
-await A("incoming");
+await runAction(page, "incoming");
 await openIncomingList(page);
 assert.match(await page.locator("#dialog").innerText(), new RegExp(ids[1]));
 await close();
 // Smart Scan: no mode choice; scans add to the Receiving Interface.
-await A("incoming");
+await A("scan");
 await hidScan(page, ids[1]);
 await hidScan(page, ids[2]);
 assert.equal(await page.locator("#dialog [data-scan-count]").innerText(), "2");
@@ -194,7 +200,7 @@ await page.locator("#bag-rows").waitFor();
 await hidScan(page, ids[0]);
 assert.equal((await b(ids[0])).runSince, running.runSince);
 // Reject IN retains exact Bag link in the existing request lifecycle.
-await A("incoming");
+await A("scan");
 await hidScan(page, ids[3]);
 await A("rj-open");
 await page.locator("[data-action=rj-pick][data-value=RJ11]").click();
@@ -208,10 +214,6 @@ await A("finish");
 await page
   .locator('[data-action=off-reason][data-value="Hoàn thành công đoạn"]')
   .click();
-await page.locator("[name=offGood]").fill("1");
-if (await page.locator("#virtual-keyboard [data-key=hide]").isVisible())
-  await page.locator("#virtual-keyboard [data-key=hide]").click();
-await A("off-next");
 await A("off-next");
 await submit();
 assert.equal((await b(ids[0])).state, "off");

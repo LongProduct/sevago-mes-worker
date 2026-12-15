@@ -52,7 +52,7 @@ Lưu mốc bắt đầu và thời gian tích lũy thay vì tăng mỗi giây. K
 - MockMesApi → endpoint giao dịch, state machine, revision và idempotency server.
 - MockScaleAdapter → protocol thật, stable flag, đơn vị và hiệu chuẩn.
 - HidScannerAdapter → HID keyboard wedge hiện có; test lại scanner, terminator, timing tại xưởng. Thiết bị đang báo sẵn sàng mẫu không đồng nghĩa đã phát hiện scanner vật lý.
-- Smart Scan (`smartScan()` trong `app.js`): mọi lần quét (HID, chuỗi phím nhanh trong ô tìm kiếm, Modal quét, Nhận thêm Bag) → `Sevago.Scan.validate` → Bag `in` thì vào Receiving Interface (`Sevago.BatchIn`), Bag đã IN thì vào Execution Detail. Không có lựa chọn chế độ quét. Xem [SMART_SCAN](SMART_SCAN.md).
+- Smart Scan (`smartScan()` trong `app.js`): mọi lần quét (HID, chuỗi phím nhanh trong ô tìm kiếm, Modal quét) → `Sevago.Scan.validate` → Bag `in` thì vào Receiving Interface (`Sevago.BatchIn`), Bag đã IN thì vào Execution Detail. Không có lựa chọn chế độ quét. Xem [SMART_SCAN](SMART_SCAN.md).
 - Kiosk / Auto Lock → chính sách thật, MDM / OS lockdown, hardening browser và session.
 
 Không có secret hoặc mật khẩu người dùng được lưu vào state. Mật khẩu demo `123456` nằm trong adapter công khai để thử nghiệm; không phải cơ chế bảo mật Production.

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { loadPlaywright } from "./playwright.mjs";
-import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
+import {
+  openRow,
+  openIncomingList,
+  hidScan,
+  systemLogin,
+  runAction,
+} from "./helpers.mjs";
 const engine = process.env.BROWSER || "chromium",
   browser = await loadPlaywright()[engine].launch({
     headless: true,
@@ -110,10 +116,17 @@ const preserved = {
   runMs: a.runMs,
   startedAt: a.startedAt,
 };
+// Bags waiting for IN (the header badge was removed; same shared rule).
+const incomingCount = () =>
+  page.evaluate(
+    (key) =>
+      Sevago.Receiving.incoming(JSON.parse(localStorage.getItem(key))).length,
+    key,
+  );
 // B / C: Quick Receive = scan the new Bag → compact confirmation → IN.
 // No weighing, no quantity / weight entry, no checkboxes; never ON.
 async function quickReceive(id) {
-  await click("incoming");
+  await click("scan");
   await hidScan(page, id);
   await settled();
   assert.equal(
@@ -172,7 +185,7 @@ for (let i = 0; i < 3; i++) {
     preserved,
   );
 }
-assert.equal(Number(await page.locator(".receive-count").innerText()), 3);
+assert.equal(await incomingCount(), 3);
 assert.equal(
   (await state()).bags.filter(
     (b) => b.ownerId === "06312" && b.state === "ready",
@@ -181,7 +194,7 @@ assert.equal(
 );
 // D: failed API never mutates statuses; a QC assignment during the write is queued; retry once.
 await quickReceive(waiting[3]);
-const beforeQueued = Number(await page.locator(".receive-count").innerText());
+const beforeQueued = await incomingCount();
 await page.evaluate((key) => {
   Sevago.Services.api.failNext();
   document.querySelector("#confirm-batch-in").click();
@@ -197,10 +210,7 @@ await page.evaluate((key) => {
 await page.waitForTimeout(400);
 assert.equal((await current(waiting[3])).state, "in");
 assert.match(await page.locator("#dialog").innerText(), /từ chối/);
-assert.equal(
-  Number(await page.locator(".receive-count").innerText()),
-  beforeQueued + 1,
-);
+assert.equal(await incomingCount(), beforeQueued + 1);
 // Retry with a double tap → exactly one IN.
 await page.locator("#confirm-batch-in").evaluate((el) => {
   el.click();
@@ -268,7 +278,7 @@ assert.equal(await page.locator("tbody tr[data-id]").count(), pendingCount);
 await page.locator("[data-filter=all]").click();
 await openRow(page, a.id);
 for (let i = 0; i < 2; i++) {
-  await click("incoming");
+  await runAction(page, "incoming");
   await openIncomingList(page);
   await page
     .locator(`[data-action=request-detail][data-id="${rejection.id}"]`)
@@ -393,18 +403,16 @@ await page.waitForTimeout(240);
 assert.equal((await current()).state, "on");
 // Full core production flow still ends OFF → output weighing → OUT.
 await click("finish");
-// Shared OFF form: result & reason → self-inspection checklist → confirm.
-await keypad("offGood", String((await current(a.id)).receivedQty));
+// Shared OFF form (2 steps): lý do OFF → self-inspection checklist → Hoàn thành OFF.
 await page
   .locator('[data-action=off-reason][data-value="Hoàn thành công đoạn"]')
   .click();
-await page.locator('[data-action=off-step][data-step="checklist"]').click();
+await page.locator("[data-action=off-next]").click();
 for (const ok of await page
   .locator('[data-action=off-check][data-value="ok"]')
   .all())
   await ok.click();
-await page.locator('[data-action=off-step][data-step="review"]').click();
-await submit("Xác nhận OFF");
+await submit("Hoàn thành OFF");
 await click("weigh");
 assert.equal(await page.locator("[name=weightType]").inputValue(), "output");
 await click("tare");

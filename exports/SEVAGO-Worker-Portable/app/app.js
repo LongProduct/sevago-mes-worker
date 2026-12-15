@@ -45,6 +45,7 @@
     arrowLeft: '<path d="M20 12H4m7-7-7 7 7 7"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
     check: '<path d="m5 12 4 4L19 6"/>',
+    checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     play: '<path d="m8 4 12 8-12 8V4Z"/>',
@@ -59,6 +60,7 @@
       '<path d="M21 10V8l-9-5-9 5v8l9 5 2-1.1M3 8l9 5 9-5M12 13v8M18 15v6m-3-3h6"/>',
     refresh:
       '<path d="M20 11a8 8 0 0 0-14.8-4.2L3 9m0-5v5h5M4 13a8 8 0 0 0 14.8 4.2L21 15m0 5v-5h-5"/>',
+    swap: '<path d="M4 7h16m-5-5 5 5-5 5M20 17H4m5-5-5 5 5 5"/>',
     switchUser:
       '<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 9.5-4.9M15 13h6l-2.5-2.5M21 18h-6l2.5 2.5"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -336,6 +338,7 @@
     drawerState = null;
     pauseFormContext = null;
     delete dialog.dataset.drawer;
+    delete dialog.dataset.offStep;
     dialog.removeAttribute("aria-label");
   }
   function showDialog(
@@ -486,8 +489,7 @@
   function header() {
     const b = view === "work" ? bag() : null;
     if (b) {
-      const incoming = Sevago.Receiving.incoming(state).length;
-      return `<header class="topbar topbar-execution" data-variant="execution">${backButton()}<div class="header-bag"><h1>Bag ${esc(b.id)}</h1>${badge(b)}</div><div class="header-tools">${btn(icon("scan"), "scan", "icon", 'aria-label="Quét mã Bag"')}${btn(icon("packagePlus") + '<span class="receive-count" aria-hidden="true">' + incoming + "</span>", "incoming", "icon quick-receive", 'aria-label="Nhận thêm Bag · ' + incoming + ' chờ nhận"')}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch(true)}</div></header>`;
+      return `<header class="topbar topbar-execution" data-variant="execution">${backButton()}<div class="header-bag"><h1>Bag ${esc(b.id)}</h1>${badge(b)}</div><div class="header-tools">${btn(icon("scan"), "scan", "icon", 'aria-label="Quét mã Bag"')}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch()}</div></header>`;
     }
     const wcCode =
       Mock.workCenters[deviceInfo().wc]?.standardCode || deviceInfo().wc || "—";
@@ -958,8 +960,8 @@
     `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
   /* Worker information = the switch button (one clickable component):
      tap → end the Worker Session → Worker Login. No dropdown. */
-  const workerSwitch = (compact = false) =>
-    `<button type="button" class="profile worker-switch${compact ? " profile-compact" : ""}" data-action="switch" aria-label="Đổi nhân viên · ${esc(worker().name)} · ${worker().id} · Công nhân"><span><strong>${esc(worker().name)}</strong><small>${worker().id} · Công nhân</small></span>${icon("switchUser")}</button><span class="header-divider" aria-hidden="true"></span>${systemAccountMenu("header")}`;
+  const workerSwitch = () =>
+    `<button type="button" class="profile worker-switch" data-action="switch" aria-label="Đổi người · ${esc(worker().name)} · ${worker().id}"><span class="worker-switch-copy"><strong>${esc(worker().name)}</strong><small>${worker().id} · Đổi người</small></span>${icon("swap")}</button><span class="header-divider" aria-hidden="true"></span>${systemAccountMenu("header")}`;
   // System account popover (Worker Login). Toggled in place: no re-render,
   // so the typed employee code and the form position never change.
   function sysMenu(open, focusButton = false) {
@@ -1719,11 +1721,6 @@
   }
   function refreshAssignmentUI() {
     const count = Sevago.Receiving.incoming(state).length;
-    document
-      .querySelectorAll(".receive-count")
-      .forEach((el) => (el.textContent = count));
-    const header = app.querySelector("[data-action=incoming]");
-    header?.setAttribute("aria-label", "Nhận thêm Bag · " + count);
     if (drawerState?.kind === "incoming-list") {
       dialog.querySelector(".incoming-bags").innerHTML = incomingRows();
       dialog.querySelector("#dialog-title").textContent = "Chờ nhận · " + count;
@@ -1748,17 +1745,60 @@
       if ($("#visible-count")) $("#visible-count").textContent = visibleCount();
     }
   }
-  function showStart() {
-    const b = bag();
-    showDialog(
-      b.requiresSetup || state.settings.setup
-        ? "Bắt đầu chuẩn bị · SETUP"
-        : "Bắt đầu gia công · ON",
-      context(b) +
-        `<p class="context-note">${esc(b.technical)}</p><p>Thời gian được ghi nhận khi xác nhận. ${b.requiresSetup || state.settings.setup ? "Công đoạn mẫu yêu cầu chuẩn bị trước ON." : ""}</p>`,
-      cancel() + submit("Xác nhận bắt đầu"),
-      "start",
-    );
+  /* Direct ON (14/12/2026): one tap on "Bắt đầu · ON" sends the transaction —
+     no confirmation modal. Every business rule is checked before sending
+     (Bag received, permission, Work Center, active-Bag conflict, machine /
+     device, SETUP) and again by the backend; the button shows a loading state
+     and stays disabled so a double tap never sends a duplicate. */
+  let starting = false;
+  async function startDirect(b, el) {
+    if (starting || busy) return;
+    if (b.state !== "ready") throw Error("Cần nhận Bag trước khi ON.");
+    const setup = !!(b.requiresSetup || state.settings.setup);
+    const check = () => {
+      Core.assertBag(state, b, "execute");
+      if (b.state !== "ready") throw Error("Bag chưa sẵn sàng ON.");
+      if (!setup) Core.assertMachine(state, b);
+    };
+    check(); // fail fast: no loading, no transaction when a rule blocks ON
+    const label = el?.innerHTML;
+    starting = true;
+    if (el) {
+      el.disabled = true;
+      el.setAttribute("aria-busy", "true");
+      el.dataset.loading = "true"; // shared action-bar spinner (execution.css)
+      el.innerHTML = setup ? "Đang bắt đầu SETUP…" : "Đang bắt đầu…";
+    }
+    app.querySelector(".page-error")?.setAttribute("hidden", "");
+    try {
+      const ok = await commit(
+        () => {
+          // Timer starts at the moment MES acknowledged the transaction.
+          const at = Date.now();
+          if (setup) {
+            b.setupSince = at;
+            transition(b, "setup", "Bắt đầu SETUP");
+          } else {
+            Core.assertMachine(state, b);
+            b.startedAt = at;
+            b.runSince = at;
+            b.runStation = station();
+            transition(b, "on", "Bắt đầu gia công · ON");
+          }
+        },
+        null, // no success popup / toast: the screen itself switches to ON
+        { guard: check, key: `start:${b.id}:${state.revision}` },
+      );
+      // Failure: state and timer were restored by commit(); bring the button back.
+      if (!ok && el?.isConnected) {
+        el.disabled = false;
+        el.removeAttribute("aria-busy");
+        delete el.dataset.loading;
+        el.innerHTML = label;
+      }
+    } finally {
+      starting = false;
+    }
   }
   // Pause Action Center: choose reason or business task → confirm PAUSE →
   // the existing form for that task opens. Resume stays a manual worker action.
@@ -2232,43 +2272,60 @@
     const b = bag(offBagId),
       d = b && state.offDrafts[b.id];
     if (!d) return closeDialog();
-    const list = Sevago.Off.steps(b),
-      i = Math.max(0, list.indexOf(d.step));
-    if (i < 0 || !list.includes(d.step)) d.step = list[0];
+    Sevago.Off.normalize(d);
+    const reasonStep = d.step === "result";
     const body = Sevago.Off.render({ s: state, b, d, esc, icon, btn, field });
-    const foot =
-      (i === 0 ? btn("Đóng", "close") : btn("Quay lại", "off-prev")) +
-      (d.step === "review"
-        ? submit("Xác nhận OFF")
-        : btn("Tiếp tục", "off-next", "primary"));
+    const ready =
+      reasonStep || Sevago.Off.conclusion(state, b, d).kind !== "pending";
+    const foot = reasonStep
+      ? btn("Hủy", "close") +
+        btn("Tiếp tục tự kiểm " + icon("arrow"), "off-next", "primary")
+      : btn("Quay lại", "off-prev") +
+        `<button type="submit" class="btn primary" data-off-complete ${ready ? "" : 'disabled aria-disabled="true"'}>Hoàn thành OFF</button>`;
+    // Unified fullscreen OFF modal: one dialog for both steps. Changing step
+    // only swaps the active step, the body and the footer labels; the dialog,
+    // its head and footer keep the same size and position (no layout shift).
     if (open || !dialog.open || dialog.dataset.drawer !== "off") {
       showDialog("Kết thúc OFF · Bag " + b.id, body, foot, "off", false, b.id);
-      dialog.classList.add("fullscreen-form");
+      dialog.classList.add("fullscreen-form", "off-dialog");
       dialog.dataset.drawer = "off";
-    } else {
-      const scroll = dialog.querySelector(".off-body")?.scrollTop || 0;
-      dialog.querySelector(".dialog-body").innerHTML =
-        body + '<p class="form-error" role="alert"></p>';
-      dialog.querySelector(".dialog-foot").innerHTML = foot;
-      const ob = dialog.querySelector(".off-body");
-      if (ob) ob.scrollTop = scroll;
+      dialog.dataset.offStep = d.step;
+      return;
+    }
+    const stepChanged = dialog.dataset.offStep !== d.step;
+    const scroll = stepChanged
+      ? 0
+      : dialog.querySelector(".off-body")?.scrollTop || 0;
+    dialog.querySelector(".dialog-body").innerHTML =
+      body + '<p class="form-error" role="alert"></p>';
+    dialog.querySelector(".dialog-foot").innerHTML = foot;
+    dialog.dataset.offStep = d.step;
+    const ob = dialog.querySelector(".off-body");
+    if (ob) {
+      ob.scrollTop = scroll;
+      if (stepChanged) ob.classList.add("off-fade");
     }
   }
   function offAction(a, el) {
     const b = bag(offBagId),
       d = b && state.offDrafts[b.id];
     if (!d) throw Error("Form OFF đã đóng.");
-    const list = Sevago.Off.steps(b),
-      i = list.indexOf(d.step);
+    Sevago.Off.normalize(d);
+    const toChecklist = () => {
+      const errors = Sevago.Off.validateReason(state, b, d);
+      if (errors.length) throw Error(errors[0]);
+      d.step = "checklist";
+    };
     switch (a) {
       case "off-step":
-        d.step = el.dataset.step;
+        if (el.dataset.step === "checklist") toChecklist();
+        else d.step = "result";
         break;
       case "off-next":
-        d.step = list[Math.min(list.length - 1, i + 1)];
+        toChecklist();
         break;
       case "off-prev":
-        d.step = list[Math.max(0, i - 1)];
+        d.step = "result";
         break;
       case "off-reason":
         d.reason = el.dataset.value;
@@ -2292,14 +2349,9 @@
       d = b && state.offDrafts[b.id];
     if (!d) throw Error("Form OFF đã đóng.");
     const errors = Sevago.Off.validate(state, b, d);
-    if (errors.length) {
-      d.step = "review";
-      renderOff();
-      throw Error(errors[0]);
-    }
+    if (errors.length) throw Error(errors[0]);
     const sc = Sevago.Off.scope(b, d),
-      good = Number(d.good),
-      ng = Number(d.ng),
+      { good, ng } = Sevago.Off.quantities(state, b, d),
       list = Sevago.Off.criteria(state, b);
     await commit(
       () => {
@@ -2314,6 +2366,7 @@
           good,
           ng,
           note: d.note,
+          conclusion: Sevago.Off.conclusion(state, b, d).kind,
           checklist: list.map((c) => ({
             key: c.key,
             step: c.step,
@@ -3254,7 +3307,8 @@
           );
           break;
         case "incoming":
-          // Quick Receive from Execution Detail: same Smart Scan.
+          // Shared receiving entry (no header button since 15/12/2026): same
+          // Smart Scan, plus the waiting-Bag list.
           beginReceivingSession();
           openScanModal({ purpose: "receive" });
           break;
@@ -3593,8 +3647,7 @@
           openReceive([b.id]);
           break;
         case "start":
-          if (b.state !== "ready") throw Error("Cần nhận Bag trước khi ON.");
-          showStart();
+          await startDirect(b, el);
           break;
         case "setup-done":
           if (b.state === "setup")
@@ -4292,21 +4345,7 @@
         throw Error("Ngữ cảnh Bag đã thay đổi. Đóng và mở lại thao tác.");
       const b = bag();
       Core.assertBag(state, b, "execute");
-      if (type === "start") {
-        if (b.state !== "ready") throw Error("Bag chưa sẵn sàng ON.");
-        await commit(() => {
-          if (b.requiresSetup || state.settings.setup) {
-            b.setupSince = Date.now();
-            transition(b, "setup", "Bắt đầu SETUP");
-          } else {
-            Core.assertMachine(state, b);
-            b.startedAt = Date.now();
-            b.runSince = Date.now();
-            b.runStation = station();
-            transition(b, "on", "Bắt đầu gia công · ON");
-          }
-        }, "Đã bắt đầu.");
-      } else if (type === "pause" || type === "pause-task") {
+      if (type === "pause" || type === "pause-task") {
         const id = value("pauseAction");
         if (!id) throw Error("Chọn lý do tạm dừng.");
         const option = Sevago.Pause.option(state, b, id),
@@ -4589,10 +4628,9 @@
     )
       updatePauseModal();
     const offDraft = offBagId && state.offDrafts[offBagId];
-    if (offDraft && ["offGood", "offNg", "offNote"].includes(e.target.name)) {
-      offDraft[
-        { offGood: "good", offNg: "ng", offNote: "note" }[e.target.name]
-      ] = e.target.value;
+    if (offDraft && ["offNg", "offNote"].includes(e.target.name)) {
+      offDraft[{ offNg: "ng", offNote: "note" }[e.target.name]] =
+        e.target.value;
       save();
     }
     if (e.target.id === "bag-search") {
