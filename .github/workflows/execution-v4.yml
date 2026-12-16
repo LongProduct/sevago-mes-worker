@@ -74,7 +74,7 @@ jobs:
           # Portable build: test the exported app itself over file:// (offline).
           python3 scripts/build_portable.py
           APP_URL="file://$PWD/exports/SEVAGO-Worker-Portable/app/index.html" node tests/portable.mjs
-          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.8.html" node tests/portable.mjs
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.9.html" node tests/portable.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

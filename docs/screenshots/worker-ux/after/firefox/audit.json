@@ -1,0 +1,114 @@
+[
+  {
+    "name": "01-auth",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "02-worker-login",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "03-bag-list",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "04-execution-on",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "05-info",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "06-guide",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "07-pause",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "08-off-reason",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "09-scan",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "10-batch-selection",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "11-requests",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "12-notifications",
+    "mode": "standard",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "13-large-list",
+    "mode": "large",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  },
+  {
+    "name": "14-large-execution",
+    "mode": "large",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false,
+    "contrast": []
+  }
+]

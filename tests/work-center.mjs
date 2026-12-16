@@ -290,7 +290,7 @@ assert.deepEqual(
   (await page.locator(".execution-action-bar .btn").allInnerTexts()).map((x) =>
     x.trim(),
   ),
-  ["PAUSE", "OFF"],
+  ["Tạm dừng · PAUSE", "Kết thúc · OFF"],
 );
 // Fast-forward to OFF (OFF form covered by list-batch-off / execution-v6).
 await patch(
