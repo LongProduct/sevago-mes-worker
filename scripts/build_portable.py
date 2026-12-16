@@ -13,7 +13,7 @@ and no Python/Node runtime on the target machine. Launchers only open a browser.
 from pathlib import Path
 import base64, datetime, html, os, re, shutil, stat, subprocess, zipfile
 
-VERSION = "1.8"
+VERSION = "1.9"
 ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "exports"
 NAME = "SEVAGO-Worker-Portable"

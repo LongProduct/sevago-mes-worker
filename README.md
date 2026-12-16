@@ -106,3 +106,7 @@ python3 scripts/export_html.py
 ```
 
 Script ghép source hiện tại thành `exports/SEVAGO-Worker-Execution-v4.html`, nhúng font local và license từ thư mục `assets`. Không cần npm build.
+
+## Worker-first UX (Portable 1.9)
+
+Xem [UX audit, token, touch guidelines, ảnh trước/sau và accessibility checklist](docs/WORKER_UX.md). Chọn **Cỡ chữ** trong menu tài khoản để đổi giữa **Worker Standard** và **Large Text**; trước đăng nhập có nút **Aa · Cỡ chữ**. Tùy chọn lưu riêng theo mã công nhân trên thiết bị, tách khỏi dữ liệu sản xuất.

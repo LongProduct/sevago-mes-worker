@@ -1,0 +1,52 @@
+name: Worker-first accessibility
+on:
+  push:
+    branches: [codex/worker-first-ux-20261216]
+    paths-ignore: ['docs/**', 'README.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  worker-ux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated test browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.62.1
+          node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Audit and production flow regression
+        run: |
+          export PW_PACKAGE="$RUNNER_TEMP/qa/node_modules/playwright/package.json"
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/core.mjs
+          node tests/mes-data-core.mjs
+          node tests/off-checklist.mjs
+          node tests/worker-ux.mjs
+          node tests/worker-ux-forms.mjs
+          node tests/receiving-pause.mjs
+          node tests/numeric-keypad.mjs
+          node tests/auth-keyboard.mjs
+          node tests/worker-switch.mjs
+          node tests/weight-unit.mjs
+          python3 scripts/build_portable.py
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.9.html" node tests/portable.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worker-ux-${{ matrix.browser }}-linux
+          path: docs/screenshots/worker-ux/after/
+          retention-days: 7

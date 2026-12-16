@@ -164,8 +164,8 @@ Sevago.Execution = (() => {
         ["Bắt đầu · ON", "setup-done"],
       ],
       on: [
-        ["PAUSE", "pause"],
-        ["OFF", "finish"],
+        ["Tạm dừng · PAUSE", "pause"],
+        ["Kết thúc · OFF", "finish"],
       ],
       pause: [
         ["Thao tác khác", "pause-actions"],
@@ -528,13 +528,10 @@ Sevago.Execution = (() => {
         ? "Chỉ người"
         : "";
     // Only fields with data; the product code is already in the header.
+    // Reference fields remain in info(); only operation-facing material fields here.
     const attrs = [
-      ["Mã MO", b.mo],
-      ["Loại Bag", b.bagType],
       ["Hàm lượng", b.purity],
       ["Màu nguyên liệu", b.color],
-      ["Mã Item cũ", b.previousItem],
-      ["Nhóm Bag", b.bagCategory],
     ]
       .filter(([, v]) => !Fm.isNil(v))
       .map(([k, v]) => [k, esc(v)]);

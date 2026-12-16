@@ -502,7 +502,7 @@
       .filter(Boolean)
       .join(" · ");
     const locationMeta = (noSeat ? esc(wcCode) + " · " : "") + stationMeta();
-    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>${esc(locationText)}</strong><small>${locationMeta}</small></div></div>${searchScan()}<div class="worker">${btn(icon("refresh"), "refresh", "icon refresh-button" + (listLoading ? " is-loading" : ""), `aria-label="${listLoading ? "Đang đồng bộ danh sách Bag" : "Làm mới danh sách Bag"}" aria-busy="${listLoading}"${listLoading ? " disabled" : ""}`)}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch()}</div></header>`;
+    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong title="${esc(locationText)}">${esc(locationText)}</strong><small>${locationMeta}</small></div></div>${searchScan()}<div class="worker">${btn(icon("refresh"), "refresh", "icon refresh-button" + (listLoading ? " is-loading" : ""), `aria-label="${listLoading ? "Đang đồng bộ danh sách Bag" : "Làm mới danh sách Bag"}" aria-busy="${listLoading}"${listLoading ? " disabled" : ""}`)}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch()}</div></header>`;
   }
   function deviceStatus(k) {
     const v = state.devices[k];
@@ -523,7 +523,7 @@
       good = done.reduce((s, b) => s + (b.good || 0), 0),
       notReceived = all.filter((b) => Core.bagGroup(b) === "in").length;
     // Daily workload in one compact line (no statistic cards).
-    return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay <strong>${all.length}</strong> · Đã nhận <strong>${all.length - notReceived}</strong> · Chưa nhận <strong>${notReceived}</strong> · Đã OUT <strong>${done.length} Bag</strong> · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}${footerDemo()}</footer>`;
+    return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay: <strong>${done.length} Bag</strong> đã bàn giao · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}${footerDemo()}</footer>`;
   }
   // Version shown next to "Chế độ thử": the Portable build stamps
   // <meta name="sevago-build" content="v1.8 · …">; the dev source keeps the
@@ -957,7 +957,7 @@
      (Đăng xuất hệ thống). Shared by Worker Login (top-right) and the Global
      Header (Bag List / Bag Detail). Only one exists on screen at a time. */
   const systemAccountMenu = (variant = "login") =>
-    `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
+    `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="display-settings">${icon("settings")}<span>Cỡ chữ</span></button><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
   /* Worker information = the switch button (one clickable component):
      tap → end the Worker Session → Worker Login. No dropdown. */
   const workerSwitch = () =>
@@ -1182,6 +1182,7 @@
     Keyboard.close();
     const screen = gate();
     const ready = screen === "app" && state.auth.workspaceConfirmed;
+    Sevago.Display.sync(state.auth.authenticated ? worker().id : null);
     app.classList.toggle("is-execution", Boolean(ready && view === "work"));
     app.classList.toggle("is-list", Boolean(ready && view === "list"));
     document.body.dataset.motion =
@@ -1205,6 +1206,7 @@
         ? systemLoginView()
         : authView();
     Sevago.ProductImages.mount(app);
+    if (!ready) app.insertAdjacentHTML("beforeend", '<button type="button" class="display-login-trigger" data-action="display-settings">Aa · Cỡ chữ</button>');
     if (screen === "auth") syncSystemLogin();
     if (ready && view === "list") {
       $(".table-wrap").scrollTop = state.ui.scroll || 0;
@@ -3861,6 +3863,13 @@
           break;
         case "shift":
           showShiftChange();
+          break;
+        case "display-settings":
+          sysMenu(false);
+          showDialog("Cỡ chữ & hiển thị", `<p>Chọn cách hiển thị dễ đọc với bạn. Tùy chọn được nhớ riêng cho từng mã nhân viên trên thiết bị này.</p><div class="display-options">${[ ["standard", "Tiêu chuẩn · Worker Standard", "Chữ rõ, ưu tiên không gian làm việc."], ["large", "Chữ lớn · Large Text", "Chữ và vùng chạm lớn hơn; nội dung dài cuộn riêng."] ].map(([mode, title, text]) => `<button type="button" class="btn" data-action="display-mode" data-mode="${mode}" aria-pressed="${Sevago.Display.mode() === mode}"><strong>${title}</strong><small>${text}</small><span class="display-current" ${Sevago.Display.mode() === mode ? "" : "hidden"}>✓ Đang dùng</span></button>`).join("")}</div>`);
+          break;
+        case "display-mode":
+          Sevago.Display.setMode(el.dataset.mode);
           break;
         case "sys-menu":
           sysMenu(el.getAttribute("aria-expanded") !== "true");

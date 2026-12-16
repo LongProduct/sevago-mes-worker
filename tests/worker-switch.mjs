@@ -127,15 +127,15 @@ const ui = await page.evaluate(() => {
 });
 assert.ok(ui.ratio >= 34 && ui.ratio <= 36, "35/65 split");
 assert.equal(ui.title, "Đăng nhập hệ thống");
-assert.ok(ui.titleFont >= 26 && ui.titleFont <= 28, "title 26–28px");
+assert.ok(ui.titleFont === 24, "Worker heading 24px");
 assert.match(ui.desc, /Xác thực tài khoản để truy cập thực thi sản xuất/);
 assert.match(ui.step, /Bước 1 \/ 2/);
 assert.ok(
-  ui.fieldH.every((h) => h >= 52 && h <= 56),
-  "inputs 52–56px",
+  ui.fieldH.every((h) => h === 80),
+  "80px labeled field containers; inner input 52px",
 );
 assert.ok(ui.inputFont >= 16 && ui.inputFont <= 18, "input font 16–18px");
-assert.equal(ui.btnH, 56);
+assert.equal(ui.btnH, 64);
 assert.ok(ui.btnFont >= 18 && ui.btnFont <= 20, "button font 18–20px");
 assert.equal(ui.radius, "8px");
 assert.ok(
