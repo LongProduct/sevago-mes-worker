@@ -535,7 +535,8 @@ Sevago.Execution = (() => {
     ]
       .filter(([, v]) => !Fm.isNil(v))
       .map(([k, v]) => [k, esc(v)]);
-    const specs = technicalSpecs(c);
+    // BOM references are in Info; keep configured non-BOM operation parameters on screen.
+    const specs = technicalSpecs({ ...c, op: { ...op, technicalSpecs: (op.technicalSpecs || []).filter(f => !f.from?.startsWith("bom.")) } });
     const title = b.name || b.item || b.id,
       longCode = String(b.item || "").length > 24;
     const opMeta = [

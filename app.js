@@ -520,8 +520,7 @@
   function listFooter() {
     const all = assigned(),
       done = all.filter((b) => b.state === "out"),
-      good = done.reduce((s, b) => s + (b.good || 0), 0),
-      notReceived = all.filter((b) => Core.bagGroup(b) === "in").length;
+      good = done.reduce((s, b) => s + (b.good || 0), 0);
     // Daily workload in one compact line (no statistic cards).
     return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay: <strong>${done.length} Bag</strong> đã bàn giao · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}${footerDemo()}</footer>`;
   }

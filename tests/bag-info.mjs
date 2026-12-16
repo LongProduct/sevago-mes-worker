@@ -158,8 +158,8 @@ assert.ok(
   "sections not stretched",
 );
 assert.ok(
-  r.titleFont.every(([f, w]) => f >= 14 && f <= 16 && Number(w) >= 600),
-  "section title 14–16px semibold",
+  r.titleFont.every(([f, w]) => f === 20 && Number(w) >= 600),
+  "Worker section title 20px semibold",
 );
 assert.equal(r.pad, "16px");
 assert.equal(r.foot, "none");

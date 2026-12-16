@@ -106,7 +106,7 @@
 :root[data-worker-display] .exec-v6 .state-note { font-size:var(--worker-caption); }
 :root[data-worker-display] .exec-v6 .time-strip dd { font-size:var(--worker-label); }
 :root[data-worker-display] .exec-v6 .operation-heading p { max-height:40px; overflow:auto; }
-:root[data-worker-display] .exec-v6 .tech-specs { display:none; } /* Same data stays in Info > Technical. */
+:root[data-worker-display] .exec-v6 .tech-specs :is(dt,dd) { font-size:var(--worker-caption); }
 :root[data-worker-display] .exec-v6 .product-main.has-valid-image { min-height:56px; }
 :root[data-worker-display] .execution-chevron .chevron-state { font-size:14px; }
 /* Shared dialogs/forms preserve their own scroll, fixed close + footer actions. */

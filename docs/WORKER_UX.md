@@ -11,7 +11,7 @@ Các vấn đề đo được trước thay đổi:
 | Cao | 167 mẫu chữ <14px trên 12 ảnh audit; nhãn, mã sản phẩm, thông tin cân và Drawer thường 11–13px | Body/label/caption có vai trò riêng; caption nghiệp vụ tối thiểu 14px |
 | Cao | 21 mẫu control nhỏ hơn 44px, gồm tìm kiếm, profile và nút phụ | Shared touch tokens; icon tối thiểu 44px, action chính 64px, numeric keys 56/64px |
 | Cao | ON chỉ ghi PAUSE / OFF | Icon + “Tạm dừng · PAUSE” / “Kết thúc · OFF”; giữ handler cũ |
-| Vừa | Bag Detail dành diện tích cho MO, Bag Type, BOM thay vì ảnh/Timer | Chỉ để hàm lượng, màu và thông tin tác nghiệp; dữ liệu tham khảo vẫn có trong Thông tin Bag |
+| Vừa | Bag Detail dành diện tích cho MO, Bag Type, BOM thay vì ảnh/Timer | Chỉ để hàm lượng, màu và thông tin tác nghiệp; BOM/MO/Bag Type vẫn có trong Thông tin Bag. Thông số công đoạn do cấu hình cung cấp tiếp tục hiện trên màn chính. |
 | Vừa | Chữ lớn có thể làm Footer bị cắt, Header co nút | Bỏ số liệu Footer lặp với Tabs, giữ tổng bàn giao/sản lượng; giữ icon targets, search linh hoạt |
 | Vừa | Không có chế độ chữ riêng theo người | Worker Standard / Large Text dùng cùng DOM và component; nhớ tùy chọn theo Worker ID |
 | Vừa | Focus không đồng nhất; chuyển động Stepper lặp lại | Focus hai tông dễ nhận biết, pressed state; bỏ stripe lặp; tôn trọng Reduced Motion |

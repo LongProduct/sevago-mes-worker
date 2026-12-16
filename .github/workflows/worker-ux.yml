@@ -35,6 +35,10 @@ jobs:
           node tests/core.mjs
           node tests/mes-data-core.mjs
           node tests/off-checklist.mjs
+          node tests/header-worker.mjs
+          node tests/list-compact.mjs
+          node tests/execution-v6.mjs
+          node tests/bag-info.mjs
           node tests/worker-ux.mjs
           node tests/worker-ux-forms.mjs
           node tests/receiving-pause.mjs

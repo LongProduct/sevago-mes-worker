@@ -83,7 +83,7 @@ assert.ok(
   L.xs.every((x, i) => !i || x > L.xs[i - 1]),
   "left → right order",
 );
-assert.equal(L.ws.h, 44, "worker info 44px");
+assert.equal(L.ws.h, 48, "worker info 44px");
 assert.equal(L.acc.w, 44);
 assert.equal(L.acc.h, 44);
 assert.match(L.wsText, /Thiên Bụt/);
@@ -100,14 +100,14 @@ const style = await page.locator('.worker-switch').evaluate(e => {
   const c = getComputedStyle(e), svg = e.querySelector('svg').getBoundingClientRect();
   return {bg:c.backgroundColor,border:c.borderColor,color:c.color,radius:c.borderRadius,padding:c.paddingLeft,icon:[svg.width,svg.height],buttons:e.querySelectorAll('button').length};
 });
-assert.deepEqual(style,{bg:'rgb(229, 240, 236)',border:'rgb(182, 208, 200)',color:'rgb(7, 85, 75)',radius:'8px',padding:'12px',icon:[20,20],buttons:0});
+assert.deepEqual(style,{bg:'rgb(229, 240, 236)',border:'rgb(182, 208, 200)',color:'rgb(7, 85, 75)',radius:'8px',padding:'10px',icon:[20,20],buttons:0});
 const compact = await page.locator('.worker-switch').evaluate(e => {
   const r=e.getBoundingClientRect(), small=e.querySelector('small'), name=e.querySelector('strong');
   return {width:r.width,height:r.height,lines:[name.textContent,small.textContent],padding:getComputedStyle(e).padding,internalDivider:e.querySelectorAll('.worker-switch-action,.header-divider').length};
 });
-assert.ok(compact.width>=150 && compact.width<=180);
-assert.equal(compact.height,44);
-assert.equal(compact.padding,'6px 12px');
+assert.ok(compact.width>=180 && compact.width<=210);
+assert.equal(compact.height,48);
+assert.equal(compact.padding,'4px 10px');
 assert.deepEqual(compact.lines,['Thiên Bụt','06312 · Đổi người']);
 assert.equal(compact.internalDivider,0);
 // Long names truncate; the code/action and other header targets stay visible.
@@ -119,10 +119,10 @@ const longName = await page.locator('.worker-switch').evaluate(e => {
   name.textContent=original;
   return result;
 });
-assert.equal(longName.width,180);
+assert.equal(longName.width,210);
 assert.ok(longName.overflow && longName.labelFits);
 assert.equal(longName.ellipsis,'ellipsis');
-assert.equal(longName.nameH,16);
+assert.equal(longName.nameH,18);
 assert.equal(longName.labelText,'06312 · Đổi người');
 for (const [width,height] of [[1280,720],[1366,768],[1920,1080]]) {
   await page.setViewportSize({width,height});
@@ -142,7 +142,7 @@ await page.locator(".topbar .sys-account-btn").click();
 const items = (
   await page.locator("#sys-menu [role=menuitem]").allInnerTexts()
 ).map((t) => t.trim());
-assert.deepEqual(items, ["Đăng xuất hệ thống"]);
+assert.deepEqual(items, ["Cỡ chữ", "Đăng xuất hệ thống"]);
 assert.equal(
   await page.locator("dialog[open]").count(),
   0,
@@ -182,7 +182,7 @@ assert.deepEqual(D.order.slice(-5), [
   "divider",
   "auth",
 ]);
-assert.equal(D.ws.h, 44);
+assert.equal(D.ws.h, 48);
 assert.equal(D.acc.w, 44);
 assert.ok(!D.overflow && !D.pageScroll, "detail header fits 1024px");
 assert.ok(D.header <= 64, "detail header height " + D.header);
