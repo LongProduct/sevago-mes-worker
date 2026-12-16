@@ -6,6 +6,8 @@
 
 # SEVAGO Worker Execution App
 
+**Demo theo trạm:** chạm trạm rồi chạm tên nhân viên ngay ở màn đăng nhập. Tài khoản `giacong.demo`, `wax.demo`, `stone.demo`, `ducmay.demo`, mật khẩu `123456` ([danh sách MSNV](docs/LOGIN_V7.md#tài-khoản-demo-theo-trạm-16122026)).
+
 **Đăng nhập 2 lớp:** tài khoản hệ thống **worker.demo / 123456** → mã nhân viên trên bàn phím số — **06312** / 05679 / 00887. Đổi người không cần nhập lại mật khẩu ([LOGIN_V7](docs/LOGIN_V7.md)) → Chế độ thử → *Ca 20 Bag · MC bàn giao 3 đợt*. Chạm Bag chưa nhận / chưa làm → quét mã Bag vật lý → tự mở Bag. [Chi tiết](docs/SCAN_FIRST_V7.md).
 
 **Work Center theo cấu hình (v1.5):** Chế độ thử → *Cấu hình Kiosk / WC mẫu* → chọn trạm (B4 · Gia công, WC-0006 · Wax setting, WC-0137 · Stone check, WC-M01 · Đúc máy) → đăng nhập lại 06312. IN / Từ chối IN / OUT / máy / SETUP đổi theo cấu hình Work Center; Bag Wax setting thật K6F-F1821736-01935. Mã MC giám sát demo: MC-021, MC-034 ([WORK_CENTER_CONFIG](docs/WORK_CENTER_CONFIG.md)).
@@ -21,6 +23,8 @@
 **ON một chạm (14/12/2026):** "Bắt đầu · ON" gửi giao dịch ngay, không còn popup xác nhận; vẫn kiểm tra đủ quy tắc, có loading trong nút, chống gửi trùng ([DIRECT_ON](docs/DIRECT_ON.md)).
 
 **OFF Checklist rút gọn (14/12/2026):** OFF còn 2 bước, dùng chung cho Bag Detail và Quick OFF: Lý do OFF → Tự kiểm, cả hai bước trong một Fullscreen Modal chung (header / stepper / footer cố định) (danh sách tiêu chí liên tục, kết luận tự động, Quay lại · Hoàn thành OFF). Không nhập SL đạt/lỗi, không màn xác nhận trung gian ([OFF_CHECKLIST](docs/OFF_CHECKLIST.md)).
+
+**Đổi trả Đá / Finding (16/12/2026, US-12):** Tác vụ khác → Khai báo đổi trả; form theo từng sản phẩm của MO, phân bổ mô phỏng, trang quản lý cho Tổ trưởng. Mã demo: `02468` (Stone check), `01001` (Tổ trưởng, B4) ([hướng dẫn demo](docs/EXCHANGE_US12.md)). Xem [Changelog](CHANGELOG.md).
 
 Receiving / PAUSE: 06312 → Chế độ thử → Nạp ca QC (6 chờ nhận, 2 chờ làm, 1 ON, 1 OUT). IN rút gọn: quét mã Bag → xác nhận IN, không cân / nhập liệu ([SIMPLIFIED_IN](docs/SIMPLIFIED_IN.md)). Khi ON, chọn Tạm dừng → lý do / tác vụ → Xác nhận PAUSE; form chỉ mở sau khi lưu thành công. Đóng hoặc gửi form không tự RESUME.
 
@@ -106,3 +110,13 @@ python3 scripts/export_html.py
 ```
 
 Script ghép source hiện tại thành `exports/SEVAGO-Worker-Execution-v4.html`, nhúng font local và license từ thư mục `assets`. Không cần npm build.
+
+## Worker-first UX (Portable 1.9)
+
+Xem [UX audit, token, touch guidelines, ảnh trước/sau và accessibility checklist](docs/WORKER_UX.md). Chọn **Cỡ chữ** trong menu tài khoản để đổi giữa **Worker Standard** và **Large Text**; trước đăng nhập có nút **Aa · Cỡ chữ**. Tùy chọn lưu riêng theo mã công nhân trên thiết bị, tách khỏi dữ liệu sản xuất.
+
+## Compact Task List (Portable 1.10)
+
+Danh sách Bag đã chuyển sang Task Row với Quét/Mở/Xem theo trạng thái, giữ nguyên các guard nghiệp vụ. Xem [mô tả, Before/After và kết quả kiểm thử](docs/COMPACT_TASK_LIST.md).
+
+Daily Bag List hiện không có Selection Mode hoặc checkbox. Nhận nhiều Bag bằng quét liên tiếp; kết thúc OFF qua Bag Detail.

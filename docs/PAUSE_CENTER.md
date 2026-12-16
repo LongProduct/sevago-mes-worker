@@ -28,13 +28,14 @@ Ngày triển khai: 10/12/2026. Timer, Animated Stepper, Contextual Header và E
 | `states` | Trạng thái thực thi được phép mở (lý do thường: `on`; lý do kèm nghiệp vụ: `on`, `pause`) |
 | `actionType` | `reason-only` hoặc `reason-with-action` |
 | `form` | Form nghiệp vụ liên kết: `weigh` · `mc-weigh` · `return` · `material` · `solder` · `machine-issue` · `issue` · `broken-request` |
+| `requiresPause` | Mở từ Drawer "Tác vụ khác" khi đang ON: phải xác nhận PAUSE trước khi form mở. Mặc định `false` |
 | `requiredNote`, `requiredEvidence` | Bắt buộc ghi chú / bằng chứng trước khi xác nhận |
 | `resumeCondition` | `manual` (mặc định) hoặc `task-completed`: chỉ được tiếp tục khi tác vụ của phiên PAUSE đã hoàn tất |
 | `frequent` | Lý do thường dùng do quản trị cấu hình. Luôn đứng trước, sau đó theo `order`. Không sắp xếp theo lịch sử sử dụng |
 | `active` | Bật / tắt lý do |
 | `permission`, `confirmLabel` | Quyền cần có; nhãn nút xác nhận (ví dụ "Dừng & Cân Bag") |
 
-Một lý do chỉ hiển thị khi khớp cả Site, Production Unit, Workcenter, trạng thái, quyền, và form liên kết đã được bật ở công đoạn. Riêng Khai báo đổi bể / Xác thực MC còn phải qua bộ quy tắc nghiệp vụ theo ngữ cảnh. Cấu hình được đọc trực tiếp mỗi lần mở modal, nên thay đổi cấu hình có hiệu lực ngay.
+Một lý do chỉ hiển thị khi khớp cả Site, Production Unit, Workcenter, trạng thái, quyền, và form liên kết đã được bật ở công đoạn. Riêng Khai báo đổi trả / Xác thực MC còn phải qua bộ quy tắc nghiệp vụ theo ngữ cảnh. Cấu hình được đọc trực tiếp mỗi lần mở modal, nên thay đổi cấu hình có hiệu lực ngay.
 
 ## Tương tác
 
@@ -46,7 +47,7 @@ Một lý do chỉ hiển thị khi khớp cả Site, Production Unit, Workcente
   - Trong phiên PAUSE: "Mở <tác vụ>".
 - Chống chạm đúp: nút bị khóa trong lúc lưu. Nếu API PAUSE thất bại, modal vẫn mở, Bag giữ ON, nút được mở lại để thử lại.
 - **Lý do thường:** PAUSE → lưu lý do → đóng modal.
-- **Lý do kèm nghiệp vụ:** PAUSE → chờ API thành công → mở đúng form có sẵn (Cân Bag, Đổi trả, Cấp NVL, Cấp Solder, Khai báo đổi bể, Báo sự cố máy, Báo phát sinh). Mở form theo `form` liên kết, không theo mã lý do.
+- **Lý do kèm nghiệp vụ:** PAUSE → chờ API thành công → mở đúng form có sẵn (Cân Bag, Đổi trả, Cấp NVL, Cấp Solder, Khai báo đổi trả Đá / Finding, Báo sự cố máy, Báo phát sinh). Mở form theo `form` liên kết, không theo mã lý do.
 - Hủy modal trước khi xác nhận: Bag giữ ON. Hủy form nghiệp vụ sau khi đã PAUSE: Bag giữ PAUSE. Không bao giờ tự RESUME.
 
 ## Lỗi đã sửa trong lúc triển khai

@@ -1,0 +1,75 @@
+/* Motion shared by the whole app. Only opacity / scale / translate, ≤ 220ms, so
+   layout never moves. The per-screen effects live in src/motion.js. */
+.state-live {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--exec-on);
+  animation: state-live 1.6s ease-in-out infinite;
+}
+@keyframes state-live {
+  50% {
+    opacity: 0.3;
+    scale: 0.7;
+  }
+}
+/* Press feedback: the button gives a little under the finger. */
+:where(.btn, .task-action, .pause-option) {
+  transition: scale 110ms ease-out;
+}
+:is(.btn, .pause-option):active:not(:disabled),
+.task-open:active .task-action {
+  scale: 0.97;
+}
+/* Popups fade in without moving, so full-screen forms never shift. A step that replaces an open popup does not replay it. */
+:where(#dialog[open]:not(.execution-drawer, [data-swap])) {
+  animation: popup-in 170ms ease-out;
+}
+:where(#dialog[open]:not(.execution-drawer, [data-swap]))::backdrop {
+  animation: fade-in 170ms ease-out;
+}
+#scanner-workspace #dialog {
+  animation: none;
+}
+#toast.show {
+  animation: toast-in 200ms ease-out;
+}
+@keyframes popup-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+/* Off by the app setting or by the operating system. Colours and states stay. */
+body[data-motion="off"] :is(.state-live, #dialog, #toast),
+body[data-motion="off"] #dialog::backdrop {
+  animation: none !important;
+}
+body[data-motion="off"] :is(.btn, .task-action, .pause-option) {
+  transition: none;
+  scale: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .state-live,
+  #dialog,
+  #dialog::backdrop,
+  #toast.show {
+    animation: none !important;
+  }
+  :is(.btn, .task-action, .pause-option) {
+    transition: none !important;
+    scale: none !important;
+  }
+}

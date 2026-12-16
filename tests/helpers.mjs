@@ -4,11 +4,14 @@
 // but not started) open the Barcode Scan Modal; the scan is then simulated with
 // the demo scanner button, which goes through the same path as a HID scan.
 export async function openRow(page, id, cell = "") {
-  await page.locator(`tr[data-id="${id}"]${cell ? " " + cell : ""}`).click();
+  const row = page.locator(`:is(tr,.bag-task)[data-id="${id}"]`);
+  if (await row.evaluate(el => el.classList.contains("bag-task")))
+    await row.locator(".task-open").click();
+  else await (cell ? row.locator(cell) : row).click();
   await page.waitForTimeout(120);
   if (await page.locator("#dialog[data-drawer=scan][open]").count()) {
     await page
-      .locator(`#dialog [data-action=scan-demo][data-code="${id}"]`)
+      .locator(`:is(#dialog,.scanner-demo-panel) [data-action=scan-demo][data-code="${id}"]`)
       .first()
       .click();
     await page.waitForTimeout(200);

@@ -103,7 +103,7 @@ Sevago.Mock = (() => {
       name: "Mai Phương",
       wc: "B4",
       role: "worker",
-      permissions: ["execute", "request", "weigh"],
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
     },
     {
       id: "00887",
@@ -111,7 +111,7 @@ Sevago.Mock = (() => {
       name: "Trần Thị Trang",
       wc: "B4",
       role: "worker",
-      permissions: ["execute", "request", "weigh"],
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
     },
     {
       id: "04410",
@@ -121,6 +121,49 @@ Sevago.Mock = (() => {
       role: "worker",
       active: false, // ngừng hoạt động
       permissions: ["execute", "request", "weigh"],
+    },
+    // US-12 demo: Stone check worker and Tổ trưởng.
+    {
+      id: "02468",
+      code: "NV010",
+      name: "Nguyễn Thị Thu",
+      wc: "WC-0137",
+      role: "worker",
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
+    },
+    {
+      id: "01001",
+      code: "TT001",
+      name: "Phạm Thị Hồng",
+      wc: "B4",
+      role: "leader",
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
+      wcs: ["B4", "K6-1164031366-0002", "WC-0137", "WC-M01"],
+    },
+    // Workers of one station only, so each station can be shown on its own.
+    {
+      id: "03101",
+      code: "NV011",
+      name: "Lê Thị Cúc",
+      wc: "K6-1164031366-0002",
+      role: "worker",
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
+    },
+    {
+      id: "03102",
+      code: "NV012",
+      name: "Võ Văn Tài",
+      wc: "K6-1164031366-0002",
+      role: "worker",
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
+    },
+    {
+      id: "04201",
+      code: "NV013",
+      name: "Trần Văn Khoa",
+      wc: "WC-M01",
+      role: "worker",
+      permissions: ["execute", "request", "weigh", "mcConfirm"],
     },
     {
       id: "09999",
@@ -462,6 +505,28 @@ Sevago.Mock = (() => {
       scope: { sites: ["XSX"], wcs: ["B5"], devices: ["KIOSK-XSX-B5-01"] },
     },
   ];
+  // One demo account per station: signing in assigns the kiosk to `station`
+  // and only workers whose own Work Center is that station may enter.
+  for (const [account, station, label, quick] of [
+    ["giacong.demo", "B4", "Gia công", ["06312", "05679", "00887", "01001"]],
+    ["wax.demo", waxWc, "Wax setting", ["03101", "03102"]],
+    ["stone.demo", "WC-0137", "Stone check", ["02468"]],
+    ["ducmay.demo", "WC-M01", "Đúc máy", ["04201"]],
+  ])
+    accounts.push({
+      account,
+      password: "123456",
+      name: `Trạm ${label} (Demo)`,
+      station,
+      label,
+      quick, // employee codes offered on the demo login
+      modules: ["MES-EXECUTION"],
+      scope: {
+        sites: ["XSX", "Xưởng Wax - Resin", "Xưởng Sản xuất"],
+        wcs: [station],
+        devices: ["KIOSK-XSX-B4-08"],
+      },
+    });
   // Shift calendar (demo-config; the real calendar comes from MES).
   const shifts = [
     { id: "CA1", name: "Ca 1", from: "06:00", to: "14:00" },
@@ -858,6 +923,58 @@ Sevago.Mock = (() => {
     ];
     return [...waxBags, ...stone, ...machine];
   }
+  // Bags of the single-station demo workers (synthetic).
+  function stationBags(now = Date.now()) {
+    const list = (prefix, ownerId, wc, count, more = {}) =>
+      Array.from({ length: count }, (_, i) => {
+        const qty = 2 + (i % 4),
+          ready = i < Math.ceil(count / 2),
+          input = Number((qty * 1.25).toFixed(4));
+        return enrich(
+          {
+            id: `${prefix}-${String(i + 1).padStart(2, "0")}`,
+            ownerId,
+            wc,
+            mo: `MO-${prefix}`,
+            item: `R_${prefix}-${String(i + 1).padStart(2, "0")}`,
+            qty,
+            input,
+            previousWeight: input,
+            weightUnit: "lượng",
+            state: ready ? "ready" : "in",
+            receivedQty: ready ? qty : null,
+            receivedAt: ready ? now - 600000 : null,
+            startedAt: null,
+            offAt: null,
+            outAt: null,
+            good: null,
+            ng: null,
+            runMs: 0,
+            runSince: null,
+            pauseSince: null,
+            pauseMs: 0,
+            pendingMs: 0,
+            legacyWaitMs: 0,
+            reason: "",
+            weighing: null,
+            assignedAt: now - 900000,
+            assignedBy: "QC · Mô phỏng",
+            events: [{ at: now - 900000, text: "QC phân công · Demo" }],
+            ...more,
+          },
+          i + 1,
+        );
+      });
+    return [
+      ...list("WAX-A", "03101", waxWc, 6),
+      ...list("WAX-B", "03102", waxWc, 4),
+      ...list("DUC", "04201", "WC-M01", 4, {
+        name: "Nhẫn đúc máy (Demo)",
+        requiresSetup: true,
+        standardMs: 45 * 60000,
+      }),
+    ];
+  }
   // One-time migration of the older Wax demo values. Runtime execution,
   // requests and measurements are retained; no state transition is inferred
   // from the immutable original MES status.
@@ -931,13 +1048,8 @@ Sevago.Mock = (() => {
       },
       rejectIn: { reasons: "*" },
       fields: [],
-      actions: ["guide", "broken-request", "mc-weigh", "issue"],
+      actions: ["guide", "mc-weigh", "issue"],
       contextualActions: {
-        "broken-request": {
-          states: ["off", "pause"],
-          permission: "request",
-          source: "demo-config",
-        },
         "mc-weigh": {
           states: ["off"],
           permission: "mcConfirm",
@@ -1063,7 +1175,6 @@ Sevago.Mock = (() => {
         "solder",
         "issue",
         "machine-issue",
-        "broken-request",
         "guide",
         "mc-weigh",
       ],
@@ -1167,44 +1278,19 @@ Sevago.Mock = (() => {
       // V6 · Contextual business actions. Which states expose each action is NOT a
       // confirmed BA rule; it is demo configuration so the UI never hardcodes it.
       contextualActions: {
-        "broken-request": {
-          states: ["off", "pause"],
-          permission: "request",
-          source: "demo-config",
-        },
         "mc-weigh": {
           states: ["off"],
           permission: "mcConfirm",
           source: "demo-config",
         },
       },
-      // V6 · Stone declaration (Khai báo đổi bể đá). Groups, limits and the supply
-      // total are configuration, never formulas in the UI.
-      stoneDeclaration: {
-        source: "demo-config",
-        supplyOperations: [
-          { id: "B3", name: "B3 · Gắn đá" },
-          { id: "B4", name: "B4 · Gia công" },
-          { id: "B5", name: "B5 · Đánh bóng" },
-        ],
-        defectGroups: [
-          { id: "otherOperation", label: "Bể do công đoạn khác" },
-          { id: "chisel", label: "Bể do đục đá" },
-          { id: "dropped", label: "Số viên rớt" },
-          { id: "loose", label: "Số viên lung lay" },
-        ],
-        // Groups summed into "Cần cấp". Unconfirmed: BA must confirm the formula.
-        supplyGroups: ["otherOperation", "chisel", "dropped", "loose"],
-        // "bomPerPiece": defects of one stone on one piece may not exceed BOM / 1 chiếc.
-        // null disables the check. Unconfirmed rule.
-        limitRule: "bomPerPiece",
-      },
     },
   };
   // Pause reasons as configured by administrators (demo-config). Fields:
   // code, name, category, icon, order, sites, productionUnits, workcenters,
   // states, actionType ("reason-only" | "reason-with-action"), form (linked
-  // business form), requiredNote, requiredEvidence, resumeCondition,
+  // business form), requiresPause (ON: confirm PAUSE before the form opens;
+  // default false), requiredNote, requiredEvidence, resumeCondition,
   // frequent, active, permission, confirmLabel.
   const R = (code, name, category, icon, order, extra = {}) => ({
     code,
@@ -1218,6 +1304,7 @@ Sevago.Mock = (() => {
     states: extra.form ? ["on", "pause"] : ["on"],
     actionType: extra.form ? "reason-with-action" : "reason-only",
     form: null,
+    requiresPause: false,
     requiredNote: false,
     requiredEvidence: false,
     resumeCondition: "manual",
@@ -1269,10 +1356,10 @@ Sevago.Mock = (() => {
       permission: "request",
       confirmLabel: "Dừng & Báo phát sinh",
     }),
-    R("broken-request", "Khai báo đổi bể", "Sự cố & phát sinh", "return", 120, {
+    R("broken-request", "Khai báo đổi trả", "Sự cố & phát sinh", "gem", 120, {
       form: "broken-request",
       permission: "request",
-      confirmLabel: "Dừng & Khai báo đổi bể",
+      confirmLabel: "Dừng & Khai báo đổi trả",
     }),
     R("other", "Lý do khác", "Khác", "clipboard", 999, { requiredNote: true }),
   ];
@@ -1425,6 +1512,7 @@ Sevago.Mock = (() => {
     stations,
     rejectInReasons,
     scenarioBags,
+    stationBags,
     waxWc,
     waxBagCodes,
     mesStatusStates,

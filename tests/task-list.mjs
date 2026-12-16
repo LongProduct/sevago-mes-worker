@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {loadPlaywright} from './playwright.mjs';import {systemLogin,openRow} from './helpers.mjs';
+const engine=process.env.BROWSER||'chromium',browser=await loadPlaywright()[engine].launch({headless:true}),p=await browser.newPage({viewport:{width:1024,height:600}}),key='sevago-mes-worker-demo-v3',errors=[];
+p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()));
+await p.goto(process.env.APP_URL||'http://127.0.0.1:4173');await systemLogin(p,'worker.demo','123456',null);await p.locator('#employee-code').fill('06312');await p.locator('.login-submit').click();await p.locator('#bag-rows').waitFor();
+const S=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),snapshot=()=>p.evaluate(k=>JSON.stringify(JSON.parse(localStorage.getItem(k)).bags),key);
+const initial=await S(),ids=initial.bags.filter(b=>b.wc===initial.settings.device.wc&&b.ownerId==='06312').map(b=>b.id);
+assert.equal(await p.locator('.is-list table,.is-list thead').count(),0);assert.equal(await p.locator('.bag-task').count(),11);
+assert.deepEqual(await p.locator('.task-code').allTextContents(),ids);
+assert.doesNotMatch(await p.locator('#bag-rows').innerText(),/Synthetic Demo Data|K6-ITEM|Chưa OUT|—/);
+assert.equal(await p.locator('.task-select').count(),0);
+const geometry=await p.evaluate(()=>{const wrap=document.querySelector('.task-scroll'),r=wrap.getBoundingClientRect(),rows=[...wrap.querySelectorAll('.bag-task')];return{row:rows[0].getBoundingClientRect().height,visible:rows.filter(e=>{const x=e.getBoundingClientRect();return x.top>=r.top&&x.bottom<=r.bottom}).length,horizontal:wrap.scrollWidth>wrap.clientWidth+1,header:document.querySelector('.topbar').getBoundingClientRect().height,footer:document.querySelector('.footer').getBoundingClientRect().height,action:document.querySelector('.task-action').getBoundingClientRect().height};});
+assert.equal(geometry.row,72);assert.equal(geometry.action,48);assert.ok(geometry.visible>=5&&geometry.visible<=6,JSON.stringify(geometry));assert.ok(!geometry.horizontal);
+await p.screenshot({path:`docs/screenshots/task-list/after-${engine}-1024x600.png`});
+// Row click retains physical verification and performs no business transition.
+let before=await snapshot();await p.locator('.bag-task').first().click();await p.locator('#dialog[data-drawer=scan]').waitFor();assert.equal(await snapshot(),before);await p.locator('#dialog .dialog-head [data-action=close]').click();
+// UI fixtures only, isolated from the user's browser. Existing MES codes/metadata stay exact.
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k)),rows=s.bags.filter(b=>b.wc===s.settings.device.wc&&b.ownerId==='06312'),states=['in','ready','on','pause','pending','off','out'];for(const b of s.bags)if(b.ownerId==='06312'&&['on','pause','pending','setup'].includes(b.state))b.state='ready';rows.slice(0,7).forEach((b,i)=>{b.state=states[i];b.receivedAt=i?Date.now()-600000:null;b.startedAt=i>=2?Date.now()-300000:null;b.runSince=i===2?Date.now()-300000:null;b.runMs=i>=3?300000:0;b.outAt=i===6?Date.now()-60000:null;b.offAt=i===5?Date.now()-60000:null;});s.currentId=rows[2].id;s.activeExecutionBagId=rows[2].id;s.ui={filter:'all',query:'',scroll:0};localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.locator('#bag-rows').waitFor();before=await snapshot();
+for(const [i,label] of ['Quét Bag','Quét Bag','Mở Bag','Mở Bag','Mở Bag','Mở Bag','Xem Bag'].entries())assert.equal(await p.locator(`.bag-task[data-id="${ids[i]}"] .task-action`).innerText(),label);
+assert.match(await p.locator(`.bag-task[data-id="${ids[6]}"] .task-event`).innerText(),/OUT \d{2}:\d{2}/);
+const timer=p.locator(`.bag-task[data-id="${ids[2]}"] .task-time`),t=await timer.innerText();await p.waitForTimeout(1100);assert.notEqual(await timer.innerText(),t);
+await p.screenshot({path:`docs/screenshots/task-list/after-states-${engine}-1024x600.png`});
+// OUT is view-only; ON row opens without scanning or changing its timer.
+await openRow(p,ids[6]);assert.equal(await p.locator('[data-action=start],[data-action=receive]').count(),0);await p.locator('[data-action=back]').first().click();await openRow(p,ids[2]);assert.equal(await p.locator('dialog[open]').count(),0);assert.equal(await snapshot(),before);await p.locator('[data-action=back]').first().click();
+// Scroll + tab/search preserved when opening and returning.
+await p.locator('.task-scroll').evaluate(e=>e.scrollTop=80);const scroll=await p.locator('.task-scroll').evaluate(e=>e.scrollTop);await openRow(p,ids[3]);await p.locator('[data-action=back]').first().click();assert.equal(await p.locator('.task-scroll').evaluate(e=>e.scrollTop),scroll);
+assert.equal(await p.locator('[data-action=select-mode],.task-select,.select-box,.selection-bar').count(),0);
+await p.locator('#bag-search').fill(ids[1]);assert.equal(await p.locator('.bag-task').count(),1);await p.locator('[data-action=clear-search]').click();assert.equal(await p.locator('.bag-task').count(),11);
+for(const mode of ['standard','large']){await p.evaluate(m=>Sevago.Display.setMode(m),mode);for(const [width,height]of [[1024,600],[1280,720],[1366,768],[1920,1080]]){await p.setViewportSize({width,height});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await p.locator('.bag-task').first().evaluate(e=>Math.round(e.getBoundingClientRect().height)),72);}}
+assert.deepEqual(errors,[]);fs.writeFileSync(`docs/screenshots/task-list/result-${engine}.json`,JSON.stringify(geometry,null,2));await browser.close();console.log(`PASS task list ${engine}: ${geometry.visible} visible rows, 72px/48px, state actions, scan guard, no auto transitions, ticking timer, OUT read-only, no manual selection, search/scroll, 4 sizes and 2 display modes.`);

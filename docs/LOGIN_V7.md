@@ -212,6 +212,7 @@ Mã nhân viên chỉ là thông tin nhận diện, không phải bằng chứng
 
 | Loại | Giá trị |
 |---|---|
+| Tài khoản theo trạm | `giacong.demo`, `wax.demo`, `stone.demo`, `ducmay.demo` / 123456 (xem cuối trang) |
 | Tài khoản hệ thống | **worker.demo / 123456**. Để thử lỗi: `office.demo` (không có Module), `locked.demo` (bị khóa), `b5.demo` (thiết bị khác), sai mật khẩu |
 | Nhân viên | **06312** Thiên Bụt · **05679** Mai Phương (16 Bag riêng, `3817600xx`) · **00887** Trần Thị Trang (12 Bag riêng, `3817700xx`) · lỗi: `04410` ngừng hoạt động, `09999` không có quyền B4 |
 | Thiết bị | `KIOSK-XSX-B4-08`, XSX · Line 01 · B4 · Seat 08 · M-1233 |
@@ -252,3 +253,34 @@ Tài khoản và mã demo chỉ dùng trong Demo Mode, không dùng cho Producti
 11. **Giới hạn nhập sai** mật khẩu / mã nhân viên, khóa tạm và cảnh báo.
 12. Danh sách mặc định 30 Bag của 06312 khác số 20 Bag trong brief (xem mục 8).
 - Ảnh chụp 1024 × 600: [docs/screenshots/login-2-layer](screenshots/login-2-layer/).
+
+## Login Field dùng chung · 16/12/2026
+
+Một bộ quy tắc trong `touch.css` cho Authentication Login (`.auth-field`), Worker Login, Đổi nhân viên và Mở khóa (`.login-field`). `worker.css` không còn ghi đè kích thước của ô.
+
+| | Tiêu chuẩn | Chữ lớn |
+| --- | --- | --- |
+| Label (`--login-label`) | 16px | 18px |
+| Value (`--login-value`), weight 600 | 28px | 32px |
+| Chiều cao (min-height 88px, border-box) | 88px | khoảng 95px |
+
+Padding 12px 16px (bên phải ô có icon là 4px vì icon tự có vùng chạm 44px), gap 4px, căn giữa dọc. Radius, màu viền và focus giữ nguyên.
+
+Ở màn hình thấp (max-height 650px, landscape), chỗ cho ô 88px lấy từ khoảng đệm panel, dòng "Đã xác thực hệ thống" và dải báo lỗi gọn một dòng 16px. Khi có lỗi, ẩn gợi ý mã demo và rút mô tả còn một dòng. Keypad và nút Đăng nhập không đổi kích thước. Nút "Aa · Cỡ chữ" tạm ẩn khi bàn phím ảo mở ở Authentication Login để không che ô nhập.
+
+Kiểm thử: `tests/login-field.mjs` (4 màn hình, Empty / Filled / Focused / Error, hai cỡ chữ, 1024 × 600).
+
+## Tài khoản demo theo trạm (16/12/2026)
+
+Mật khẩu chung: `123456`. Đăng nhập là máy nhận đúng trạm. Tài khoản trạm chỉ nhận nhân viên có trạm chính (`wc`) là trạm đó.
+
+| Tài khoản trạm | Trạm | MSNV |
+|---|---|---|
+| `giacong.demo` | B4 · Gia công | `06312` (30 Bag), `05679` (16), `00887` (12), `01001` Tổ trưởng (4) |
+| `wax.demo` | Wax setting | `03101` (6 Bag), `03102` (4) |
+| `stone.demo` | WC-0137 · Stone check | `02468` (4 Bag) |
+| `ducmay.demo` | Đúc máy | `04201` (4 Bag) |
+
+Chế độ thử hiện nút chọn nhanh trạm và nhân viên ở bảng bên trái; tắt `demoMode` thì không hiện. `worker.demo` vẫn dùng được: giữ trạm hiện tại, `06312` vào được mọi trạm.
+
+Cấu hình: `accounts` (`station`, `label`, `quick`) và `stationBags` trong `src/mock-data.js`.

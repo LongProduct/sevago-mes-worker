@@ -60,8 +60,8 @@ await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
 
 /* ---------------- Selection mode ---------------- */
-const cols = () => page.locator("thead th").count();
-assert.equal(await cols(), 6, "no checkbox column until selection mode");
+const cols = () => page.locator(".task-select").count();
+assert.equal(await cols(), 0, "no checkboxes until selection mode");
 assert.equal(
   await page.locator(".selection-bar").count(),
   0,
@@ -69,7 +69,7 @@ assert.equal(
 );
 await page.locator("[data-filter=in]").click();
 await A("select-mode");
-assert.equal(await cols(), 7);
+assert.ok((await cols()) > 0);
 assert.equal(
   await page.locator(".selection-bar").count(),
   0,
@@ -81,7 +81,7 @@ assert.equal(
   "never auto-select",
 );
 const ins = await page
-  .locator("tbody tr[data-id]")
+  .locator(".bag-task")
   .evaluateAll((r) => r.slice(0, 3).map((x) => x.dataset.id));
 // V7 scan-first: an assigned Bag that was not physically scanned cannot be
 // batch-selected; Batch Scan (header scanner → Quét nhiều Bag) verifies them.
@@ -127,7 +127,7 @@ assert.ok(
 );
 await page.locator("[data-filter=in]").click();
 // Tapping the row (not the checkbox) still opens Bag Detail.
-await openRow(page, ins[0], "td:nth-child(3)");
+await openRow(page, ins[0], ".task-open");
 assert.equal(await page.locator("h1").innerText(), "Bag " + ins[0]);
 await A("back");
 assert.match(
@@ -224,7 +224,7 @@ assert.equal(await page.locator("#dialog[open]").count(), 0);
 // reported at scan time: the Bag is not added.
 {
   const next = await page
-    .locator("tbody tr[data-id]")
+    .locator(".bag-task")
     .evaluateAll((r) => r.map((x) => x.dataset.id));
   await hidScan(page, next[0]);
   assert.match(
@@ -251,7 +251,7 @@ await page.locator("[data-filter=in]").click();
 await A("select-mode");
 // Removing a Bag from the IN batch before confirming.
 const moreIds = await page
-  .locator("tbody tr[data-id]")
+  .locator(".bag-task")
   .evaluateAll((r) => r.slice(0, 2).map((x) => x.dataset.id));
 await batchScan(moreIds);
 for (const id of moreIds)
@@ -268,7 +268,7 @@ assert.equal((await bagOf(moreIds[1])).state, "in");
 assert.equal((await bagOf(moreIds[0])).state, "in", "cancel never IN");
 await A("select-clear");
 await A("select-mode");
-assert.equal(await cols(), 6, "leaving selection mode restores the table");
+assert.equal(await cols(), 0, "leaving selection mode hides checkboxes");
 
 /* ---------------- Quick OFF (shared OFF form, parent/child, checklist) ---------------- */
 await page.evaluate((key) => {
@@ -564,7 +564,7 @@ assert.equal(b.offRecords[0].conclusion, "ng");
 assert.equal(b.offRecords[0].good, 1);
 assert.equal(b.offRecords[0].ng, 0);
 // Full OFF of the remaining child from Bag Detail (same OFF form).
-await openRow(page, "381746438", "td:nth-child(3)");
+await openRow(page, "381746438", ".task-open");
 await A("finish");
 assert.equal(
   await page.locator("#dialog[data-drawer=off]").count(),
@@ -618,16 +618,16 @@ await page.evaluate((key) => {
 await page.reload();
 await page.locator("#bag-rows").waitFor();
 assert.match(
-  await page.locator('tr[data-id="381746439"]').innerText(),
-  /Chờ SETUP/,
+  await page.locator('.bag-task[data-id="381746439"]').innerText(),
+  /Chờ làm · SETUP/,
 );
 assert.match(
-  await page.locator('tr[data-id="381746441"]').innerText(),
+  await page.locator('.bag-task[data-id="381746441"]').innerText(),
   /Chờ QC/,
 );
 await page.locator("[data-filter=active]").click();
 assert.equal(
-  await page.locator('tr[data-id="381746441"]').count(),
+  await page.locator('.bag-task[data-id="381746441"]').count(),
   1,
   "Chờ QC reachable under Đang xử lý",
 );

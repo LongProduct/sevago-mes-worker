@@ -63,7 +63,7 @@ assert.equal(legacyWeight.weights[0].value, 12.35);
 assert.equal(Mock.enrich(legacyWeight).weights.length, 2);
 const s = Core.load(fallback);
 // 36 legacy fixtures + independent demo lists of 05679 (16) and 00887 (12).
-assert.equal(s.bags.length, 78); // 36 B4 + 16 + 12 other workers + 14 Work Center scenarios
+assert.equal(s.bags.length, 92); // 36 B4 + 16 + 12 other workers + 14 Work Center scenarios + 14 station workers
 assert.equal(s.bags.filter((b) => b.ownerId === "05679").length, 16);
 assert.equal(s.bags.filter((b) => b.ownerId === "00887").length, 12);
 assert.equal(Core.assigned(s).length, 30);
@@ -165,7 +165,7 @@ assert.equal(restored.bags[5].state, "on");
 assert.ok(!JSON.stringify(restored).includes("123456"));
 assert.equal(
   Mock.workers.filter((w) => w.permissions.includes("execute")).length,
-  9, // V7 login demo adds 05679, 00887 and inactive 04410
+  14, // + 05679, 00887, inactive 04410; US-12: 02468, 01001; stations: 03101, 03102, 04201
 );
 for (const worker of Mock.workers.filter((w) =>
   w.permissions.includes("execute"),

@@ -274,7 +274,7 @@ const pendingCount = Number(
   await page.locator("[data-filter=in] .tab-count").innerText(),
 );
 await page.locator("[data-filter=in]").click();
-assert.equal(await page.locator("tbody tr[data-id]").count(), pendingCount);
+assert.equal(await page.locator(".bag-task").count(), pendingCount);
 await page.locator("[data-filter=all]").click();
 await openRow(page, a.id);
 for (let i = 0; i < 2; i++) {

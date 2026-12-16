@@ -6,7 +6,7 @@
 window.Sevago = window.Sevago || {};
 Sevago.BusinessActions = (() => {
   const catalog = {
-    "broken-request": { label: "Khai báo đổi bể", icon: "return" },
+    "broken-request": { label: "Khai báo đổi trả", icon: "gem" },
     "mc-weigh": { label: "Xác thực cân MC", icon: "scale" },
   };
   // Returns { ok, reason } so callers can both filter and explain.
@@ -14,13 +14,18 @@ Sevago.BusinessActions = (() => {
     const Core = Sevago.Core,
       op = Core.operation(s, b),
       worker = Core.worker(s),
-      rule = op.contextualActions?.[id];
+      // US-12: who may declare depends on role and operation, not on the Bag's
+      // own operation config.
+      exchange = id === "broken-request",
+      rule = exchange
+        ? Sevago.Exchange.rule(s, b)
+        : op.contextualActions?.[id];
     if (!b) return { ok: false, reason: "Không tìm thấy Bag." };
     if (!Core.assigned(s).some((x) => x.id === b.id))
       return { ok: false, reason: "Bag ngoài phạm vi công nhân / công đoạn." };
     if (!b.valid)
       return { ok: false, reason: b.invalidReason || "Bag chưa hợp lệ." };
-    if (!op.actions.includes(id))
+    if (!exchange && !op.actions.includes(id))
       return { ok: false, reason: "Công đoạn không cấu hình nghiệp vụ này." };
     if (!rule)
       return {

@@ -31,7 +31,8 @@ Sevago.Pause = (() => {
           return false;
         // Contextual business actions follow their own configured rules.
         if (Sevago.BusinessActions?.catalog[o.form])
-          // The center opens while ON; tasks run only after PAUSE is saved.
+          // A rule that allows PAUSE but not ON is still listed while ON: the
+          // task then goes through the PAUSE confirmation (needsPause).
           return Sevago.BusinessActions.check(
             s,
             b.state === "on" ? { ...b, state: "pause" } : b,
@@ -58,6 +59,18 @@ Sevago.Pause = (() => {
     const o = options(s, b).find((o) => o.id === id);
     if (!o) throw Error("Tác vụ không được phép ở công đoạn / quyền hiện tại.");
     return o;
+  }
+  // Does this task have to PAUSE the Bag first when it is ON? Configuration only:
+  // `requiresPause`, a mandatory note / evidence (collected by the PAUSE
+  // confirmation), or a contextual rule that does not include ON.
+  function needsPause(s, b, o) {
+    return Boolean(
+      o.requiresPause ||
+        o.requiredNote ||
+        o.requiredEvidence ||
+        (Sevago.BusinessActions?.catalog[o.form] &&
+          !Sevago.BusinessActions.check(s, b, o.form).ok),
+    );
   }
   function ensure(b, now = Date.now()) {
     if (!b.pauseSession || b.pauseSession.endedAt) {
@@ -180,6 +193,7 @@ Sevago.Pause = (() => {
     },
     options,
     option,
+    needsPause,
     ensure,
     task,
     choose,

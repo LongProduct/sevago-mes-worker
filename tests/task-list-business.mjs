@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {loadPlaywright} from './playwright.mjs';import {login,openRow,hidScan} from './helpers.mjs';
+const engine=process.env.BROWSER||'chromium',b=await loadPlaywright()[engine].launch({headless:true}),p=await b.newPage({viewport:{width:1024,height:600}}),key='sevago-mes-worker-demo-v3';const S=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(process.env.APP_URL||'http://127.0.0.1:4173');await login(p);
+// OFF remains available through Bag Detail, using the same form and checklist.
+await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));for(const x of s.bags)if(x.ownerId==='06312'&&['on','pause','pending','setup','off'].includes(x.state))x.state='ready';const x=s.bags.find(x=>x.id==='381746438');Object.assign(x,{state:'on',receivedAt:Date.now()-120000,receivedQty:3,startedAt:Date.now()-60000,runSince:Date.now()-60000,runMs:0});s.activeExecutionBagId=x.id;s.currentId=x.id;localStorage.setItem(k,JSON.stringify(s));},key);await p.reload();await p.locator('#bag-rows').waitFor();await openRow(p,'381746438');await p.locator('[data-action=finish]').click();assert.equal((await S()).bags.find(x=>x.id==='381746438').state,'on');await p.locator('[data-action=off-reason][data-value="Hoàn thành công đoạn"]').click();await p.locator('[data-action=off-next]').click();for(const x of await p.locator('[data-action=off-check][data-value=ok]').all())await x.click();await p.locator('#dialog .dialog-foot button[type=submit]').click();await p.locator('#dialog[open]').waitFor({state:'hidden'});assert.equal((await S()).bags.find(x=>x.id==='381746438').state,'off');await p.locator('[data-action=back]').first().click();assert.match(await p.locator('.bag-task[data-id="381746438"]').innerText(),/Chờ bàn giao/);
+// Repeated physical scans retain the shared Batch IN confirmation; no manual selection UI.
+await p.locator('[data-action=scan-arm]').click();await hidScan(p,'381746440');await hidScan(p,'381746442');
+assert.equal((await S()).bags.find(x=>x.id==='381746440').state,'in');
+assert.equal((await S()).bags.find(x=>x.id==='381746442').state,'in');
+await p.locator('#confirm-batch-in').click();await p.locator('#dialog[open]').waitFor({state:'hidden'});
+const after=await S();for(const id of ['381746440','381746442'])assert.equal(after.bags.find(x=>x.id===id).state,'ready');
+assert.equal(await p.locator('[data-action=select-mode],.task-select,.selection-bar').count(),0);
+assert.deepEqual(errors,[]);await b.close();console.log(`PASS Task list business ${engine}: OFF via Detail with required checklist; consecutive physical scans → Batch IN; no manual selection / automatic ON; unchanged transaction forms.`);

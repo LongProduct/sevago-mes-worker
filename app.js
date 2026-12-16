@@ -333,10 +333,14 @@
     }
     Keyboard.close();
     if (dialog.open) dialog.close();
+    Sevago.ScannerDemoLayout.release(dialog);
     dialog.innerHTML = "";
     modalBagId = null;
     drawerState = null;
     pauseFormContext = null;
+    exForm = null;
+    exDetail = null;
+    delete dialog.dataset.ticket;
     delete dialog.dataset.drawer;
     delete dialog.dataset.offStep;
     dialog.removeAttribute("aria-label");
@@ -349,7 +353,9 @@
     wide = false,
     contextId = selectedId,
   ) {
+    const swap = dialog.open;
     closeDialog();
+    dialog.toggleAttribute("data-swap", swap);
     modalBagId = contextId;
     dialog.className =
       (wide ? "wide " : "") + (view === "work" ? "execution-context" : "");
@@ -502,7 +508,7 @@
       .filter(Boolean)
       .join(" · ");
     const locationMeta = (noSeat ? esc(wcCode) + " · " : "") + stationMeta();
-    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong>${esc(locationText)}</strong><small>${locationMeta}</small></div></div>${searchScan()}<div class="worker">${btn(icon("refresh"), "refresh", "icon refresh-button" + (listLoading ? " is-loading" : ""), `aria-label="${listLoading ? "Đang đồng bộ danh sách Bag" : "Làm mới danh sách Bag"}" aria-busy="${listLoading}"${listLoading ? " disabled" : ""}`)}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch()}</div></header>`;
+    return `<header class="topbar"><div class="top-left"><div class="brand">SEVAGO<small>Thực thi sản xuất</small></div><div class="location"><strong title="${esc(locationText)}">${esc(locationText)}</strong><small>${locationMeta}</small></div></div>${searchScan()}<div class="worker">${btn(icon("refresh"), "refresh", "icon refresh-button" + (listLoading ? " is-loading" : ""), `aria-label="${listLoading ? "Đang đồng bộ danh sách Bag" : "Làm mới danh sách Bag"}" aria-busy="${listLoading}"${listLoading ? " disabled" : ""}`)}${fullViewButton()}${btn(icon("bell"), "notifications", "icon", 'aria-label="Thông báo"')}${workerSwitch()}</div></header>`;
   }
   function deviceStatus(k) {
     const v = state.devices[k];
@@ -520,20 +526,18 @@
   function listFooter() {
     const all = assigned(),
       done = all.filter((b) => b.state === "out"),
-      good = done.reduce((s, b) => s + (b.good || 0), 0),
-      notReceived = all.filter((b) => Core.bagGroup(b) === "in").length;
+      good = done.reduce((s, b) => s + (b.good || 0), 0);
     // Daily workload in one compact line (no statistic cards).
-    return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay <strong>${all.length}</strong> · Đã nhận <strong>${all.length - notReceived}</strong> · Chưa nhận <strong>${notReceived}</strong> · Đã OUT <strong>${done.length} Bag</strong> · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}${footerDemo()}</footer>`;
+    return `<footer class="footer list-footer"><span class="today-total daily-summary">Hôm nay: <strong>${done.length} Bag</strong> đã bàn giao · <strong>${good} chiếc</strong> đạt</span><span class="footer-sep" aria-hidden="true"></span><span class="footer-count">Tổng <strong id="visible-count">${visibleCount()}</strong></span>${systemFooter()}${footerDemo()}</footer>`;
   }
-  // Version shown next to "Chế độ thử": the Portable build stamps
-  // <meta name="sevago-build" content="v1.8 · …">; the dev source keeps the
-  // Home label. One source for Home and My Requests.
+  // Version next to "Chế độ thử" on every screen: <meta name="sevago-build">
+  // in index.html; the Portable build stamps its own version and date there.
   function appVersion() {
     const build = document
       .querySelector('meta[name="sevago-build"]')
       ?.content.trim()
       .split(/\s+/)[0];
-    return /^v[\w.-]+$/.test(build || "") ? build : "v3";
+    return /^v[\w.-]+$/.test(build || "") ? build : "v-dev";
   }
   function footerDemo() {
     return `<button type="button" class="footer-demo" data-action="demo">Chế độ thử · ${esc(appVersion())}</button>`;
@@ -550,10 +554,10 @@
   function footer() {
     if (view === "list") return listFooter();
     // My Requests reuses the Home system footer (device strip + demo/version).
-    if (view === "requests")
+    if (["requests", "exchange"].includes(view))
       return `<footer class="footer system-footer page-footer">${systemFooter()}${footerDemo()}</footer>`;
     if (view === "work")
-      return `<footer class="footer system-footer">${systemFooter()}<button type="button" class="footer-demo" data-action="demo">Chế độ thử · v6</button></footer>`;
+      return `<footer class="footer system-footer">${systemFooter()}${footerDemo()}</footer>`;
     const status = (k) =>
       state.devices[k] === "connected"
         ? "Sẵn sàng mẫu"
@@ -644,13 +648,13 @@
     query = "";
     selectedId = null;
     modalBagId = null;
-    selection = { mode: false, ids: [] };
     batchIn = null;
     offBagId = null;
     scanCtx = null;
     drawerState = null;
     pauseFormContext = null;
     receivingSession = null;
+    exUi = null;
     listError = "";
     loginCode = "";
     loginStatus = { state: "idle", message: "" };
@@ -747,10 +751,46 @@
     if (!state.auth.authenticated) return "worker";
     return state.auth.locked ? "locked" : "app";
   }
+  // Demo only: station accounts and the workers of each station.
+  const demoStations = () =>
+    deviceInfo().demo && state.settings.demoMode !== false
+      ? Mock.accounts.filter((a) => a.station)
+      : [];
+  const demoStation = () =>
+    demoStations().find((a) => a.station === deviceInfo().wc);
+  function demoPick() {
+    if (!demoStations().length || state.auth.locked) return "";
+    const item = (action, value, title, sub) =>
+      `<button type="button" data-action="${action}" data-value="${esc(value)}"><strong>${esc(title)}</strong><small>${esc(sub)}</small></button>`;
+    if (!state.authSession)
+      return `<div class="demo-pick"><p>Demo · Chọn trạm</p>${demoStations()
+        .map((a) => item("demo-station", a.account, a.label, a.account))
+        .join("")}</div>`;
+    const here = demoStation();
+    return `<div class="demo-pick"><p>Demo · ${esc(here?.label || deviceInfo().wc || "")} · Chọn nhân viên</p>${(here?.quick || [])
+      .map((id) => Mock.workers.find((w) => w.id === id))
+      .map((w) =>
+        item("demo-worker", w.id, w.name, w.id + (w.role === "leader" ? " · Tổ trưởng" : "")),
+      )
+      .join("")}<button type="button" class="demo-back" data-action="demo-station-change">Đổi trạm khác</button></div>`;
+  }
+  // The account decides the station (demo provisioning of the same kiosk).
+  function assignStation(wc) {
+    state.settings.device = {
+      ...Mock.stations[wc],
+      deviceId: Mock.device.deviceId,
+    };
+    delete state.settings.deviceWc;
+    delete state.settings.deviceSeat;
+    state.settings.model = Mock.stations[wc].machine
+      ? "HUMAN_MACHINE"
+      : "HUMAN_ONLY";
+    Sevago.Scan.audit(state, "station-change", { wc });
+  }
   function brandPanel() {
     const d = deviceInfo(),
       machine = stationMachine() ? " · " + stationMachine() : " · Chỉ người";
-    return `<aside class="login-brand" aria-label="Trạm làm việc"><div class="login-logo">SEVAGO</div><svg class="login-factory" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40V10h6v14l8-6v6l8-6v22H8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 33h2m6 0h2m6 0h2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h2>Thực thi sản xuất</h2><p class="login-sub">Worker Execution System</p><hr><p class="login-station">${esc(d.site)} · ${esc(d.line)}${d.wc ? " · " + esc(d.wc) : ""}</p><p class="login-seat">${d.seat ? "Seat " + esc(d.seat) : esc(d.wc || "—")}${esc(machine)}</p></aside>`;
+    return `<aside class="login-brand" aria-label="Trạm làm việc"><div class="login-logo">SEVAGO</div><svg class="login-factory" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40V10h6v14l8-6v6l8-6v22H8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 33h2m6 0h2m6 0h2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h2>Thực thi sản xuất</h2><p class="login-sub">Worker Execution System</p><hr><p class="login-station">${esc(d.site)} · ${esc(d.line)}${d.wc ? " · " + esc(d.wc) : ""}</p><p class="login-seat">${d.seat ? "Seat " + esc(d.seat) : esc(d.wc || "—")}${esc(machine)}</p>${demoPick()}</aside>`;
   }
   // Screen 01 · Authentication Login (account + password, Bước 1 / 2).
   function systemLoginView() {
@@ -766,7 +806,7 @@
       `<button type="button" class="auth-icon" data-action="auth-keyboard" data-target="${id}" aria-label="Mở bàn phím ảo">${icon("keyboard")}</button>`;
     const demoHint =
       d.demo && state.settings.demoMode !== false
-        ? '<p class="login-demo">Tài khoản demo: worker.demo · Mật khẩu: 123456</p>'
+        ? '<p class="login-demo">Chạm một trạm ở bên trái, hoặc nhập tài khoản trạm. Mật khẩu: 123456</p>'
         : "";
     return `<main class="login-screen auth-screen">${brandPanel()}<section class="login-form-panel"><form data-form="system-login" novalidate class="login-form auth-form"><p class="login-step">Bước 1 / 2</p><h1>Đăng nhập hệ thống</h1><p class="login-desc">Xác thực tài khoản để truy cập thực thi sản xuất.</p><div class="auth-field${st === "error" ? " has-error" : ""}"><label for="auth-account"><span>Tài khoản</span><input id="auth-account" name="account" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" data-keyboard="account" data-enter="next" data-next="auth-password" maxlength="64" placeholder="Nhập tài khoản" value="${esc(authAccount)}" aria-describedby="auth-error"></label>${kb("auth-account")}</div><div class="auth-field${st === "error" ? " has-error" : ""}"><label for="auth-password"><span>Mật khẩu</span><input id="auth-password" name="password" type="${authShowPassword ? "text" : "password"}" autocomplete="current-password" autocapitalize="off" spellcheck="false" data-keyboard="password" data-enter="submit" maxlength="128" placeholder="Nhập mật khẩu" aria-describedby="auth-error"></label><button type="button" class="auth-icon" data-action="auth-toggle-password" aria-pressed="${authShowPassword}" aria-label="${authShowPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}">${icon(authShowPassword ? "eyeOff" : "eye")}</button>${kb("auth-password")}</div><p class="page-error login-error" id="auth-error" role="alert"${authStatus.message ? "" : " hidden"}>${esc(authStatus.message)}</p><button type="submit" class="btn primary login-submit" data-state="${st}" disabled aria-busy="${st === "loading"}">${label}</button>${demoHint}</form></section></main>`;
   }
@@ -887,6 +927,8 @@
       // it is never kept in state, logs or storage.
       const session = await Services.auth.systemLogin(account, pw.value, state);
       state.authSession = session;
+      if (session.station && session.station !== deviceInfo().wc)
+        assignStation(session.station);
       Sevago.Scan.audit(state, "auth-login", {});
       pw.value = "";
       authStatus = { state: "success", message: "" };
@@ -940,7 +982,7 @@
       state.settings.demoMode !== false &&
       !locked &&
       workerLoginMode === "login"
-        ? '<p class="login-demo">Mã nhân viên demo: 06312 · 05679 · 00887</p>'
+        ? `<p class="login-demo">Mã nhân viên demo: ${(demoStation()?.quick || []).join(" · ")}</p>`
         : "";
     // Minimal system line: authenticated status + system logout (no card).
     const system = locked
@@ -957,7 +999,7 @@
      (Đăng xuất hệ thống). Shared by Worker Login (top-right) and the Global
      Header (Bag List / Bag Detail). Only one exists on screen at a time. */
   const systemAccountMenu = (variant = "login") =>
-    `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
+    `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="display-settings">${icon("settings")}<span>Cỡ chữ</span></button><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
   /* Worker information = the switch button (one clickable component):
      tap → end the Worker Session → Worker Login. No dropdown. */
   const workerSwitch = () =>
@@ -1030,15 +1072,10 @@
       );
   }
   function rowsHtml() {
-    return (
-      filtered()
-        .map(
-          (b) =>
-            `<tr tabindex="0" role="button" data-action="open-bag" data-id="${esc(b.id)}" aria-label="Mở Bag ${esc(b.id)}" class="${b.id === state.currentId && b.state !== "out" ? "current" : ""}${selection.ids.includes(b.id) ? " is-selected" : ""}">${selectCell(b)}<td><strong class="bag-code" title="${esc(b.id)} · ${esc(b.dataLabel || "Demo Data")}">${esc(b.id)}${b.priority ? '<span class="priority-dot" title="Ưu tiên"> · Ưu tiên</span>' : ""}</strong><small class="row-sub">${esc(Core.operation(state, b).name)} · ${esc(b.item)}${b.dataOrigin === "synthetic" ? " · Synthetic Demo Data" : ""}</small></td><td data-label="Số lượng">${esc(Sevago.Format.qty(b.receivedQty ?? b.qty, b.qtyUnit))}</td><td data-label="Trạng thái">${b.valid ? badge(b) : '<span class="badge error">Cần kiểm tra</span>'}</td><td data-label="Thời gian làm"><span ${b.state === "on" ? `data-table-timer="${esc(b.id)}"` : ""}>${b.startedAt ? elapsed(runTime(b)) : "—"}</span><small class="row-sub">${b.startedAt ? "ON " + time(b.startedAt) : b.receivedAt ? "IN " + time(b.receivedAt) : b.handoverWave ? `Chưa nhận · Đợt ${b.handoverWave} ${b.handoverAt && b.handoverAt <= Date.now() ? "MC đã giao" : "dự kiến " + time(b.handoverAt)}` : "Chưa nhận"}</small></td><td data-label="Bàn giao">${time(b.outAt)}<small class="row-sub">${b.outAt ? esc(Sevago.Format.qty(b.good, b.qtyUnit)) + " đạt" : "Chưa OUT"}</small></td><td class="row-chevron">${Sevago.Scan.requires(state, b) ? `<span class="row-scan" title="Quét mã để mở">${icon("barcode")}</span>` : icon("chevron")}</td></tr>`,
-        )
-        .join("") ||
-      '<tr><td colspan="7" class="table-empty">Không có Bag phù hợp. Xóa tìm kiếm hoặc chọn trạng thái khác.</td></tr>'
-    );
+    return Sevago.TaskList.render(filtered(), { state, esc, icon,
+      format: Sevago.Format, operation: b => Core.operation(state,b),
+      runTime, setupTime, time, duration: Sevago.Execution.duration,
+      needsSetup: b => Sevago.Execution.needsSetup(b,state), statusLabel });
   }
   // Unified Search & Scan: one input (#bag-search / `query`) shared by typing,
   // the virtual keyboard and the HID scanner. Scanning only opens a Bag.
@@ -1086,8 +1123,10 @@
     ];
     const tab = ([k, l, short, n]) =>
       `<button type="button" role="tab" aria-selected="${filter === k}" aria-pressed="${filter === k}" aria-label="${l} · ${n} Bag" data-action="filter" data-filter="${k}">${short ? `<span class="label-long">${l}</span><span class="label-short" aria-hidden="true">${short}</span>` : `<span>${l}</span>`}<span class="tab-count">${n}</span></button>`;
-    const requests = activeRequests().length;
-    return `<main class="today list-page"><h1 class="sr-only">Danh sách Bag</h1><div class="list-toolbar"><div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(tab).join("")}</div><div class="list-tools">${btn(icon("check") + (selection.mode ? "Xong" : "Chọn"), "select-mode", "select-mode-button", `aria-pressed="${selection.mode}" aria-label="${selection.mode ? "Thoát chế độ chọn Bag" : "Chọn nhiều Bag"}"`)}${btn(icon("clipboard") + '<span class="label-long">Yêu cầu của tôi</span><span class="label-short" aria-hidden="true">Yêu cầu</span><span class="tab-count">' + requests + "</span>", "requests", "requests-button", `aria-label="Yêu cầu của tôi · ${requests} đang mở"`)}</div></div><p class="page-error" role="alert" hidden></p><div class="table-wrap${listLoading ? " is-refreshing" : ""}" aria-busy="${listLoading}">${listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<table class="${selection.mode ? "is-selecting" : ""}"><thead><tr>${selection.mode ? '<th class="select-col"><span class="sr-only">Chọn</span></th>' : ""}<th>Bag / Công đoạn</th><th>Số lượng</th><th>Trạng thái</th><th>Thời gian làm</th><th>Bàn giao</th><th aria-label="Mở Bag"></th></tr></thead><tbody id="bag-rows">${rowsHtml()}</tbody></table>`}</div>${selectionBar()}</main>`;
+    const requests =
+      activeRequests().length +
+      Ex.mine(state).filter((t) => !["done", "cancelled"].includes(t.status)).length;
+    return `<main class="today list-page"><h1 class="sr-only">Danh sách Bag</h1><div class="list-toolbar"><div class="filters" role="tablist" aria-label="Trạng thái Bag">${tabs.map(tab).join("")}</div><div class="list-tools">${Ex.canManage(state) ? btn(icon("return") + "Đổi trả", "ex-manage", "requests-button", 'aria-label="Quản lý đổi trả"') : ""}${btn(icon("clipboard") + '<span class="label-long">Yêu cầu của tôi</span><span class="label-short" aria-hidden="true">Yêu cầu</span><span class="tab-count">' + requests + "</span>", "requests", "requests-button", `aria-label="Yêu cầu của tôi · ${requests} đang mở"`)}</div></div><p class="page-error" role="alert" hidden></p><div class="table-wrap task-scroll${listLoading ? " is-refreshing" : ""}" aria-busy="${listLoading}">${listError ? `<div class="empty" role="alert"><p>${esc(listError)}</p>${btn("Thử lại", "refresh", "primary")}</div>` : `<ul id="bag-rows" class="task-list" aria-label="Danh sách Bag">${rowsHtml()}</ul>`}</div></main>`;
   }
   function executionContext(b = bag()) {
     const other = Core.active(state),
@@ -1123,6 +1162,11 @@
     return bag() ? Sevago.Execution.page(executionContext()) : listView();
   }
   function supportingView() {
+    if (view === "exchange") {
+      if (Ex.canManage(state)) return exchangePage();
+      view = "list";
+      return listView();
+    }
     const title = {
       requests: "Yêu cầu của tôi",
       history: "Lịch sử sản xuất",
@@ -1131,12 +1175,13 @@
     }[view];
     let content = "";
     if (view === "requests") {
-      const rows = ownRequests().slice().reverse();
+      // SER / CER tickets of this worker, newest first with the other requests.
+      const rows = [...ownRequests(), ...Ex.mine(state)].sort((a, b) => b.at - a.at);
       content = rows.length
         ? rows
             .map(
               (r) =>
-                `<button class="request-card" data-action="request-detail" data-id="${r.id}"><span><strong>${r.id} · ${esc(r.title)}</strong><small>Bag ${r.bagId} · ${time(r.at)}</small></span><span class="badge ${r.status === "done" ? "success" : r.status === "rejected" ? "error" : "warning"}">${requestStatus[r.status]}</span></button>`,
+                r.requestId ? ExView.requestCard(r, esc) : `<button class="request-card" data-action="request-detail" data-id="${r.id}"><span><strong>${r.id} · ${esc(r.title)}</strong><small>Bag ${r.bagId} · ${time(r.at)}</small></span><span class="badge ${r.status === "done" ? "success" : r.status === "rejected" ? "error" : "warning"}">${requestStatus[r.status]}</span></button>`,
             )
             .join("")
         : '<div class="empty">Chưa có yêu cầu. Mở Bag để gửi yêu cầu gắn đúng công đoạn.</div>';
@@ -1182,13 +1227,14 @@
     Keyboard.close();
     const screen = gate();
     const ready = screen === "app" && state.auth.workspaceConfirmed;
+    Sevago.Display.sync(state.auth.authenticated ? worker().id : null);
     app.classList.toggle("is-execution", Boolean(ready && view === "work"));
     app.classList.toggle("is-list", Boolean(ready && view === "list"));
     document.body.dataset.motion =
       state.settings.motion === false ? "off" : "on";
     app.classList.toggle(
       "compact-shell",
-      Boolean(ready && ["list", "work", "requests"].includes(view)),
+      Boolean(ready && ["list", "work", "requests", "exchange"].includes(view)),
     );
     document.body.classList.toggle(
       "execution-open",
@@ -1209,6 +1255,14 @@
     if (ready && view === "list") {
       $(".table-wrap").scrollTop = state.ui.scroll || 0;
     }
+    Sevago.Motion.sync(app, {
+      screen: ready ? "app" : screen,
+      view,
+      filter,
+      bagId: selectedId,
+      state: bag()?.state,
+      states: Object.fromEntries(state.bags.map((b) => [b.id, b.state])),
+    });
   }
   function navigate(next) {
     if (view === "list") {
@@ -1311,8 +1365,7 @@
         ? `<div class="scan-manual"><p class="sub">Chỉ dùng khi Scanner lỗi. Nhập tay được ghi Audit Log, không thay cho quét khi Scanner hoạt động.</p><div class="fields">${field("Mã Bag", "manualCode", "", "text", 'data-keyboard="code" maxlength="64" autocomplete="off"')}${field("Lý do nhập tay *", "manualReason", "", "text", 'data-keyboard="text" maxlength="120"')}</div>${btn("Xác nhận mã nhập tay", "scan-manual-confirm")}</div>`
         : btn("Nhập mã dự phòng", "scan-manual", "scan-manual-toggle")
       : "";
-    const demo = demoScanPanel({ expectedId: c.expectedId });
-    const body = `${modeSwitch}${target}${art}${status}${err}${list}${manual}${demo}`;
+    const body = `${modeSwitch}${target}${art}${status}${err}${list}${manual}`;
     const foot =
       btn(
         receive ? "Danh sách chờ nhận" : "Hủy",
@@ -1334,10 +1387,17 @@
       dialog.querySelector(".dialog-foot").innerHTML = foot;
     }
     dialog.dataset.mode = c.mode;
+    syncScannerDemo({ expectedId: c.expectedId });
     // Keep focus off inputs so the HID scanner is captured by the adapter.
     dialog
       .querySelector(".dialog-head [data-action=close]")
       ?.focus({ preventScroll: true });
+  }
+  function syncScannerDemo({ expectedId = null, rows = [], hidden = false } = {}) {
+    const total = assigned().filter(b => b.state === "in").length;
+    const content = `<p>Bag chờ nhận · ${total}</p>${demoScanPanel({ expectedId, head: false, rows })}${demoScanAllButton({ expectedId, rows })}`;
+    Sevago.ScannerDemoLayout.sync(dialog, { enabled: demoMode() && !hidden,
+      content, onCancel: () => { receivingSession = null; closeDialog(); } });
   }
   // Demo-only scan codes for the trap cases (never Production data).
   /* ---------------- Scanner simulation (Demo Mode only) ----------------
@@ -1383,7 +1443,7 @@
       return `<button type="button" class="btn demo-bag" data-action="scan-demo" data-code="${esc(b.id)}" aria-pressed="${on}" title="${esc(b.id)}${on ? " · Đã quét" : ""}">${icon(on ? "check" : "barcode")}<span><b>${esc(b.id)}</b><small>${on ? "Đã quét" : "Chờ nhận"}</small></span></button>`;
     };
     const cases = [
-      ...(expectedId ? [[expectedId, "Quét đúng Bag"]] : []),
+      ...((expectedId || rest[0]?.id) ? [[expectedId || rest[0].id, "Quét đúng Bag"]] : []),
       ...(dup ? [[dup, "Quét trùng Bag"]] : []),
       ...(received ? [[received.id, "Quét lại Bag đã IN"]] : []),
       ...(other ? [[other.id, "Bag công nhân khác"]] : []),
@@ -1951,85 +2011,10 @@
     const material = dialog.querySelector("[name=material]");
     if (material) syncMaterialFields(material.value);
   }
-  /* ---------------- List selection · Batch IN · Quick OFF ---------------- */
-  let selection = { mode: false, ids: [] },
-    batchIn = null,
+  /* ---------------- Shared receiving / OFF dialogs ---------------- */
+  let batchIn = null,
     batchBusy = false,
     offBagId = null;
-  // Which list business action a Bag can join: IN (assigned, not received) or OFF (ON).
-  const selectKind = (b) =>
-    b?.state === "in" ? "in" : b?.state === "on" ? "off" : null;
-  function selectable(b) {
-    const kind = selectKind(b);
-    if (!kind)
-      return {
-        ok: false,
-        reason: "Không có thao tác hàng loạt cho trạng thái này.",
-      };
-    if (kind === "in" && !Sevago.Scan.verified(state, b.id))
-      return {
-        ok: false,
-        reason: "Quét mã Bag vật lý trước khi chọn IN (Scan-first).",
-      };
-    try {
-      if (kind === "in") Core.assertReceive(state, b);
-      else {
-        Core.assertBag(state, b, "execute");
-        if (b.blockingRequest) throw Error("Bag còn yêu cầu chặn.");
-      }
-    } catch (e) {
-      return { ok: false, reason: e.message };
-    }
-    // Note: bag() defaults to the open Bag, so never call it with undefined.
-    const first = selection.ids.length ? bag(selection.ids[0]) : null;
-    if (first && first.id !== b.id && selectKind(first) !== kind)
-      return {
-        ok: false,
-        reason: `Chỉ chọn Bag cùng nghiệp vụ ${selectKind(first) === "in" ? "IN" : "OFF"}.`,
-      };
-    if (
-      kind === "off" &&
-      first &&
-      first.id !== b.id &&
-      !Core.operation(state, b).off?.batchOff
-    )
-      return { ok: false, reason: "Chưa cho phép OFF nhiều Bag cùng lúc." };
-    return { ok: true };
-  }
-  function selectCell(b) {
-    if (!selection.mode) return "";
-    const on = selection.ids.includes(b.id),
-      sel = on ? { ok: true } : selectable(b);
-    return `<td class="select-cell"><button type="button" role="checkbox" class="select-box" data-action="select-bag" data-id="${b.id}" aria-checked="${on}" aria-label="Chọn Bag ${b.id}" ${sel.ok ? "" : `disabled title="${esc(sel.reason)}"`}>${icon("check")}</button></td>`;
-  }
-  function selectionBar() {
-    selection.ids = selection.ids.filter((id) => selectKind(bag(id)));
-    if (!selection.ids.length) return "";
-    const bags = selection.ids.map(bag),
-      kind = selectKind(bags[0]),
-      pairs = [];
-    let qty = 0;
-    for (const b of bags) {
-      qty += Number(b.receivedQty ?? b.qty) || 0;
-      pairs.push([
-        kind === "in" ? b.previousWeight : b.input,
-        Core.operation(state, b).weightUnit,
-      ]);
-    }
-    // One total in Lượng; a Bag without weight data makes it "—" (not 0).
-    const weight = esc(
-      Sevago.Format.weight(Sevago.Format.sumWeights(pairs).value),
-    );
-    const primary =
-      kind === "in"
-        ? btn(
-            icon("packagePlus") + `Nhận IN · ${bags.length} Bag`,
-            "batch-in-open",
-            "primary",
-          )
-        : btn(icon("check") + "Kết thúc OFF", "quick-off", "primary");
-    return `<div class="selection-bar" role="region" aria-label="Bag đã chọn"><span class="sel-count"><strong>${bags.length}</strong> Bag đã chọn</span><span>SL <strong>${qty}</strong> chiếc</span><span>TL <strong>${weight}</strong></span>${btn("Bỏ chọn", "select-clear")}${primary}</div>`;
-  }
   function listRerender() {
     if ($(".table-wrap"))
       state.ui = { filter, query, scroll: $(".table-wrap").scrollTop };
@@ -2040,10 +2025,6 @@
   function openReceive(ids) {
     batchIn = Sevago.BatchIn.create(state, ids);
     renderReceive(true);
-  }
-  // Kept for the list selection bar ("Nhận IN · n Bag").
-  function openBatchIn() {
-    openReceive(selection.ids.filter((id) => selectKind(bag(id)) === "in"));
   }
   function renderReceive(open = false) {
     if (!batchIn) return closeDialog();
@@ -2062,8 +2043,8 @@
       btn,
       icon,
       time,
-      demo: batchIn.reject ? "" : demoScanPanel({ head: false, rows: inList }),
-      demoAction: batchIn.reject ? "" : demoScanAllButton({ rows: inList }),
+      demo: "",
+      demoAction: "",
     });
     const row0 = single && bag(batchIn.rows[0].bagId),
       inCfg = row0 && Sevago.Config.inConfig(state, row0),
@@ -2107,6 +2088,7 @@
     }
     dialog.dataset.size = single ? (rj ? "reject" : "single") : "batch";
     dialog.toggleAttribute("data-demo", !rj && demoMode());
+    syncScannerDemo({ rows: inList, hidden: Boolean(rj) });
     // Newest scanned Bag stays visible in a long list.
     if (batchIn.justAdded) {
       batchIn.justAdded = false;
@@ -2184,7 +2166,6 @@
     }
     batchBusy = false;
     receivingSession = null;
-    selection.ids = selection.ids.filter((id) => bag(id)?.state === "in");
     if (view === "list") listRerender();
     else render();
     if (failed) {
@@ -2394,7 +2375,6 @@
           );
         }
         delete state.offDrafts[b.id];
-        selection.ids = selection.ids.filter((id) => id !== b.id);
       },
       sc.kind === "partial"
         ? "Đã OFF từng phần. Bag cha tiếp tục ON."
@@ -2408,158 +2388,511 @@
       },
     );
   }
-  /* ---------------- V6 · Stone declaration ---------------- */
+  /* ---------------- US-12 · Đổi trả Đá / Finding ---------------- */
   const biz = () => state.businessContext;
-  function stoneDraft(b) {
-    const drafts = state.stoneDeclarationDrafts;
-    if (!drafts[b.id])
-      drafts[b.id] = Sevago.Stone.create(state, b, worker().id);
-    return drafts[b.id];
-  }
-  function openStoneDeclaration(id = selectedId) {
-    const b = bag(id);
-    Core.assertBag(state, b, "view");
-    Sevago.BusinessActions.assert(state, b, "broken-request");
-    const d = stoneDraft(b),
-      ctx = biz();
-    if (
-      ctx.declarationBagId !== b.id ||
-      !Sevago.Stone.piece(d, ctx.selectedProductPiece)
-    ) {
-      ctx.declarationBagId = b.id;
-      ctx.selectedProductPiece = d.pieces[0].no;
-    }
-    // Selection must always point at a stone of the Item's current BOM.
-    const stones = Sevago.Stone.bom(b);
-    if (!stones.some((x) => x.code === ctx.selectedStoneCode))
-      ctx.selectedStoneCode = stones[0]?.code || null;
-    save();
-    renderStone(true);
-  }
-  function renderStone(open = false) {
-    const b = bag(biz().declarationBagId),
-      d = b && state.stoneDeclarationDrafts[b.id];
-    if (!d) return closeDialog();
-    const body = Sevago.Stone.render({
-      s: state,
-      b,
-      d,
-      ui: biz(),
-      esc,
-      icon,
-      btn,
-      workerName: worker().name + " · " + worker().id,
-      date: (v) => new Date(v).toLocaleString("vi-VN"),
-      submitted: state.stoneDeclarations,
+  const Ex = Sevago.Exchange,
+    ExService = Sevago.ExchangeService,
+    ExView = Sevago.ExchangeView;
+  // exForm: open declaration { bagId, type } · exDetail: open ticket
+  // { id, open: [piece no] } · exUi: page state, separate for each tab.
+  let exForm = null,
+    exDetail = null,
+    exUi = null;
+  const exchangeUi = () =>
+    (exUi = exUi || {
+      type: "stone",
+      stone: Ex.filters(),
+      finding: Ex.filters(),
     });
-    const foot =
-      d.step === "review"
-        ? btn("Quay lại sửa", "sd-edit") + submit("Gửi phiếu đá")
-        : btn("Đóng · Lưu nháp", "close") +
-          btn("Kiểm tra phiếu", "sd-review", "primary");
-    if (open || !dialog.open || dialog.dataset.drawer !== "stone") {
-      showDialog(
-        "Khai báo đổi bể đá · Bag " + b.id,
-        body,
-        foot,
-        "stone-declaration",
-        false,
-        b.id,
-      );
-      dialog.classList.add("fullscreen-form");
-      dialog.dataset.drawer = "stone";
-    } else {
-      const scroll = dialog.querySelector(".sd-stones")?.scrollTop || 0;
-      dialog.querySelector(".dialog-body").innerHTML =
-        body + '<p class="form-error" role="alert"></p>';
-      dialog.querySelector(".dialog-foot").innerHTML = foot;
-      const list = dialog.querySelector(".sd-stones");
-      if (list) list.scrollTop = scroll;
-    }
+  const exchangeCtx = (more = {}) => ({ s: state, w: worker(), esc, icon, btn, ...more });
+  const exchangeTicket = (id) => {
+    const t = Ex.tickets(state).find((x) => x.id === id);
+    if (!t || !Ex.canView(state, t))
+      throw Error("Phiếu không thuộc phạm vi của bạn.");
+    return t;
+  };
+  // Entry from "Tác vụ khác", the Pause Center or the OFF panel.
+  function openExchange(b) {
+    Sevago.BusinessActions.assert(state, b, "broken-request");
+    const types = Ex.types(state, b);
+    if (types.length === 1) return startExchange(b, types[0]);
+    showDialog(
+      "Khai báo đổi trả · Bag " + esc(b.id),
+      `<p class="sub">Chọn loại vật liệu cần đổi.${b.state === "on" ? " Bag sẽ chuyển sang PAUSE trước khi mở form." : ""}</p><div class="ex-types">${btn(icon("gem") + "Đổi trả Đá", "ex-start", "", 'data-type="stone"')}${btn(icon("layers") + "Đổi trả Finding", "ex-start", "", 'data-type="finding"')}</div>`,
+      cancel(),
+      "",
+      false,
+      b.id,
+    );
   }
-  function stoneAction(a, el) {
-    const b = bag(biz().declarationBagId),
-      d = state.stoneDeclarationDrafts[b?.id];
-    if (!d) throw Error("Phiếu đá không còn tồn tại. Mở lại khai báo.");
-    const S = Sevago.Stone,
-      ctx = biz();
-    switch (a) {
-      case "sd-piece":
-        ctx.selectedProductPiece = Number(el.dataset.no);
-        d.removeArmed = null;
-        break;
-      case "sd-stone":
-        ctx.selectedStoneCode = el.dataset.code;
-        if (d.quick) d.quick = null;
-        break;
-      case "sd-step": {
-        if (!ctx.selectedStoneCode) throw Error("Chọn mã đá trong BOM trước.");
-        const current = S.count(
-          S.piece(d, ctx.selectedProductPiece),
-          ctx.selectedStoneCode,
-          el.dataset.group,
+  // Own Bag that is ON: PAUSE is saved first and the form opens only after it
+  // succeeds. A leader declaring for a team Bag never changes that Bag.
+  async function startExchange(b, type) {
+    Ex.assertDeclare(state, b, type);
+    if (b.ownerId === worker().id && ["on", "pause"].includes(b.state)) {
+      const option = Sevago.Pause.option(state, b, "broken-request"),
+        note = Ex.TYPES[type].label,
+        task = b.state === "pause" ? Sevago.Pause.task(b) : null;
+      if (b.state === "on") {
+        const ok = await commit(
+          () => {
+            stopRunning(b);
+            b.reason = `${option.label} · ${note}`;
+            b.pauseSince = Date.now();
+            transition(b, "pause", "Tạm dừng · " + b.reason);
+            Sevago.Pause.ensure(b);
+            Sevago.Pause.choose(state, b, option.id, note, Date.now(), option);
+          },
+          "",
+          {
+            guard: () => {
+              Ex.assertDeclare(state, b, type);
+              if (b.state !== "on") throw Error("Bag đã đổi trạng thái. Mở lại tác vụ.");
+            },
+            key: `exchange-pause:${b.id}:${b.runSince}`,
+          },
         );
-        S.setCount(
-          d,
-          ctx.selectedProductPiece,
-          ctx.selectedStoneCode,
-          el.dataset.group,
-          Math.max(0, current + Number(el.dataset.delta)),
-        );
-        break;
+        if (!ok) return;
+      } else if (task?.action !== option.id || task.status !== "draft") {
+        Sevago.Pause.choose(state, b, option.id, note, Date.now(), option);
+        save();
       }
-      case "sd-supply":
-        d.supplyOperation = el.dataset.id;
-        break;
-      case "sd-add-piece":
-        ctx.selectedProductPiece = S.addPiece(d, b);
-        break;
-      case "sd-remove-piece": {
-        const p = S.piece(d, ctx.selectedProductPiece);
-        const hasData = Object.keys(p?.stones || {}).length > 0;
-        if (hasData && d.removeArmed !== p.no) {
-          d.removeArmed = p.no;
-          renderStone();
-          const button = dialog.querySelector("[data-action=sd-remove-piece]");
-          button.textContent = "Chạm lại để xóa";
-          button.classList.add("is-armed");
-          return;
-        }
-        d.removeArmed = null;
-        ctx.selectedProductPiece = S.removePiece(d, p.no);
-        break;
-      }
-      case "sd-qa-toggle":
-        d.quick = d.quick ? null : { code: ctx.selectedStoneCode, targets: [] };
-        break;
-      case "sd-qa-target": {
-        const no = Number(el.dataset.no);
-        d.quick.targets = d.quick.targets.includes(no)
-          ? d.quick.targets.filter((x) => x !== no)
-          : [...d.quick.targets, no];
-        break;
-      }
-      case "sd-qa-apply":
-        S.quickAllocate(
-          d,
-          ctx.selectedProductPiece,
-          d.quick.code,
-          d.quick.targets,
-        );
-        toast(
-          `Đã phân bổ ${d.quick.code} cho ${d.quick.targets.length} chiếc.`,
-        );
-        d.quick = null;
-        break;
-      case "sd-review":
-        d.step = "review";
-        break;
-      case "sd-edit":
-        d.step = "edit";
-        break;
     }
+    openExchangeForm(b, type);
+  }
+  function exchangeDraft(b, type) {
+    const all = (state.exchangeDrafts = state.exchangeDrafts || {}),
+      key = Ex.draftKey(state, b, type);
+    // A draft only fits the MO it was started for.
+    if (all[key]?.pieces.length !== Ex.mo(b).qty) all[key] = Ex.create(state, b, type);
+    return all[key];
+  }
+  function openExchangeForm(b, type) {
+    Ex.assertDeclare(state, b, type);
+    exchangeDraft(b, type);
     save();
-    renderStone();
+    showDialog(
+      `${Ex.TYPES[type].title} · Bag ${esc(b.id)}`,
+      "",
+      cancel() +
+        '<p class="ex-foot-note" data-ex-note role="status"></p>' +
+        submit("Gửi phiếu"),
+      "exchange",
+      false,
+      b.id,
+    );
+    dialog.classList.add("fullscreen-form", "ex-dialog");
+    dialog.dataset.drawer = "exchange";
+    exForm = { bagId: b.id, type };
+    renderExchangeForm();
+  }
+  function exchangeFormCtx() {
+    const b = exForm && bag(exForm.bagId);
+    if (!b) throw Error("Form đã đóng. Mở lại khai báo.");
+    return exchangeCtx({
+      b,
+      d: exchangeDraft(b, exForm.type),
+      copied: exForm.copied,
+      workerName: `${worker().id} – ${worker().name}`,
+    });
+  }
+  function syncExchangeSubmit(c) {
+    const b = dialog.querySelector(".dialog-foot [type=submit]");
+    if (b) b.disabled = busy || Ex.validate(state, c.b, c.d).length > 0;
+    const note = dialog.querySelector("[data-ex-note]"),
+      text = ExView.footNote(c);
+    if (note && note.textContent !== text) note.textContent = text;
+  }
+  function renderExchangeForm() {
+    const c = exchangeFormCtx(),
+      body = dialog.querySelector(".dialog-body"),
+      top = body.scrollTop;
+    body.innerHTML = ExView.form(c) + '<p class="form-error" role="alert"></p>';
+    body.scrollTop = top;
+    syncExchangeSubmit(c);
+  }
+  // While typing only texts around the input change: the field, the keypad and
+  // the scroll position stay where they are.
+  function exchangeInput(el) {
+    if (el.name === "ex-filter") {
+      const ui = exchangeUi(),
+        f = ui[ui.type];
+      // The native change on blur repeats the last input; redrawing then would
+      // swallow the tap that caused the blur.
+      if (f[el.dataset.field] === el.value) return;
+      f[el.dataset.field] = el.value;
+      f.page = 1;
+      refreshExchangePage();
+      return;
+    }
+    const c = exchangeFormCtx(),
+      { line, field } = el.dataset;
+    Ex.setValue(c.d, line, field, el.value);
+    save();
+    const { p, l } = Ex.findLine(c.d, line);
+    const need = dialog.querySelector(`#ex-need-${line}`);
+    if (need && need !== el) need.value = Ex.need("stone", l) || "";
+    // Lines of one code share the BOM limit: refresh the whole product.
+    for (const x of p.lines)
+      dialog.querySelector(`.ex-line[data-line="${x.id}"] .ex-messages`).innerHTML =
+        ExView.messages(c, p, x);
+    const copy = dialog.querySelector(`[data-action="ex-copy"][data-line="${line}"]`);
+    if (copy) copy.disabled = !Ex.copyReady(c.b, c.d, p, l);
+    dialog.querySelector(`.ex-group[data-no="${p.no}"] [data-ex-badge]`).innerHTML =
+      ExView.pieceBadge(c, p);
+    dialog.querySelector("[data-ex-summary]").innerHTML = ExView.summaryTable(
+      c,
+      c.d.type,
+      Ex.summary(c.b.item, c.d),
+      false,
+    );
+    syncExchangeSubmit(c);
+  }
+  async function submitExchange() {
+    const { b, d } = exchangeFormCtx(),
+      key = Ex.draftKey(state, b, d.type),
+      own = b.ownerId === worker().id,
+      errors = Ex.validate(state, b, d);
+    if (errors.length) throw Error(errors[0]);
+    let ticket = null;
+    const button = dialog.querySelector(".dialog-foot [type=submit]");
+    button.disabled = true;
+    // Demo panel · "Lỗi khi gửi phiếu": refuses this submit once.
+    const demo = ExService.store(state);
+    if (demo.scenario === "reject") {
+      demo.scenario = "normal";
+      Services.api.failNext();
+    }
+    const ok = await commit(
+      () => {
+        ticket = ExService.submit(state, b, d);
+        delete state.exchangeDrafts[key];
+        event(b, `Gửi phiếu đổi trả ${ticket.id} · ${Ex.total(ticket)} ${Ex.TYPES[d.type].unit}`);
+        if (own && b.state === "pause" && Sevago.Pause.task(b)?.action === "broken-request")
+          Sevago.Pause.finish(b, { kind: "exchange", id: ticket.id });
+      },
+      "",
+      { guard: () => Ex.assertDeclare(state, b, d.type), key: "exchange:" + d.id },
+    );
+    if (!ok) {
+      if (exForm) syncExchangeSubmit(exchangeFormCtx());
+      return;
+    }
+    toast(`Đã gửi phiếu ${ticket.id}.`);
+    openExchangeDetail(ticket.id);
+  }
+  function openExchangeDetail(id) {
+    const t = exchangeTicket(id);
+    showDialog(
+      `Phiếu ${t.id} · Đổi trả ${Ex.TYPES[t.type].label}`,
+      "",
+      btn("Đóng", "close"),
+    );
+    dialog.classList.add("fullscreen-form", "ex-dialog");
+    dialog.dataset.drawer = "exchange-detail";
+    exDetail = { id, open: t.pieces.filter((p) => p.lines.length).map((p) => p.no) };
+    renderExchangeDetail();
+  }
+  function renderExchangeDetail() {
+    const body = dialog.querySelector(".dialog-body"),
+      top = body.scrollTop;
+    body.innerHTML =
+      ExView.detail(exchangeCtx(), exchangeTicket(exDetail.id), exDetail.open) +
+      '<p class="form-error" role="alert"></p>';
+    body.scrollTop = top;
+  }
+  function exchangePage() {
+    const ui = exchangeUi();
+    return ExView.manage(
+      exchangeCtx({ back: backButton(true) }),
+      ui.type,
+      ui[ui.type],
+    );
+  }
+  function refreshExchangePage() {
+    const ui = exchangeUi(),
+      f = ui[ui.type],
+      c = exchangeCtx(),
+      r = Ex.list(state, ui.type, f);
+    if (!$("[data-ex-rows]")) return;
+    f.page = r.page;
+    $("[data-ex-rows]").innerHTML = ExView.rows(c, r);
+    $("[data-ex-chips]").innerHTML = ExView.chips(c, ui.type, f, r.base);
+    $("[data-ex-pager]").innerHTML = ExView.pager(c, r);
+  }
+  // A ticket changed outside the worker's own action (Kho, KHSX, MC).
+  function exchangeChanged(ids) {
+    if (dialog.open) {
+      if (exDetail && ids.includes(exDetail.id)) renderExchangeDetail();
+    } else if (view === "requests") render();
+    if (view === "exchange") refreshExchangePage();
+  }
+  // Stands in for the IOOO worker: calls the allocation API for sent tickets,
+  // retries by schedule and continues after a reload. No user action needed.
+  const exCalls = new Map();
+  function exchangeTick() {
+    if (busy || batchBusy || mcBusy) return;
+    const now = Date.now(),
+      changed = [];
+    for (const t of ExService.due(state, now))
+      if (!exCalls.has(t.id)) {
+        exCalls.set(t.id, now + Ex.cfg().retry.callMs);
+        t.allocationCalledAt = t.allocationCalledAt || now;
+      }
+    for (const [id, at] of exCalls) {
+      if (now < at) continue;
+      exCalls.delete(id);
+      if (!Ex.tickets(state).some((t) => t.id === id)) continue;
+      const ok = online() && ExService.store(state).scenario !== "timeout";
+      (ok ? ExService.allocate : ExService.failCall)(state, id, now);
+      changed.push(id);
+    }
+    if (!changed.length) return;
+    save();
+    exchangeChanged(changed);
+  }
+  setInterval(exchangeTick, 300);
+  function openExchangeCancel(id) {
+    const t = exchangeTicket(id),
+      why = Ex.cancelBlocked(worker(), t);
+    if (why) throw Error(why);
+    showDialog(
+      "Hủy phiếu " + t.id,
+      `<p class="context-note warning">Phiếu đã hủy không khôi phục được. Số lượng đã phân bổ được trả về Kho.</p><p class="choice-heading">Lý do hủy *</p>${choices("reason", Ex.cfg().cancelReasons)}<div class="field full"><label for="f-note">Ghi chú (bắt buộc khi chọn Khác)</label><textarea id="f-note" name="note" inputmode="none" maxlength="500"></textarea></div>`,
+      btn("Quay lại", "close") + submit("Xác nhận hủy phiếu"),
+      "exchange-cancel",
+    );
+    dialog.dataset.ticket = t.id;
+  }
+  async function cancelExchange(reason, note) {
+    const id = dialog.dataset.ticket;
+    if (!reason || (reason === "Khác" && !note))
+      throw Error("Chọn lý do hủy. Lý do khác cần ghi chú.");
+    const text = reason === "Khác" ? note : reason + (note ? " · " + note : "");
+    await commit(
+      // Status is checked again here: KHSX may have created a Rework Order.
+      () => ExService.cancel(state, id, text),
+      `Đã hủy phiếu ${id}.`,
+      { guard: () => exchangeTicket(id), key: "exchange-cancel:" + id },
+    );
+  }
+  // Demo panel only: plays the part of Kho, KHSX and MC.
+  function exchangeDemo(selected = "") {
+    if (state.settings.demoMode === false) throw Error("Chỉ dùng trong chế độ thử.");
+    const st = ExService.store(state),
+      open = st.tickets.filter((t) => !["done", "cancelled"].includes(t.status)).reverse(),
+      rule = state.settings.exchangeStoneRule || Ex.cfg().stoneRule,
+      bags = assigned().filter((b) => b.id.startsWith("US12-DEMO")),
+      opt = (label, a, value, on) =>
+        btn(label, "ex-demo-set", "", `data-field="${a}" data-value="${value}" aria-pressed="${on}"`);
+    showDialog(
+      "Mô phỏng đổi trả Đá / Finding",
+      `<p class="context-note">Đóng vai Kho, KHSX và MC. Không gửi đến hệ thống thật.</p>${
+        bags.length
+          ? `<p class="choice-heading">Mở Bag demo ở trạng thái ON</p><div class="choices">${bags.map((b) => btn(`${b.id} · MO ${Ex.mo(b).qty} sản phẩm`, "scenario", "", `data-state="on" data-bag="${b.id}"`)).join("")}</div>`
+          : '<p class="sub">Đăng nhập 02468 tại Stone check hoặc 01001 tại B4 để mở Bag demo.</p>'
+      }<p class="choice-heading">Kho phản hồi phân bổ</p><div class="choices">${opt("Tồn mẫu (có mã thiếu, mã hết)", "stock", "sample", false)}${opt("Đủ tồn", "stock", "full", false)}${opt("Bình thường", "scenario", "normal", !["timeout", "reject"].includes(st.scenario))}${opt("Không phản hồi", "scenario", "timeout", st.scenario === "timeout")}${opt("Lỗi khi gửi phiếu (1 lần)", "scenario", "reject", st.scenario === "reject")}</div><p class="choice-heading">Công đoạn công nhân được khai báo Đá (chờ BA)</p><div class="choices">${Object.entries(
+        Ex.cfg().stoneOperations,
+      )
+        .map(([k, v]) => opt(`${k}: ${v.join(", ")}`, "rule", k, rule === k))
+        .join("")}</div><p class="choice-heading">Phiếu đang mở</p>${
+        open.length
+          ? `<div class="field full"><label for="ex-demo-ticket">Chọn phiếu</label><select id="ex-demo-ticket" name="ex-demo-ticket">${open.map((t) => `<option value="${t.id}"${t.id === selected ? " selected" : ""}>${t.id} · ${Ex.STATUS[t.status][0]}</option>`).join("")}</select></div><div class="choices">${btn("KHSX tạo Rework Order", "ex-demo-run", "", 'data-step="rework"')}${btn("Bổ sung đủ mã thiếu", "ex-demo-run", "", 'data-step="replenish"')}${btn("MC chuyển trọng lượng", "ex-demo-run", "", 'data-step="supply"')}</div>`
+          : '<p class="sub">Chưa có phiếu đang mở.</p>'
+      }`,
+      btn("Đóng", "close"),
+      "",
+      true,
+    );
+  }
+  async function exchangeAction(a, el) {
+    const v = el?.dataset || {};
+    switch (a) {
+      case "ex-start":
+        await startExchange(bag(modalBagId), v.type);
+        break;
+      case "ex-manage":
+        if (!Ex.canManage(state)) throw Error("Chỉ Tổ trưởng được mở Quản lý đổi trả.");
+        navigate("exchange");
+        break;
+      case "ex-tab":
+        exchangeUi().type = v.type;
+        render();
+        break;
+      case "ex-status": {
+        const ui = exchangeUi(),
+          f = ui[ui.type];
+        f.status = !v.value
+          ? []
+          : f.status.includes(v.value)
+            ? f.status.filter((x) => x !== v.value)
+            : [...f.status, v.value];
+        f.page = 1;
+        refreshExchangePage();
+        break;
+      }
+      case "ex-page": {
+        const ui = exchangeUi();
+        ui[ui.type].page += Number(v.delta);
+        refreshExchangePage();
+        $(".ex-table").scrollTop = 0;
+        break;
+      }
+      case "ex-view":
+        openExchangeDetail(v.id);
+        break;
+      case "ex-slip": {
+        const slip = dialog.querySelector("#slip-" + CSS.escape(v.id));
+        slip?.scrollIntoView({ block: "center" });
+        slip?.focus({ preventScroll: true });
+        break;
+      }
+      case "ex-cancel":
+        openExchangeCancel(v.id);
+        break;
+      case "ex-new-finding": {
+        const bags = Ex.teamBags(state);
+        showDialog(
+          "Yêu cầu đổi component HTJ",
+          bags.length
+            ? `<p class="sub">Chọn Bag đang PAUSE của tổ. Bag vẫn thuộc công nhân hiện tại.</p><div class="ex-bags">${bags
+                .map((b) =>
+                  btn(
+                    `<span><strong>Bag ${esc(b.id)}</strong><br><small>${esc(b.mo)} · ${esc(b.item)}</small></span><small>${esc(Mock.workers.find((w) => w.id === b.ownerId)?.name || b.ownerId)} · ${esc(Ex.opName(b.wc))}</small>`,
+                    "ex-team-bag",
+                    "",
+                    `data-id="${esc(b.id)}"`,
+                  ),
+                )
+                .join("")}</div>`
+            : '<p class="context-note warning">Không có Bag đang PAUSE đủ dữ liệu MO và BOM Finding trong tổ. Công nhân cần Tạm dừng Bag trước.</p>',
+          cancel(),
+        );
+        break;
+      }
+      case "ex-team-bag":
+        openExchangeForm(bag(v.id), "finding");
+        break;
+      case "ex-toggle": {
+        const no = Number(v.no),
+          d = exForm ? exchangeFormCtx().d : exDetail;
+        d.open = d.open.includes(no) ? d.open.filter((x) => x !== no) : [...d.open, no];
+        if (exForm) {
+          save();
+          renderExchangeForm();
+        } else renderExchangeDetail();
+        break;
+      }
+      case "ex-supply":
+      case "ex-pick":
+      case "ex-remove": {
+        const { d } = exchangeFormCtx();
+        if (a === "ex-supply") d.supply = v.value;
+        else if (a === "ex-pick") Ex.setValue(d, v.line, v.field, v.value);
+        else Ex.removeLine(d, v.line);
+        save();
+        renderExchangeForm();
+        break;
+      }
+      case "ex-add": {
+        const c = exchangeFormCtx();
+        exForm.piece = Number(v.no);
+        dialog
+          .querySelector(".dialog-body")
+          .insertAdjacentHTML("beforeend", ExView.picker(c, c.d.pieces[exForm.piece - 1]));
+        dialog.querySelector(".ex-picker [data-action=ex-picker-close]").focus();
+        break;
+      }
+      case "ex-picker-close":
+        Keyboard.close();
+        dialog.querySelector(".ex-picker")?.remove();
+        break;
+      case "ex-copy": {
+        const c = exchangeFormCtx(),
+          { p, l } = Ex.findLine(c.d, v.line);
+        Keyboard.close();
+        dialog
+          .querySelector(".dialog-body")
+          .insertAdjacentHTML("beforeend", ExView.copySheet(c, p, l));
+        dialog.querySelector(".ex-picker [data-action=ex-picker-close]").focus();
+        break;
+      }
+      case "ex-copy-pick":
+      case "ex-copy-all": {
+        const free = [...dialog.querySelectorAll("[data-action=ex-copy-pick]:not(:disabled)")],
+          on = (x) => x.getAttribute("aria-pressed") === "true";
+        if (a === "ex-copy-pick") el.setAttribute("aria-pressed", String(!on(el)));
+        else {
+          const all = !free.every(on);
+          free.forEach((x) => x.setAttribute("aria-pressed", String(all)));
+        }
+        const n = free.filter(on).length,
+          apply = dialog.querySelector("[data-action=ex-copy-apply]");
+        apply.disabled = !n;
+        apply.textContent = n ? `Áp dụng cho ${n} sản phẩm` : "Chọn sản phẩm";
+        dialog.querySelector("[data-action=ex-copy-all]").textContent =
+          n === free.length ? "Bỏ chọn tất cả" : "Chọn tất cả";
+        break;
+      }
+      case "ex-copy-apply": {
+        const { b, d } = exchangeFormCtx(),
+          nos = [...dialog.querySelectorAll('[data-action=ex-copy-pick][aria-pressed="true"]')].map((x) =>
+            Number(x.dataset.no),
+          ),
+          ids = Ex.copyLine(b, d, v.line, nos);
+        exForm.copied = { line: v.line, ids, values: { ...Ex.findLine(d, v.line).l } };
+        save();
+        renderExchangeForm();
+        break;
+      }
+      case "ex-copy-undo": {
+        const { d } = exchangeFormCtx(),
+          { ids, values } = exForm.copied,
+          kept = ids.length - Ex.undoCopy(d, ids, values);
+        exForm.copied = null;
+        save();
+        renderExchangeForm();
+        toast(kept ? `Đã hoàn tác. Sản phẩm bạn đã sửa được giữ nguyên.` : "Đã hoàn tác sao chép.");
+        break;
+      }
+      case "ex-choose": {
+        const { b, d } = exchangeFormCtx();
+        Keyboard.close();
+        Ex.addLine(b, d, exForm.piece, v.code);
+        save();
+        renderExchangeForm();
+        dialog
+          .querySelector(`.ex-group[data-no="${exForm.piece}"] .ex-line:last-of-type`)
+          ?.scrollIntoView({ block: "nearest" });
+        break;
+      }
+      case "ex-demo":
+        exchangeDemo();
+        break;
+      case "ex-demo-set":
+        if (v.field === "rule") state.settings.exchangeStoneRule = v.value;
+        else if (v.field === "scenario") ExService.store(state).scenario = v.value;
+        else {
+          const stock = Sevago.ExchangeData.stock();
+          if (v.value === "full")
+            for (const type of Object.values(stock))
+              for (const code of Object.keys(type)) type[code] = 999;
+          ExService.store(state).stock = stock;
+          toast(v.value === "full" ? "Kho mẫu: đủ tồn." : "Kho mẫu: RUBY-3MM và DCP-08 còn 4; CZ-WH-1.5MM và BACK-05 hết.");
+        }
+        save();
+        exchangeDemo();
+        break;
+      case "ex-demo-run": {
+        const id = dialog.querySelector("#ex-demo-ticket").value;
+        ExService[v.step](state, id);
+        save();
+        render();
+        exchangeDemo(id);
+        toast(`${id} · ${Ex.STATUS[ExService.get(state, id).status][0]}`);
+        break;
+      }
+    }
   }
   /* ---------------- V6 · MC weight confirmation ---------------- */
   let mcBusy = false;
@@ -2580,7 +2913,7 @@
     );
   }
   function openMcConfirmation(batchId) {
-    if (!can("mcConfirm")) throw Error("Chưa được cấp quyền xác thực cân MC.");
+    if (!can("mcConfirm")) throw Error("Bạn chưa có quyền xác nhận OUT. Báo Tổ trưởng để được hỗ trợ.");
     if (batchId) biz().mcConfirmationBatchId = batchId;
     else biz().mcConfirmationBatchId = mcOpenBatches()[0]?.id || null;
     save();
@@ -2824,7 +3157,7 @@
     if (mcBusy) return;
     const x = mcBatch();
     if (!x) throw Error("Không còn dữ liệu MC chờ xác nhận.");
-    if (!can("mcConfirm")) throw Error("Chưa được cấp quyền xác thực cân MC.");
+    if (!can("mcConfirm")) throw Error("Bạn chưa có quyền xác nhận OUT. Báo Tổ trưởng để được hỗ trợ.");
     if (ids.length > 1 && !can("mcConfirmAll"))
       throw Error("Chưa được cấp quyền xác nhận toàn bộ Bag.");
     const batchError = Sevago.Mc.validateBatch(state, x);
@@ -2910,8 +3243,15 @@
     // The reason was validated when chosen (ON); route by its linked form.
     const option = Sevago.Pause.catalog.find((o) => o.id === actionId);
     if (!option?.form) return;
-    const form = option.form;
     const ctx = { bagId: b.id, taskId: t.id, sessionId: b.pauseSession.id };
+    openTaskForm(b, option.form);
+    // The exchange form keeps its own draft; its submit finishes the task.
+    if (option.form === "broken-request") return;
+    pauseFormContext = ctx;
+    restorePauseDraft();
+  }
+  // Opens the existing form of a business task. Never changes the Bag state.
+  function openTaskForm(b, form) {
     if (["weigh", "mc-weigh"].includes(form)) {
       showWeigh();
       if (form === "mc-weigh") {
@@ -2923,18 +3263,12 @@
           );
       }
     } else if (form === "broken-request") {
-      // V6: dedicated stone declaration form; its submit finishes the pause task.
-      openStoneDeclaration(b.id);
-      return;
+      openExchange(b);
     } else if (form === "machine-issue") newRequest("issue", "Sự cố máy");
     else newRequest(form);
-    pauseFormContext = ctx;
-    restorePauseDraft();
   }
   function showWeigh() {
     const b = bag();
-    if (b.state === "on")
-      throw Error("Xác nhận PAUSE trước khi cân kiểm tra trong lúc sản xuất.");
     scale = { stable: false, tared: false, value: null, source: "mock-scale" };
     const type = b.state === "off" ? "output" : "process";
     if (b.state === "in") {
@@ -2991,8 +3325,10 @@
     if (out.missing) return error(out.message);
     if (b.blockingRequest) return error("Yêu cầu chặn Bag chưa hoàn tất.");
     if (out.weightMode === "mc") {
-      if (Sevago.Mc.pendingForBag(state, b.id).length)
-        return openMcConfirmation();
+      const sent = Sevago.Mc.pendingForBag(state, b.id)[0];
+      if (sent || !can("mcConfirm")) return openMcConfirmation(sent?.batch.id);
+      // Demo: nobody plays MC, so the data is simulated here. It never OUTs.
+      if (demoMode()) return mcReceive().then((x) => openMcConfirmation(x.id));
       return error(
         "Work Center yêu cầu trọng lượng do MC xác nhận. Chưa có dữ liệu cân MC cho Bag này — chờ MC gửi dữ liệu.",
       );
@@ -3025,7 +3361,7 @@
     const sup =
       out.mcSupervisor === "none"
         ? ""
-        : `<div class="out-supervisor" data-ok="${!!outSupervisor}"><div class="field"><label for="f-mcSupervisor">MC giám sát${out.mcSupervisor === "required" ? " *" : ""}</label><input id="f-mcSupervisor" name="mcSupervisor" data-keyboard="text" inputmode="none" autocomplete="off" placeholder="Quét thẻ MC hoặc nhập mã" value="${esc(outSupervisor?.id || "")}"></div><p class="out-sup-status" role="status">${outSupervisor ? icon("check") + "Đã xác thực · " + esc(outSupervisor.id) + " · " + esc(outSupervisor.name) : icon("scan") + "Chưa quét mã MC giám sát"}</p></div>`;
+        : `<div class="out-supervisor" data-ok="${!!outSupervisor}"><div class="field"><label for="f-mcSupervisor">MC giám sát${out.mcSupervisor === "required" ? " *" : ""}</label><input id="f-mcSupervisor" name="mcSupervisor" data-keyboard="text" inputmode="none" autocomplete="off" placeholder="Quét thẻ MC hoặc nhập mã" value="${esc(outSupervisor?.id || "")}"></div>${demoMode() && !outSupervisor ? btn(`Dùng thẻ MC mẫu · ${Mock.mcStaff[0].id}`, "demo-mc-card") : ""}<p class="out-sup-status" role="status">${outSupervisor ? icon("check") + "Đã xác thực · " + esc(outSupervisor.id) + " · " + esc(outSupervisor.name) : icon("scan") + "Chưa quét mã MC giám sát"}</p></div>`;
     return (
       context(b) +
       `<dl class="detail-list"><div><dt>Sản lượng đạt / lỗi</dt><dd>${b.good ?? 0} / ${b.ng ?? 0} ${esc(unit)}</dd></div><div><dt>Số lượng bàn giao</dt><dd>${esc(F.qty(b.receivedQty ?? b.qty, b.qtyUnit))}</dd></div>${weightRow}</dl>${partialNote}${sup}${out.noteRequired ? noteField(true) : ""}<p class="context-note">Kết quả chỉ xem sau OUT. Bạn sẽ trở về danh sách để chọn Bag tiếp theo.</p>`
@@ -3060,8 +3396,6 @@
   }
 
   function newRequest(type, reason = "") {
-    if (bag().state === "on")
-      throw Error("Xác nhận PAUSE trước khi mở nghiệp vụ trong lúc sản xuất.");
     if (!can("request")) {
       error("Chưa được cấp quyền gửi yêu cầu.");
       return;
@@ -3120,6 +3454,8 @@
       if (b.state === "pause") {
         b.pauseSince = Date.now();
         b.reason = "Yêu cầu đã xử lý · Chờ tiếp tục";
+        // Blocked directly from ON: this PAUSE needs its own session.
+        Sevago.Pause.ensure(b);
       }
       if (b.state === "setup") b.setupSince = Date.now();
       delete b.blockingRequest;
@@ -3222,7 +3558,7 @@
   function showDemo() {
     showDialog(
       "Chế độ thử nghiệm",
-      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn("Mô phỏng phiên hệ thống hết hạn", "demo-auth-expire")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${btn("Ca 20 Bag · MC bàn giao 3 đợt (5/7/8)", "demo-daily-20")}${btn("Mô phỏng quét mã Bag", "scan")}${btn("Nạp MC · 3 Bag Chờ OUT + dữ liệu cân", "demo-mc-case")}${btn("MC gửi dữ liệu nhầm công nhân", "demo-mc-wrong-receiver")}${btn("Xác nhận MC kế tiếp: 1 Bag bị MES từ chối", "demo-mc-fail-one")}${qcButton()}<h3>Nạp tình huống cho Bag ${esc((assigned().find((b) => b.id === selectedId) || assigned()[0])?.id || "—")}</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
+      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn("Đổi trả Đá / Finding (Kho, KHSX, MC)", "ex-demo")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Mô phỏng phiên hệ thống hết hạn", "demo-auth-expire")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${btn("Ca 20 Bag · MC bàn giao 3 đợt (5/7/8)", "demo-daily-20")}${btn("Mô phỏng quét mã Bag", "scan")}${btn("Nạp MC · 3 Bag Chờ OUT + dữ liệu cân", "demo-mc-case")}${btn("MC gửi dữ liệu nhầm công nhân", "demo-mc-wrong-receiver")}${btn("Xác nhận MC kế tiếp: 1 Bag bị MES từ chối", "demo-mc-fail-one")}${qcButton()}<h3>Nạp tình huống cho Bag ${esc((assigned().find((b) => b.id === selectedId) || assigned()[0])?.id || "—")}</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
       btn("Đóng", "close"),
       "",
       true,
@@ -3280,6 +3616,8 @@
         "machine-issue",
       ];
       if (guarded.includes(a)) Core.assertBag(state, b, "execute");
+      // ON: every business task goes through "more-task", the single place that
+      // checks Work Center configuration, permission and the PAUSE rule.
       if (
         b?.state === "on" &&
         [
@@ -3291,14 +3629,19 @@
           "machine-issue",
           "broken-request",
           "mc-weigh",
-          "more",
         ].includes(a)
-      )
-        throw Error("Chọn Tạm dừng và xác nhận PAUSE trước khi mở nghiệp vụ.");
+      ) {
+        el = { dataset: { id: a } };
+        a = "more-task";
+      }
+      if (a.startsWith("ex-")) {
+        await exchangeAction(a, el);
+        return;
+      }
       switch (a) {
         case "more":
           showDrawer(
-            b?.state === "pause" ? "Thao tác khác" : "Tác vụ khác",
+            "Tác vụ khác",
             Sevago.Execution.more(executionContext()),
             btn("Đóng", "close"),
             "",
@@ -3306,6 +3649,37 @@
             "more",
           );
           break;
+        case "more-task": {
+          // ON: the form opens directly; state and Timer are untouched. A task
+          // configured to need PAUSE goes through the PAUSE confirmation (task
+          // already selected) and its form opens right after.
+          // PAUSE: same path as the Pause Action Center — the task is recorded
+          // in the pause session, then its existing form opens.
+          const id = el.dataset.id,
+            option = Sevago.Pause.option(state, b, id);
+          if (b.state === "on" && !Sevago.Pause.needsPause(state, b, option)) {
+            openTaskForm(b, option.form);
+            break;
+          }
+          if (
+            b.state === "on" ||
+            option.requiredNote ||
+            option.requiredEvidence
+          ) {
+            showPause();
+            dialog
+              .querySelector(`.pause-option[data-value="${CSS.escape(id)}"]`)
+              ?.click();
+            break;
+          }
+          await commit(
+            () =>
+              Sevago.Pause.choose(state, b, id, "", Date.now(), option),
+            "Đã ghi nhận tác vụ trong phiên PAUSE.",
+            { afterSuccess: () => openPauseBusiness(id) },
+          );
+          break;
+        }
         case "incoming":
           // Shared receiving entry (no header button since 15/12/2026): same
           // Smart Scan, plus the waiting-Bag list.
@@ -3320,7 +3694,7 @@
           await Services.qc.assign(state, worker());
           break;
         case "broken-request":
-          openStoneDeclaration(el?.dataset.id || selectedId);
+          openExchange(bag(el?.dataset.id || selectedId));
           break;
         case "mc-weigh":
           openMcConfirmation();
@@ -3336,29 +3710,6 @@
           save();
           document.body.dataset.motion = el.checked ? "on" : "off";
           break;
-        case "select-mode":
-          selection = { mode: !selection.mode, ids: [] };
-          listRerender();
-          break;
-        case "select-bag": {
-          const id = el.dataset.id;
-          if (selection.ids.includes(id))
-            selection.ids = selection.ids.filter((x) => x !== id);
-          else {
-            const ok = selectable(bag(id));
-            if (!ok.ok) throw Error(ok.reason);
-            selection.ids = [...selection.ids, id];
-          }
-          listRerender();
-          break;
-        }
-        case "select-clear":
-          selection.ids = [];
-          listRerender();
-          break;
-        case "batch-in-open":
-          openBatchIn();
-          break;
         case "bi-remove":
         case "bi-close":
         case "rj-open":
@@ -3367,12 +3718,6 @@
         case "rj-pick":
           receiveAction(a, el);
           break;
-        case "quick-off": {
-          const id = selection.ids.find((x) => selectKind(bag(x)) === "off");
-          if (!id) throw Error("Chọn Bag đang ON để kết thúc OFF.");
-          openOff(id);
-          break;
-        }
         case "off-step":
         case "off-next":
         case "off-prev":
@@ -3392,22 +3737,12 @@
         case "zoom-close":
           dialog.querySelector(".image-zoom").hidden = true;
           break;
-        case "sd-piece":
-        case "sd-stone":
-        case "sd-step":
-        case "sd-supply":
-        case "sd-add-piece":
-        case "sd-remove-piece":
-        case "sd-qa-toggle":
-        case "sd-qa-target":
-        case "sd-qa-apply":
-        case "sd-review":
-        case "sd-edit":
-          stoneAction(a, el);
-          break;
         case "mc-batch":
           biz().mcConfirmationBatchId = el.dataset.id;
           renderMc();
+          break;
+        case "demo-mc-card":
+          if (demoMode()) setSupervisor(Mock.mcStaff[0].id);
           break;
         case "mc-receive":
           await mcReceive();
@@ -3687,7 +4022,7 @@
           showWeigh();
           break;
         case "handoff":
-          if (b.state === "off") handoff();
+          if (b.state === "off") await handoff();
           break;
         case "return":
         case "material":
@@ -3862,11 +4197,30 @@
         case "shift":
           showShiftChange();
           break;
+        case "display-settings":
+          sysMenu(false);
+          showDialog("Cỡ chữ & hiển thị", `<p>Chọn cách hiển thị dễ đọc với bạn. Tùy chọn được nhớ riêng cho từng mã nhân viên trên thiết bị này.</p><div class="display-options">${[ ["standard", "Tiêu chuẩn · Worker Standard", "Chữ rõ, ưu tiên không gian làm việc."], ["large", "Chữ lớn · Large Text", "Chữ và vùng chạm lớn hơn; nội dung dài cuộn riêng."] ].map(([mode, title, text]) => `<button type="button" class="btn" data-action="display-mode" data-mode="${mode}" aria-pressed="${Sevago.Display.mode() === mode}"><strong>${title}</strong><small>${text}</small><span class="display-current" ${Sevago.Display.mode() === mode ? "" : "hidden"}>✓ Đang dùng</span></button>`).join("")}</div>`);
+          break;
+        case "display-mode":
+          Sevago.Display.setMode(el.dataset.mode);
+          break;
         case "sys-menu":
           sysMenu(el.getAttribute("aria-expanded") !== "true");
           break;
         // Đăng xuất hệ thống: ends both sessions.
         case "logout":
+        case "demo-station":
+          $("#auth-account").value = el.dataset.value;
+          $("#auth-password").value = Mock.accounts.find(
+            (x) => x.account === el.dataset.value,
+          ).password;
+          await systemLogin();
+          break;
+        case "demo-worker":
+          setLoginCode(el.dataset.value);
+          document.querySelector('.login-form[data-form="login"]').requestSubmit();
+          break;
+        case "demo-station-change":
         case "system-logout":
           if (busy || batchBusy || mcBusy || authBusy)
             throw Error("Đang lưu giao dịch. Chờ hoàn tất rồi đăng xuất.");
@@ -4016,10 +4370,12 @@
                 }
               }
               const x =
-                assigned().find((b) => b.id === selectedId) || assigned()[0];
+                assigned().find((b) => b.id === (el.dataset.bag || selectedId)) ||
+                assigned()[0];
               if (!x)
                 throw Error("Không có Bag thuộc phạm vi để nạp tình huống.");
               const phase = el.dataset.state;
+              delete x.pauseSession; // a new situation starts without old PAUSE tasks
               Object.assign(x, {
                 state: phase,
                 receivedQty: phase === "in" ? null : x.qty,
@@ -4237,55 +4593,12 @@
         await submitOff();
         return;
       }
-      if (type === "stone-declaration") {
-        const sb = bag(biz().declarationBagId),
-          d = sb && state.stoneDeclarationDrafts[sb.id];
-        if (!d) throw Error("Phiếu đá không còn tồn tại.");
-        Sevago.BusinessActions.assert(state, sb, "broken-request");
-        const errors = Sevago.Stone.validate(
-          state,
-          sb,
-          d,
-          state.stoneDeclarations,
-        );
-        if (errors.length) throw Error(errors[0]);
-        const payload = Sevago.Stone.payload(state, sb, d);
-        await commit(
-          () => {
-            if (state.stoneDeclarations.some((x) => x.draftId === d.id))
-              throw Error("Phiếu này đã được gửi. Không gửi trùng.");
-            const id =
-              "PD-" +
-              String(state.stoneDeclarations.length + 1).padStart(4, "0");
-            state.stoneDeclarations.push({
-              id,
-              ...payload,
-              status: "submitted",
-              submittedAt: Date.now(),
-            });
-            delete state.stoneDeclarationDrafts[sb.id];
-            Object.assign(biz(), {
-              declarationBagId: null,
-              selectedProductPiece: null,
-              selectedStoneCode: null,
-            });
-            event(
-              sb,
-              `Gửi phiếu đá ${id} · ${payload.affectedPieces} chiếc · ${payload.summary.length} mã đá`,
-            );
-            if (
-              sb.state === "pause" &&
-              Sevago.Pause.task(sb)?.action === "broken-request"
-            )
-              Sevago.Pause.finish(sb, { kind: "stone", id });
-          },
-          "Đã gửi phiếu đá lên MES · Bag giữ nguyên trạng thái.",
-          {
-            guard: () =>
-              Sevago.BusinessActions.assert(state, sb, "broken-request"),
-            key: "stone:" + d.id,
-          },
-        );
+      if (type === "exchange") {
+        await submitExchange();
+        return;
+      }
+      if (type === "exchange-cancel") {
+        await cancelExchange(value("reason"), value("note"));
         return;
       }
       if (type === "kiosk") {
@@ -4331,7 +4644,13 @@
             local: true,
             guard: false,
             afterSuccess: () => {
-              if (stationChanged)
+              // A station account belongs to its station: sign in again.
+              if (stationChanged && state.authSession?.station)
+                endSystem(
+                  "station-change",
+                  "Đã đổi trạm. Đăng nhập bằng tài khoản của trạm mới.",
+                );
+              else if (stationChanged)
                 endWorker(
                   "station-change",
                   "Đã đổi trạm sang " + nextStation.wc + ". Đăng nhập lại.",
@@ -4411,13 +4730,11 @@
           throw Error("Không có quyền xác thực cân MC.");
         if (kind === "input")
           throw Error("Cân đầu vào thuộc quy trình tiếp nhận IN.");
-        if (b.state === "on")
-          throw Error("Cần xác nhận PAUSE trước nghiệp vụ cân kiểm tra.");
         if (
-          b.state === "pause" &&
+          ["on", "pause"].includes(b.state) &&
           !["process", "residual", "recovery", "mc"].includes(kind)
         )
-          throw Error("Loại cân không thuộc nghiệp vụ PAUSE.");
+          throw Error("Loại cân không áp dụng khi Bag đang ON / PAUSE.");
         if (kind === "output" && b.state !== "off")
           throw Error(
             "Cân đầu ra để bàn giao chỉ được lưu sau OFF trong luồng mẫu.",
@@ -4582,6 +4899,19 @@
     }
   });
   document.addEventListener("input", (e) => {
+    if (["ex-value", "ex-filter"].includes(e.target.name)) {
+      exchangeInput(e.target);
+      return;
+    }
+    if (e.target.id === "ex-search") {
+      const c = exchangeFormCtx();
+      dialog.querySelector(".ex-items").innerHTML = ExView.pickerRows(
+        c,
+        c.d.pieces[exForm.piece - 1],
+        e.target.value,
+      );
+      return;
+    }
     if (e.target.closest('[data-form^="request-"],[data-form=weigh]'))
       capturePauseDraft();
     if (e.target.closest(".auth-form")) {
@@ -4705,24 +5035,8 @@
       if (!e.isTrusted) lookupSearch(e.target.value);
       return;
     }
-    if (e.target.name === "sd-count") {
-      const d = state.stoneDeclarationDrafts[biz().declarationBagId];
-      try {
-        if (!biz().selectedStoneCode)
-          throw Error("Chọn mã đá trong BOM trước.");
-        Sevago.Stone.setCount(
-          d,
-          biz().selectedProductPiece,
-          biz().selectedStoneCode,
-          e.target.dataset.group,
-          e.target.value === "" ? 0 : e.target.value,
-        );
-        save();
-        renderStone();
-      } catch (err) {
-        const fe = dialog.querySelector(".form-error");
-        if (fe) fe.textContent = err.message;
-      }
+    if (["ex-value", "ex-filter"].includes(e.target.name)) {
+      exchangeInput(e.target);
       return;
     }
     capturePauseDraft();
@@ -4784,8 +5098,12 @@
     document
       .querySelectorAll("[data-table-timer]")
       .forEach(
-        (el) => (el.textContent = elapsed(runTime(bag(el.dataset.tableTimer)))),
+        (el) => (el.textContent = Sevago.Execution.duration(runTime(bag(el.dataset.tableTimer)))),
       );
+    document.querySelectorAll("[data-task-setup]").forEach(el => {
+      const b = bag(el.dataset.taskSetup);
+      if (b) el.textContent = Sevago.Execution.duration(setupTime(b));
+    });
   }, 1000);
   const saving = document.createElement("div");
   saving.id = "saving";

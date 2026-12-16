@@ -124,6 +124,12 @@ Sevago.Keyboard = (() => {
     host.append(root);
     root.hidden = false;
     root.classList.toggle("numeric-pad", !!pad);
+    if (!pad) {
+      // The floating keypad leaves its position behind: the text keyboard is
+      // docked, full width.
+      root.style.left = root.style.top = "";
+      root.classList.remove("is-overlay");
+    }
     draw();
   }
   function set(value) {

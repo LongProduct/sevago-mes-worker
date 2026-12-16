@@ -63,6 +63,13 @@ jobs:
           SHOT_DIR=/tmp node tests/worker-switch.mjs
           node tests/work-center.mjs
           node tests/auth-keyboard.mjs
+          node tests/login-field.mjs
+          node tests/other-actions.mjs
+          node tests/exchange.mjs
+          node tests/exchange-ux.mjs
+          node tests/demo-stations.mjs
+          node tests/motion-ui.mjs
+          node tests/keyboard-docked.mjs
           node tests/system-menu.mjs
           node tests/header-worker.mjs
           node tests/smart-scan.mjs
@@ -74,7 +81,7 @@ jobs:
           # Portable build: test the exported app itself over file:// (offline).
           python3 scripts/build_portable.py
           APP_URL="file://$PWD/exports/SEVAGO-Worker-Portable/app/index.html" node tests/portable.mjs
-          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.8.html" node tests/portable.mjs
+          APP_URL="file://$PWD/exports/SEVAGO-Worker-SingleFile-v1.11.html" node tests/portable.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

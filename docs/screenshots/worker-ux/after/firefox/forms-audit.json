@@ -1,0 +1,170 @@
+[
+  {
+    "name": "15-large-auth",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-in",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-ready",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-setup",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-on",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-pause",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-pending",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-off",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "state-out",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-weigh",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "keypad-weigh",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-return",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "keypad-return",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-material",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "keypad-material",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-solder",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "keypad-solder",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-machine-issue",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-issue",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "form-mc-weigh",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "20-mc-records",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "16-off-checklist",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "17-batch-scan",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  },
+  {
+    "name": "19-large-worker-login",
+    "smallText": [],
+    "smallTargets": [],
+    "horizontal": false,
+    "contrast": []
+  }
+]

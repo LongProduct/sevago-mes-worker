@@ -2,6 +2,8 @@
 
 Ngày triển khai: 10/12/2026. Stack giữ nguyên (HTML / CSS / JavaScript thuần). Contextual Header, Chevron, Workspace, Quick Receive, Pause Action Center và Sticky Action Bar giữ nguyên; không đưa lại hàng Quick Actions cố định.
 
+> **Cập nhật 16/12/2026:** form "Khai báo đổi bể" đã được thay bằng [Khai báo đổi trả Đá / Finding (US-12)](EXCHANGE_US12.md). Các phần về phiếu đá bên dưới chỉ còn giá trị lịch sử; phần Xác thực cân MC vẫn áp dụng.
+
 > **Nguồn tham chiếu:** brief V6. Ảnh hệ thống MES thực tế **chưa nhận được** trong phiên triển khai, nên danh sách trường lấy theo brief. Mọi quy tắc chưa được xác nhận nằm trong cấu hình `source: "demo-config"` và được liệt kê ở mục cuối.
 
 ## 1. Nghiệp vụ theo ngữ cảnh
@@ -15,11 +17,11 @@ Ngày triển khai: 10/12/2026. Stack giữ nguyên (HTML / CSS / JavaScript thu
 | Worker Permission | `operation.contextualActions[id].permission` |
 | Business Rules | Phạm vi Worker / WC, Bag hợp lệ; BOM và dữ liệu MC kiểm tra trong form |
 
-Cấu hình demo hiện tại: Khai báo đổi bể → `off`, `pause` · quyền `request`; Xác thực cân MC → `off` · quyền `mcConfirm`.
+Cấu hình demo hiện tại: Khai báo đổi trả → theo US-12; Xác thực cân MC → `off` · quyền `mcConfirm`.
 
 - **Chờ OUT:** hai nút hiện ngay trong vùng trạng thái, kèm số Bag chờ xác nhận MC.
-- **PAUSE:** Pause Action Center lấy danh sách qua cùng bộ quy tắc, nên có Khai báo đổi bể và không có Xác thực cân MC. Gửi phiếu sẽ hoàn tất tác vụ PAUSE; không tự tiếp tục.
-- **ON:** không mở được nghiệp vụ nào nếu chưa PAUSE (giữ quy tắc hiện có).
+- **PAUSE:** Pause Action Center lấy danh sách qua cùng bộ quy tắc, nên có Khai báo đổi trả (khi công đoạn / vai trò được phép) và không có Xác thực cân MC. Gửi phiếu sẽ hoàn tất tác vụ PAUSE; không tự tiếp tục.
+- **ON:** Khai báo đổi trả mở từ Drawer "Tác vụ khác", tự PAUSE trong luồng (US-12). Xác thực cân MC không áp dụng.
 
 ## 2. State Management
 
@@ -80,13 +82,14 @@ Quy tắc đã triển khai:
 - Mỗi Bag là một giao dịch MES riêng (`mc-out:<batch>:<bag>`). Xác nhận một phần thì Bag lỗi giữ Chờ OUT và có nút thử lại riêng.
 - Đang xác nhận thì không đóng được màn hình (cả nút Đóng, nút X và phím Esc).
 - Xác nhận Bag khác không đổi `currentId` / `activeExecutionBagId`.
-- Có quyền `mcConfirm` thì xác nhận từng Bag; có thêm `mcConfirmAll` thì xác nhận cả lô. Trong demo: NV001 có cả hai quyền, NV002 chỉ có quyền xác nhận từng Bag.
+- Có quyền `mcConfirm` thì xác nhận từng Bag; có thêm `mcConfirmAll` thì xác nhận cả lô. Trong demo: NV001 có cả hai quyền, NV002 và nhân viên demo của các trạm (`02468`, `01001`, `03101`, `03102`, `04201`, `05679`, `00887`) chỉ có quyền xác nhận từng Bag. Ai được cấp quyền này trong thực tế: cần BA xác nhận.
+- Trong Chế độ thử, bấm OUT ở công đoạn dùng cân MC mà chưa có dữ liệu thì app mô phỏng MC gửi dữ liệu rồi mở màn xác nhận. Ngoài Chế độ thử vẫn chờ MC gửi.
 - Kiểm tra dữ liệu: công nhân nhận dữ liệu, MC gửi, Bag thuộc phạm vi và đang Chờ OUT, không còn yêu cầu chặn, đơn vị và độ chính xác khớp công đoạn, trọng lượng không âm, số lượng thành phẩm là số nguyên và không vượt số lượng đã nhận.
 
 ## 5. Nghiệp vụ cần BA xác nhận
 
 1. **Ảnh MES thực tế:** chưa nhận được. Cần đối chiếu nhãn, thứ tự và các trường nằm ngoài vùng hiển thị.
-2. **Trạng thái hiển thị nghiệp vụ:** hiện cấu hình Khai báo đổi bể ở OFF và PAUSE, Xác thực cân MC chỉ ở OFF. Có được khai báo đổi bể ở READY / SETUP / sau OUT không?
+2. **Trạng thái hiển thị nghiệp vụ:** hiện cấu hình Khai báo đổi bể ở ON, PAUSE và OFF, Xác thực cân MC chỉ ở OFF. Có được khai báo đổi bể ở READY / SETUP / sau OUT không?
 3. **Phân bổ nhanh đổi bể đá:** source hiện tại không có logic này. Demo hiểu là *sao chép số lỗi của một mã đá từ chiếc đang chọn sang các chiếc khác*. Cần quy tắc chính thức, ví dụ chia đều một tổng số.
 4. **Công thức "Cần cấp":** demo cộng mọi nhóm lỗi (`supplyGroups`). Cần xác nhận nhóm nào được cấp đá, có tính hao hụt hay đá dự phòng không.
 5. **Giới hạn số lỗi:** demo dùng `limitRule: "bomPerPiece"` (lỗi của một mã đá trên một chiếc không vượt BOM / 1 chiếc). Cần xác nhận hoặc tắt.

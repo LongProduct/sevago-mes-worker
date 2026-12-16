@@ -1,0 +1,200 @@
+/* Worker-first design contract. Loaded last: shared semantic tokens, one component tree. */
+:root[data-worker-display] {
+  --worker-timer: 64px;
+  --worker-metric: 32px;
+  --worker-heading: 24px;
+  --worker-section: 20px;
+  --worker-action: 20px;
+  --worker-body: 18px;
+  --worker-label: 16px;
+  --worker-caption: 14px;
+  --worker-main-touch: 64px;
+  --worker-touch: 48px;
+  --worker-icon-touch: 44px;
+  --worker-input: 52px;
+  --worker-key: 56px;
+  --worker-row: 60px;
+  --worker-gap: 8px;
+}
+:root[data-worker-display="large"] {
+  --worker-timer: 72px;
+  --worker-metric: 36px;
+  --worker-heading: 26px;
+  --worker-section: 22px;
+  --worker-action: 22px;
+  --worker-body: 20px;
+  --worker-label: 18px;
+  --worker-caption: 16px;
+  --worker-touch: 52px;
+  --worker-icon-touch: 48px;
+  --worker-input: 56px;
+  --worker-key: 64px;
+  --worker-row: 64px;
+  --worker-gap: 10px;
+}
+:root[data-worker-display],
+:root[data-worker-display] :is(.mes,#dialog,#toast) {
+  --muted: #4b5a53;
+  --foreground: #22332b;
+  --border-strong: #9aa9a1;
+  font-family: "Be Vietnam Pro",system-ui,sans-serif;
+  font-size: var(--worker-body);
+}
+:root[data-worker-display] :is(button,input,select,textarea) { font-family: inherit; }
+:root[data-worker-display] :is(h1,.header-bag h1,.page-copy h1) { font-size: var(--worker-heading); font-weight:600; }
+:root[data-worker-display] :is(h2,h3,.dialog-head h2,.info-section h3) { font-size: var(--worker-section); font-weight:600; }
+:root[data-worker-display] :is(p,.context-note,.state-note,.form-error,.page-error,.sub) { font-size:var(--worker-body); line-height:1.4; }
+:root[data-worker-display] :is(label,.field label,.choice-heading,dt,.timer-label) { font-size:var(--worker-label); font-weight:500; }
+:root[data-worker-display] :is(small,.caption,.row-sub,.time-strip dt,.state-eyebrow,.state-warning,.product-photo-label,.info-none,.timeline time,.request-meta) { font-size:var(--worker-caption); line-height:1.35; color:var(--muted); }
+:root[data-worker-display] :is(.btn,.choice,.sys-menu [role=menuitem]) { min-height:var(--worker-touch); font-size:var(--worker-label); gap:8px; }
+:root[data-worker-display] .btn.primary { min-height:var(--worker-main-touch); font-size:var(--worker-action); font-weight:600; }
+:root[data-worker-display] :is(.btn.icon,.sys-account-btn) { width:var(--worker-icon-touch); height:var(--worker-icon-touch); min-height:var(--worker-icon-touch); flex-shrink:0; padding:0; }
+:root[data-worker-display] :is(.btn,.sys-account-btn) svg { width:22px; height:22px; flex-shrink:0; }
+:root[data-worker-display] :is(button,[tabindex]):focus-visible { outline:3px solid #07554b; outline-offset:-3px; text-decoration:none; }
+:root[data-worker-display] :is(input,textarea,select):focus-visible { outline:3px solid #07554b; outline-offset:1px; }
+/* These fields draw the focus ring on their own frame: no second ring inside. */
+:root[data-worker-display] :is(.auth-field,.login-field,.search-scan,.table-search,.scan) input:focus-visible { outline:none; }
+:root[data-worker-display] button:active:not(:disabled) { filter:brightness(.92); }
+:root[data-worker-display] :is(.field input,.field select,.field textarea) { min-height:var(--worker-input); font-size:var(--worker-body); }
+:root[data-worker-display] input::placeholder { color:#58645e; opacity:1; }
+:root[data-worker-display] :is(.badge,.tab-count) { font-size:var(--worker-caption); line-height:1.3; }
+:root[data-worker-display] .badge { height:auto; min-height:30px; white-space:normal; }
+/* Keep the existing one-tier header; operational location remains available, one line per field. */
+:root[data-worker-display] .topbar { gap:8px; }
+:root[data-worker-display] .topbar .brand small { display:none; }
+:root[data-worker-display] .topbar .location { max-width:160px; min-width:0; padding-left:8px; }
+:root[data-worker-display] .topbar .location :is(strong,small) { display:block; font-size:var(--worker-caption); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:root[data-worker-display] .topbar .top-left { gap:8px; }
+:root[data-worker-display] .topbar .search-scan { min-width:176px; max-width:340px; height:var(--worker-input); }
+:root[data-worker-display] .search-scan input { font-size:var(--worker-label); min-width:0; }
+:root[data-worker-display] .topbar .search-scan .btn.icon { width:44px; height:44px; min-height:44px; }
+:root[data-worker-display] .topbar .worker-switch.profile { min-width:180px; max-width:210px; height:48px; min-height:48px; padding:4px 10px; }
+:root[data-worker-display] .worker-switch.profile small { font-size:var(--worker-caption); line-height:18px; color:#3d6257; }
+:root[data-worker-display] .worker-switch.profile strong { font-size:var(--worker-caption); line-height:18px; }
+:root[data-worker-display] .topbar .header-bag { gap:8px; }
+:root[data-worker-display] .header-bag h1 { font-size:var(--worker-section); min-width:0; overflow:hidden; text-overflow:ellipsis; }
+:root[data-worker-display] .header-bag .badge { flex:0 1 auto; font-size:14px; padding:4px 8px; }
+:root[data-worker-display] .compact-shell { --list-header:64px; --list-footer:44px; --list-row:var(--worker-row); }
+:root[data-worker-display] .footer { min-height:44px; height:44px; flex-shrink:0; gap:8px; }
+:root[data-worker-display] .footer :is(button,.device-strip,.footer-demo) { height:44px; min-height:44px; font-size:14px; }
+:root[data-worker-display] .footer :is(span,b,.device-pill) { font-size:14px; }
+:root[data-worker-display] .footer .today-total { font-size:14px; }
+/* Table-first, meaningful row density: one prominent code and one secondary line. */
+:root[data-worker-display] .is-list .list-toolbar { flex-wrap:wrap; height:auto; min-height:52px; gap:8px; }
+:root[data-worker-display] .is-list .filters { min-width:0; gap:4px; }
+:root[data-worker-display] .is-list .filters button { height:var(--worker-touch); min-height:var(--worker-touch); padding:4px 8px; font-size:var(--worker-caption); }
+:root[data-worker-display] .is-list .table-wrap :is(th,td) { font-size:var(--worker-label); }
+:root[data-worker-display] .is-list .table-wrap th { height:44px; white-space:normal; line-height:1.15; }
+:root[data-worker-display] .is-list .table-wrap td { height:var(--worker-row); padding:6px 10px; }
+:root[data-worker-display] .is-list .bag-code { font-size:var(--worker-body); line-height:1.25; }
+:root[data-worker-display] .is-list .row-sub { font-size:var(--worker-caption); line-height:1.35; }
+:root[data-worker-display] .is-list .table-wrap .badge { font-size:var(--worker-caption); padding:4px 6px; line-height:1.2; white-space:normal; max-height:none; }
+:root[data-worker-display] :is(.select-box,.row-select) { min-width:44px; min-height:44px; }
+:root[data-worker-display] .is-list :is(th.select-col,td.select-cell) { width:52px; padding:4px; }
+/* Execution hierarchy: flexible photo and a stable action bar. Reference data is in Info. */
+:root[data-worker-display] .exec-v6.work { padding:8px 12px 0; gap:8px; grid-template-rows:auto minmax(0,1fr) 72px; }
+:root[data-worker-display] .exec-v6 .execution-action-bar { min-height:72px; height:72px; padding:4px 0; gap:12px; }
+:root[data-worker-display] .exec-v6 .execution-action-bar .btn { min-height:64px; height:64px; font-size:var(--worker-action); font-weight:600; }
+:root[data-worker-display] .exec-v6 :is(.product-head h2,.operation-heading h2) { font-size:var(--worker-section); line-height:1.2; }
+:root[data-worker-display] .exec-v6 :is(.product-item,.product-attrs dt,.product-attrs dd,.operation-heading p) { font-size:var(--worker-caption); line-height:1.3; }
+:root[data-worker-display] .exec-v6 .product-item.code-chip { min-height:44px; }
+:root[data-worker-display] .exec-v6 .product-head { gap:8px; }
+:root[data-worker-display] .exec-v6 .bag-info-button { min-height:48px; height:auto; font-size:var(--worker-caption); }
+:root[data-worker-display] .exec-v6 .execution-timer { font-size:var(--worker-timer); line-height:1.1; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:-1px; }
+:root[data-worker-display] .exec-v6 .bag-metrics dd { font-size:var(--worker-metric); line-height:1.2; font-weight:700; }
+:root[data-worker-display] .exec-v6 .bag-metrics :is(dt,small) { font-size:var(--worker-caption); }
+:root[data-worker-display] .exec-v6 .state-panel { padding:12px; min-height:0; overflow-y:auto; }
+:root[data-worker-display] .exec-v6 .state-title { font-size:var(--worker-section); }
+:root[data-worker-display] .exec-v6 .state-note { font-size:var(--worker-caption); }
+:root[data-worker-display] .exec-v6 .time-strip dd { font-size:var(--worker-label); }
+:root[data-worker-display] .exec-v6 .operation-heading p { max-height:40px; overflow:auto; }
+:root[data-worker-display] .exec-v6 .tech-specs :is(dt,dd) { font-size:var(--worker-caption); }
+:root[data-worker-display] .exec-v6 .product-main.has-valid-image { min-height:56px; }
+:root[data-worker-display] .execution-chevron .chevron-state { font-size:14px; }
+/* Shared dialogs/forms preserve their own scroll, fixed close + footer actions. */
+:root[data-worker-display] #dialog :is(.dialog-body,.dialog-foot) { font-size:var(--worker-body); }
+:root[data-worker-display] #dialog :is(.dialog-head,.dialog-foot) { gap:var(--worker-gap); }
+:root[data-worker-display] #dialog :is(.dialog-head h2,.info-section h3) { font-size:var(--worker-section); }
+:root[data-worker-display] #dialog :is(.detail-list dd,.info-fields dd,.info-grid dd,.timeline p) { font-size:var(--worker-body); }
+:root[data-worker-display] #dialog :is(.info-fields dt,.info-grid dt,.bag-info-media-caption,.bag-info-media-caption small,.info-none,.scan-sub,.scan-row small) { font-size:var(--worker-caption); color:var(--muted); }
+:root[data-worker-display] #dialog :is(.choice-group .btn,.pause-options .btn,.execution-more-menu .btn) { min-height:52px; white-space:normal; text-align:left; }
+:root[data-worker-display] #dialog .select-box { min-width:44px; min-height:44px; }
+:root[data-worker-display] #dialog :is(.cl-row,.checklist-row) { min-height:80px; }
+:root[data-worker-display] #dialog :is(.cl-title,.cl-name,.off-bag-info strong) { font-size:var(--worker-label); }
+:root[data-worker-display] #dialog :is(.cl-status-btn,.cl-row button) { min-width:48px; min-height:48px; font-size:var(--worker-label); }
+:root[data-worker-display] #dialog :is(.cl-conclusion,.cl-meta,.off-step small) { font-size:var(--worker-caption); }
+/* Login, reusable keyboard and numeric pad. Labels remain readable; panels can scroll. */
+:root[data-worker-display] :is(.auth-form,.login-form) { gap:8px; }
+:root[data-worker-display] :is(.auth-form h1,.login-form h1) { font-size:var(--worker-heading); }
+:root[data-worker-display] :is(.login-form-panel,.auth-form-panel) { overflow-y:auto; overscroll-behavior:contain; }
+:root[data-worker-display] .login-form-panel { padding:16px 32px; align-items:safe center; }
+:root[data-worker-display] :is(.login-desc,.auth-desc,.login-demo,.login-step,.login-system,.login-system span,.login-sub,.login-seat,.auth-step,.auth-note) { font-size:var(--worker-caption); }
+:root[data-worker-display] :is(.login-field,.auth-field) input::placeholder { color:#58645e; font-size:var(--worker-body); }
+:root[data-worker-display] .numpad-key { min-height:var(--worker-key); height:var(--worker-key); }
+:root[data-worker-display] .numpad { gap:8px; }
+:root[data-worker-display] .login-submit.btn.primary { height:64px; min-height:64px; }
+:root[data-worker-display] #virtual-keyboard :is(.keyboard-top,.keyboard-top button,.np-cancel) { min-height:44px; }
+:root[data-worker-display] #virtual-keyboard .np-grid { grid-auto-rows:var(--worker-key); gap:8px; }
+:root[data-worker-display] #virtual-keyboard.numeric-pad.is-overlay .np-grid { grid-auto-rows:var(--worker-key); }
+:root[data-worker-display] #virtual-keyboard :is(.keyboard-error,.np-error,.np-head strong,.np-head small) { font-size:var(--worker-caption); }
+:root[data-worker-display] #virtual-keyboard .keyboard-keys button { min-height:44px; }
+:root[data-worker-display] .requests-page :is(.request-title,h1) { font-size:var(--worker-heading); }
+:root[data-worker-display] .request-card :is(p,small) { font-size:var(--worker-caption); }
+:root[data-worker-display] #toast { font-size:var(--worker-body); }
+/* Display settings use the shared dialog, available before and after authentication. */
+.display-options { display:grid; gap:12px; margin-top:16px; }
+.display-options .btn { display:flex; flex-direction:column; align-items:flex-start; padding:12px 16px; min-height:84px; white-space:normal; }
+.display-options .btn[aria-pressed="true"] { border:2px solid #07554b; background:#e5f0ec; }
+.display-options small { font-size:var(--worker-caption); }
+@media (prefers-reduced-motion:reduce) {
+  :root[data-worker-display] *, :root[data-worker-display] *::before, :root[data-worker-display] *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+@media (max-height:650px) and (orientation:landscape) {
+  :root[data-worker-display] .login-form { gap:6px; }
+  :root[data-worker-display] .login-brand :is(hr,.login-factory) { display:none; }
+  :root[data-worker-display] .login-form-panel { align-items:flex-start; padding-bottom:4px; }
+  /* 88px Login Field at 1024 × 600: the room comes from secondary lines, never from the keypad or the submit button. */
+  :root[data-worker-display] .login-form-panel .login-form { padding-bottom:0; }
+  :root[data-worker-display="large"] .login-form-panel { padding-top:8px; }
+  :root[data-worker-display="large"] .login-form { gap:5px; }
+  :root[data-worker-display] .login-system:not(:has(.btn)) { min-height:0; }
+  :root[data-worker-display] .login-system .btn { min-height:44px; }
+  :root[data-worker-display] .login-form .login-error { padding-block:0; font-size:16px; line-height:1.3; }
+  :root[data-worker-display] .login-form:has(.login-error:not([hidden])) .login-desc { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :root[data-worker-display] .login-form:has(.login-error:not([hidden])) .login-demo { display:none; }
+}
+@media (orientation:portrait) {
+  :root[data-worker-display] .exec-v6.work { overflow:auto; }
+}
+:root[data-worker-display] .exec-v6 .execution-action-bar { margin-inline:0; }
+:root[data-worker-display] .footer { overflow:hidden; }
+:root[data-worker-display] .footer .device-strip { flex:0 0 auto; }
+:root[data-worker-display] .footer :is(.daily-summary,.footer-count,.footer-demo) { flex-shrink:0; white-space:nowrap; }
+:root[data-worker-display] .product-head .product-item.code-chip { width:max-content; max-width:100%; }
+:root[data-worker-display] .sys-menu { width:240px; }
+:root[data-worker-display] .sys-menu [data-action=display-settings] svg { color:var(--primary); }
+:root[data-worker-display] #dialog :is(.cl-text strong,.cl-eval .btn,.cl-conclusion-text strong,.sd-label,.sd-ticket dd) { font-size:var(--worker-label); }
+:root[data-worker-display] #dialog :is(.cl-text p,.cl-text small,.cl-img span,.cl-conclusion-text span,.off-step-title,.off-step-index,.sd-ticket dt,.sd-label small,.scan-message,.scan-notice) { font-size:var(--worker-caption); }
+:root[data-worker-display] #dialog .cl-img { min-width:72px; min-height:72px; }
+:root[data-worker-display] .login-form-panel .login-form { flex-shrink:0; padding-bottom:8px; }
+@media (max-width:1100px) {
+  :root[data-worker-display] .header-bag .badge { display:none; } /* Same state is readable in the stepper and execution panel. */
+}
+:root[data-worker-display] .search-scan input { min-height:44px; height:44px; }
+:root[data-worker-display] .exec-v6 .execution-action-bar { inset-inline:auto; width:100%; }
+:root[data-worker-display] #dialog :is(.cl-step,.scan-demo-tag,.bi-bag,.bi-meta,.bi th,.bi td,.bi-table th,.bi-table td,.bi-summary,.scan-hint) { font-size:var(--worker-caption); }
+:root[data-worker-display] #dialog .cl-img { min-width:88px; min-height:88px; }
+:root[data-worker-display] #dialog .cl-img span { line-height:20px; color:white; }
+:root[data-worker-display] #dialog .cl-item { min-height:104px; }
+:root[data-worker-display] #dialog .cl-text :is(p,small) { white-space:normal; overflow:visible; }
+:root[data-worker-display] #dialog .dialog-foot .btn.primary { min-height:64px; height:auto; font-size:var(--worker-action); }
+:root[data-worker-display] .chevron-step[data-motion="running"] .chevron-inner::before { animation:none; display:none; }
+:root[data-worker-display] .exec-v6 .state-facts dt { font-size:var(--worker-caption); }
+:root[data-worker-display] #dialog :is(.cl-product span,.cl-progress span,.demo-scan-tag) { font-size:var(--worker-caption); }
+.display-current { font-size:var(--worker-caption); font-weight:600; color:#07554b; }
+.display-current[hidden] { display:none; }
+:root[data-worker-display] :is(button,[tabindex]):focus-visible { outline:3px solid #172c24; outline-offset:-3px; box-shadow:inset 0 0 0 5px #fff; }
+:root[data-worker-display] .exec-v6 .state-conditions { font-size:var(--worker-caption); }
+:root[data-worker-display] #dialog .mc :is(small,span,th,dt),
+:root[data-worker-display] #dialog.mc-dialog :is(.mc-meta,.mc-ticket,th) { font-size:var(--worker-caption); }
+:root[data-worker-display] #dialog .mc .mc-people dd { font-size:var(--worker-caption); }

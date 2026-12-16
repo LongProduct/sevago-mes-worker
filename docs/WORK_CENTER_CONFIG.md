@@ -150,7 +150,7 @@ Fixtures được thêm một lần cho công nhân 06312 khi nâng cấp dữ l
 | Chờ OUT (`off`) | [Cân / Đối soát — chỉ khi OUT dùng cân trạm] · Bàn giao · OUT |
 | Đã OUT | Lịch sử Bag · Về danh sách |
 
-- Nghiệp vụ theo trạng thái lấy từ cấu hình WC: Wax setting tắt Material Control nhưng vẫn có "Khai báo đổi bể" và "Xác thực cân MC".
+- Nghiệp vụ theo trạng thái lấy từ cấu hình WC: Wax setting tắt Material Control nhưng vẫn có "Xác thực cân MC". "Khai báo đổi trả" theo công đoạn và vai trò của US-12.
 - Drawer "Thông tin Bag": 7 nhóm liền mạch, thêm "Công đoạn" (tên · mã chuẩn · code) và "Xưởng / Line"; không hiện UUID, Created By, Headcount, Utilization.
 
 ## 10. IN và Từ chối IN

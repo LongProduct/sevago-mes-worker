@@ -58,7 +58,7 @@ const list = await page.evaluate(() => {
 });
 assert.deepEqual(list, {
   variant: "list",
-  height: 56,
+  height: 64,
   brand: true,
   location: true,
   scanLabel: "",
@@ -212,17 +212,15 @@ for (const phase of [
   assert.ok(r.badgeInHeader, L + "status in header");
   assert.equal(r.bagPageHeader, 0, L + "no separate Bag page header");
   assert.ok(r.stepper >= 38 && r.stepper <= 40, L + "stepper " + r.stepper);
-  assert.equal(r.action, 68, L + "action bar");
-  assert.equal(r.footer, 32, L + "footer");
+  assert.equal(r.action, 72, L + "action bar");
+  assert.equal(r.footer, 44, L + "footer");
   assert.doesNotMatch(r.footerText, /Seat/, L + "no Seat in footer");
   assert.equal(r.docX || r.docY, false, L + "no page scroll");
   assert.ok(r.surfaceScroll <= 1, L + "workspace fits");
   assert.ok(r.image >= 112, L + "image " + r.image);
   for (const f of [
-    "Mã MO",
     "Hàm lượng",
     "Màu nguyên liệu",
-    "Loại Bag",
     "R_481983",
     "Thông tin Bag",
     "WC B4",
@@ -232,9 +230,10 @@ for (const phase of [
   ])
     assert.ok(r.text.includes(f), L + "field " + f);
   assert.equal(r.guide, 1, L + "guide icon in Gia công header");
+  assert.equal(r.more, 1, L + "Tác vụ khác always on screen");
   assert.equal(r.info, 1, L + "Thông tin Bag in product header");
   assert.ok(
-    r.heads.every((h) => h >= 44 && h <= 64),
+    r.heads.every((h) => h >= 44 && h <= 110),
     L + "panel headers " + r.heads,
   );
   assert.ok(
@@ -263,10 +262,11 @@ for (const phase of [
   }
   if (phase === "on") {
     assert.deepEqual(r.actions, ["pause", "finish"]);
-    assert.equal(r.quickRow + r.more, 0, "ON: no quick actions / more");
-    for (const t of ["pause", "pending"])
-      assert.ok(r.timers.includes(t), "ON shows " + t);
-    assert.match(r.text, /Tiêu chuẩn/);
+    assert.equal(r.quickRow, 0, "ON: no quick actions row");
+    assert.ok(r.timers.includes("pause"), "ON shows pause");
+    assert.match(r.text, /Bắt đầu/);
+    // Zero Pending / missing standard time are left out (tests/motion-ui.mjs).
+    assert.doesNotMatch(r.text, /Tiêu chuẩn\s*—/);
   }
   // Quick Receive button removed: no icon, no badge, no leftover gap.
   assert.equal(r.quickReceive, 0, L + "no Quick Receive button / badge");
@@ -351,7 +351,7 @@ assert.equal(pi.item, "R_481983-Y-W-16");
 assert.ok(pi.title, "product title");
 assert.deepEqual(
   pi.infoBtn,
-  { text: "Thông tin Bag", h: 44, chevron: 1, primary: false },
+  { text: "Thông tin Bag", h: 48, chevron: 1, primary: false },
   "Thông tin Bag in product header (outline + chevron)",
 );
 assert.equal(pi.infoInMetrics, 0, "no Thông tin Bag beside SL / TL");
@@ -375,8 +375,10 @@ assert.ok(
   "metadata / metrics / specifications keep content height",
 );
 assert.equal(pi.imageGrow, "1", "valid Demo image gets the remaining space");
-assert.match(pi.specs, /Số mã đá\s*3/);
-assert.match(pi.specs, /BOM đá \/ chiếc\s*38 viên/);
+assert.doesNotMatch(pi.specs, /Số mã đá/, "BOM reference is in Info");
+await click("info");
+assert.match(await page.locator("#dialog").innerText(), /BOM đá \/ chiếc\s*38 viên/);
+await click("close");
 assert.doesNotMatch(
   pi.specs,
   /Kích thước|Flask|Độ dày/,

@@ -139,15 +139,14 @@ assert.deepEqual(layout.keys, [
 ]);
 assert.ok(layout.keyH >= 56 && layout.keyH <= 64, "key height " + layout.keyH);
 assert.ok(
-  layout.fieldH >= 64 &&
-    layout.fieldH <= 72 &&
+  layout.fieldH === 88 &&
     layout.inputFont >= 28 &&
     layout.inputFont <= 32,
   "input size",
 );
 assert.equal(layout.inputmode, "none", "no OS keyboard");
 assert.ok(
-  layout.btnBottom <= 600 && layout.btnH === 56,
+  layout.btnBottom <= 600 && layout.btnH === 64,
   "login button visible",
 );
 assert.equal(layout.scroll, false, "no page scroll");

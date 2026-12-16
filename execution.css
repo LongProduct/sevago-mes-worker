@@ -1485,6 +1485,7 @@
 }
 /* Execution information */
 .exec-v6 .operation-heading {
+  flex-shrink: 0; /* guide / ••• keep the same place in every Bag state */
   min-height: 44px;
 }
 .exec-v6 .operation-heading h2 {
@@ -1918,7 +1919,8 @@
 }
 @container product-panel (max-height: 430px) {
   .product-main.has-valid-image {
-    grid-template-columns: minmax(80px, 0.9fr) minmax(0, 1.1fr);
+    /* Two short facts need little width: the photo takes the rest. */
+    grid-template-columns: minmax(80px, 1fr) minmax(104px, auto);
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "image attrs";
     min-height: min-content;
@@ -1929,6 +1931,8 @@
   }
   .product-main.has-valid-image .product-attrs {
     align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }
 @media (max-width: 959px) {
@@ -2170,6 +2174,10 @@ body[data-motion="off"] .chevron-step .chevron-inner {
 }
 .exec-v6 .execution-action-bar[data-layout="split"] {
   grid-template-columns: 1fr 1fr;
+}
+/* Required weighing not done yet: the first button leads. */
+.exec-v6 .execution-action-bar[data-layout="first"] {
+  grid-template-columns: 2fr 1fr;
 }
 .exec-v6 .execution-action-bar > .btn {
   height: 56px;

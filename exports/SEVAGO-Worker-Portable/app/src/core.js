@@ -22,6 +22,8 @@ Sevago.Core = (() => {
     // MES reference / synthetic Work Center scenarios (added once).
     if (!s.bags.some((b) => b.id === "K6F-F1821736-01935"))
       s.bags.push(...Sevago.Mock.scenarioBags("06312"));
+    if (!s.bags.some((b) => b.id === "WAX-A-01"))
+      s.bags.push(...Sevago.Mock.stationBags());
     Sevago.Mock.alignBagData(s);
     s.auth = { ...Sevago.Mock.makeSession(), ...(s.auth || {}) };
     // Layer 01 · Authentication Session (no password, only session metadata).
@@ -69,9 +71,6 @@ Sevago.Core = (() => {
     s.activeExecutionBagId = s.activeExecutionBagId || active(s)?.id || null;
     // V6 · business contexts kept apart from the active execution Bag.
     s.businessContext = {
-      declarationBagId: null,
-      selectedProductPiece: null,
-      selectedStoneCode: null,
       mcConfirmationBatchId: null,
       ...(s.businessContext || {}),
     };
@@ -89,6 +88,8 @@ Sevago.Core = (() => {
     // A reload during confirmation leaves rows "saving": treat them as pending.
     for (const x of s.mcBatches)
       for (const r of x.rows) if (r.status === "saving") r.status = "pending";
+    // US-12 demo Bags and tickets (added once).
+    Sevago.ExchangeService?.seed(s);
     return s;
   }
   function load(fallback) {

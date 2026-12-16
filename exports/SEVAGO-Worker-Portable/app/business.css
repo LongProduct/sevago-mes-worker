@@ -1923,3 +1923,7 @@ body[data-motion="off"] .scan-art i {
 .off[data-step="result"] .off-steps li:last-child button {
   color: var(--muted);
 }
+/* Demo mode: sample MC card next to the field, always in view. */
+.out-supervisor:has(> .btn) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.out-supervisor > .out-sup-status { grid-column: 1 / -1; }
+#dialog .out-supervisor > .btn { height: 52px; white-space: nowrap; }

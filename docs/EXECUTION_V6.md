@@ -36,24 +36,47 @@ Header 64 · padding 12 · Chevron 40 · vùng làm việc 368 · action bar 68 
 | IN | — (checklist kiểm đếm, cân) | — |
 | READY | — (Sẵn sàng sản xuất) | — |
 | SETUP | Chuẩn bị | Tạm dừng · Pending · Tiêu chuẩn |
-| ON | Gia công | Tạm dừng · Pending · Tiêu chuẩn |
+| ON | Gia công | Bắt đầu · Tạm dừng · Pending · Tiêu chuẩn |
 | PAUSE | Tạm dừng + lý do | Gia công · Pending · Tiêu chuẩn |
 | PENDING | Pending + điều kiện tiếp tục | Gia công · Tạm dừng · Tiêu chuẩn |
 | OFF | Đạt / Lỗi + nghiệp vụ theo ngữ cảnh | Gia công · Tạm dừng · Pending · Tiêu chuẩn |
 | OUT | Đạt / Lỗi, giờ OUT | Gia công · Tạm dừng · Pending · Tiêu chuẩn |
 
+Pending bằng 0 và Tiêu chuẩn chưa có dữ liệu thì không hiển thị. Không lặp nhãn "Thời gian gia công" dưới tên trạng thái.
+
+OFF, Work Center bắt buộc cân và Bag chưa cân: **Cân / Đối soát** là nút chính; cân xong thì **Bàn giao · OUT** là nút chính. Vị trí hai nút không đổi; điều kiện chặn OUT không đổi.
+
 Một loại thời gian không bao giờ hiển thị hai lần. Cảnh báo "Vượt thời gian tiêu chuẩn" chỉ xuất hiện khi công đoạn có `standardMs` hợp lệ; cảnh báo cân đầu ra ở OFF giữ như trước.
 
 **Action bar:**
-- ON chỉ có Tạm dừng / Kết thúc OFF. Không có hàng Quick Actions, không có "Tác vụ khác".
+- ON chỉ có Tạm dừng / Kết thúc OFF. Không có hàng Quick Actions.
 - READY chỉ có một nút Bắt đầu.
-- Nút `•••` (Tác vụ khác) chỉ còn là icon trên dòng công đoạn, xuất hiện ở READY / SETUP / OFF khi thực sự có tác vụ.
+- Nút `•••` (Tác vụ khác) luôn hiển thị cạnh icon Hướng dẫn trong section Gia công, cùng vị trí ở mọi trạng thái (16/12/2026).
+
+**Drawer "Tác vụ khác" theo trạng thái** (danh sách theo cấu hình Work Center và quyền):
+
+| Trạng thái | Nội dung |
+|---|---|
+| READY / SETUP / OFF | Tác vụ mở form hiện có |
+| ON | Chọn tác vụ là mở thẳng form, không cần PAUSE (16/12/2026). Mở, đóng hay gửi form không đổi trạng thái, Timer vẫn chạy. Ngoại lệ: tác vụ bắt buộc PAUSE và yêu cầu có chọn "Cần dừng Bag" (xem dưới) |
+| PAUSE | Chọn tác vụ: ghi vào phiên PAUSE (`Sevago.Pause.choose`, như Pause Action Center) rồi mở form. Tác vụ dở khác không bị ảnh hưởng |
+| IN / PENDING / OUT / đang làm Bag khác / Bag không hợp lệ | Không có tác vụ, chỉ hiện lý do |
+
+Tác vụ bắt buộc PAUSE khi đang ON (`Sevago.Pause.needsPause`): lý do có `requiresPause`, `requiredNote` hoặc `requiredEvidence`, hoặc quy tắc `contextualActions` không có `on`. Chạm tác vụ sẽ mở xác nhận PAUSE đã chọn sẵn lý do, xác nhận xong form mở ngay. Demo chưa đặt tác vụ nào bắt buộc PAUSE.
+
+"Khai báo đổi trả" đi luồng riêng: chọn Đá / Finding xong hệ thống tự PAUSE rồi mở form ([EXCHANGE_US12](EXCHANGE_US12.md)).
+
+Yêu cầu có chọn "Cần dừng Bag và chờ bộ phận phụ trách xử lý" chuyển Bag từ ON sang PENDING và dừng Timer khi gửi. Xử lý xong, Bag về PAUSE.
+
+Mở hoặc đóng Drawer không ghi dữ liệu, không đổi trạng thái Bag. Kiểm thử: `tests/other-actions.mjs`.
 
 ## Cần BA xác nhận
 
 1. Quy định MES về thời gian dừng khi nhận Bag khác: chỉ ghi nhận, trừ vào thời gian gia công, hay tự PAUSE?
 2. Nguồn chính thức của **Loại Bag**. Demo đang dùng `bagType` mẫu ("Bag sản xuất" / "Bag sửa (rework)").
 3. Thời gian tiêu chuẩn theo Item / công đoạn. Demo chưa có `standardMs` nên hiển thị "—".
+4. Có cho phép "Báo phát sinh" ở IN hoặc PENDING từ Drawer "Tác vụ khác" không? Hiện không cho, giữ như trước.
+5. Tác vụ nào trong 7 tác vụ bắt buộc PAUSE khi đang ON? Hiện không có tác vụ nào; đặt `requiresPause: true` để bật.
 
 ## Unified Search & Scan (header danh sách)
 
@@ -132,3 +155,18 @@ Một loại thời gian không bao giờ hiển thị hai lần. Cảnh báo "V
   6. **Lịch sử cân:** nguồn: cân, nhập tay, IN kèm, MC.
   7. **Phát sinh:** lý do, trạng thái, kèm ghi chú.
 - Mỗi section có tiêu đề 15px semibold, ngăn cách bằng divider, lưới nhãn – giá trị 2 cột, cao vừa nội dung. Khi không có dữ liệu chỉ hiện một dòng ngắn.
+
+## Chuyển động (`src/motion.js`, `motion.css`)
+
+`render()` vẽ lại cả màn sau mỗi giao dịch, nên `Sevago.Motion.sync()` so màn trước với màn mới và chỉ chạy khi có thay đổi thật:
+
+| Khi nào | Chuyển động |
+| --- | --- |
+| Vào danh sách / đổi tab | Các dòng hiện lần lượt |
+| Quay lại danh sách | Dòng Bag vừa đổi trạng thái sáng lên khoảng 1 giây |
+| Mở Bag / trang khác | Nội dung hiện lên nhẹ |
+| Bag đổi trạng thái | Khung trạng thái, dấu ✓ của bước vừa xong, các nút mới |
+| Đang SETUP / ON | Chấm xanh nhấp nháy; PAUSE đứng yên |
+| Chạm nút, mở popup, thông báo | Nút lún nhẹ, popup / thông báo hiện dần |
+
+Làm mới, gõ tìm kiếm và đồng hồ chạy không gây chuyển động. Không có thao tác nào phải chờ hiệu ứng. Tắt ở Cài đặt giao diện hoặc `prefers-reduced-motion`. Kiểm thử: `tests/motion-ui.mjs`.

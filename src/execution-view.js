@@ -129,8 +129,8 @@ Sevago.Execution = (() => {
     lastModes[b.id] = now;
     return `<ol class="execution-chevron" aria-label="Tiến trình thực thi Bag" data-moving="${b.state === "on" || b.state === "setup"}">${html}</ol>`;
   }
-  // Business tasks that stop production. In ON they are reached only through
-  // the Pause Action Center (PAUSE first, then the existing form opens).
+  // Business tasks (configured reasons that open a form), reached from the
+  // "Tác vụ khác" drawer or the Pause Action Center.
   const pauseTasks = () =>
     Sevago.Pause.catalog
       .filter((o) => o.form)
@@ -164,8 +164,8 @@ Sevago.Execution = (() => {
         ["Bắt đầu · ON", "setup-done"],
       ],
       on: [
-        ["PAUSE", "pause"],
-        ["OFF", "finish"],
+        ["Tạm dừng · PAUSE", "pause"],
+        ["Kết thúc · OFF", "finish"],
       ],
       pause: [
         ["Thao tác khác", "pause-actions"],
@@ -205,25 +205,65 @@ Sevago.Execution = (() => {
       );
     return can("request");
   }
-  // Secondary tasks outside the main layout ("Tác vụ khác" / "Thao tác khác").
-  // ON has none: stopping tasks go through the Pause Action Center.
+  // "Tác vụ khác" drawer. The "•••" button is always on screen; what the drawer
+  // offers still follows Work Center configuration, permission and Bag state:
+  //   READY / SETUP / OFF → tasks open their form ·
+  //   ON    → "more-task" opens the form directly, Timer keeps running ·
+  //   PAUSE → recorded in the pause session first ("more-task") ·
+  //   IN / PENDING / OUT / read-only → no task, only the reason.
+  function moreBlocked(c) {
+    const { b, other } = c;
+    if (b.state === "out")
+      return "Bag đã OUT. Chỉ được xem dữ liệu và lịch sử.";
+    if (!b.valid) return b.invalidReason || "Bag chưa hợp lệ.";
+    if (other && other.id !== b.id)
+      return `Đang thực hiện Bag ${other.id}. Hoàn tất Bag đó trước khi thao tác Bag này.`;
+    if (b.state === "in") return "Tiếp nhận · IN trước khi thực hiện tác vụ.";
+    if (b.state === "pending")
+      return "Bag đang chờ xử lý yêu cầu. Chưa thực hiện được tác vụ khác.";
+    return "";
+  }
   function more(c) {
-    const { btn, icon, esc, b } = c;
+    const { btn, icon, esc, b, state } = c,
+      blocked = moreBlocked(c),
+      head = (text) => `<p class="sub">Bag ${esc(b.id)} · ${esc(text)}</p>`,
+      menu = (rows) =>
+        `<div class="execution-more-menu">${rows.join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+    if (blocked) return head(blocked);
+    if (["on", "pause"].includes(b.state)) {
+      const tasks = Sevago.Pause.options(state, b).filter((o) => o.form);
+      return (
+        head(
+          b.state === "on"
+            ? "Đang gia công · ON"
+            : "Bag đang PAUSE. Hoàn tất nghiệp vụ rồi chủ động bấm Tiếp tục sản xuất.",
+        ) +
+        menu(
+          tasks.map((o) =>
+            btn(
+              icon(o.icon) + esc(o.label),
+              "more-task",
+              "",
+              `data-id="${esc(o.id)}"`,
+            ),
+          ),
+        )
+      );
+    }
     const primary = (actionMap(c) || []).map(([, a]) => a);
-    const actions =
-      b.state === "on"
-        ? []
-        : pauseTasks().filter(
+    return (
+      head("Tác vụ theo công đoạn và quyền của bạn.") +
+      menu(
+        pauseTasks()
+          .filter(
             ([a]) =>
               allowed(c, a) &&
               !primary.includes(a) &&
               !Sevago.BusinessActions.catalog[a],
-          );
-    const intro =
-      b.state === "pause"
-        ? "Bag đang PAUSE. Hoàn tất nghiệp vụ rồi chủ động bấm Tiếp tục sản xuất."
-        : "Tác vụ theo công đoạn và quyền của bạn.";
-    return `<p class="sub">Bag ${esc(b.id)} · ${intro}</p><div class="execution-more-menu">${actions.map(([a, label, i]) => btn(icon(i) + esc(label), a)).join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
+          )
+          .map(([a, label, i]) => btn(icon(i) + esc(label), a)),
+      )
+    );
   }
   // Adaptive Pause Action Center. Layout follows the number of configured
   // reasons that apply (never a hardcoded count):
@@ -305,14 +345,15 @@ Sevago.Execution = (() => {
     const panel = (tone, eyebrow, body, strip = "") =>
       `<div class="state-panel" data-tone="${tone}"><p class="state-eyebrow">${eyebrow}</p>${body}</div>${strip}`;
     // Time strip: never repeats the time shown as the big timer.
+    // Zero Pending and a missing standard time carry no information: left out.
     const strip = (items) =>
-      `<dl class="time-strip">${items.map(([label, value, attr = "", cls = ""]) => `<div class="${cls}"><dt>${label}</dt><dd ${attr}>${value}</dd></div>`).join("")}</dl>`;
+      `<dl class="time-strip">${items.filter(Boolean).map(([label, value, attr = "", cls = ""]) => `<div class="${cls}"><dt>${label}</dt><dd ${attr}>${value}</dd></div>`).join("")}</dl>`;
     const pauseItem = [
         "Tạm dừng",
         duration(m.pause),
         'data-execution-timer="pause"',
       ],
-      pendingItem = [
+      pendingItem = m.pending >= 1000 && [
         "Pending",
         duration(m.pending),
         'data-execution-timer="pending"',
@@ -322,7 +363,9 @@ Sevago.Execution = (() => {
         duration(m.active),
         'data-execution-timer="active"',
       ],
-      stdItem = ["Tiêu chuẩn", stdText];
+      stdItem = stdText !== "—" && ["Tiêu chuẩn", stdText],
+      startItem = b.startedAt && ["Bắt đầu", time(b.startedAt)];
+    const live = '<span class="state-live" aria-hidden="true"></span>';
     const warnings = [];
     if (
       std &&
@@ -365,22 +408,22 @@ Sevago.Execution = (() => {
       case "setup":
         return panel(
           "active",
-          "Đang chuẩn bị · SETUP",
-          `<p class="timer-label">Thời gian chuẩn bị</p><strong class="execution-timer" data-execution-timer="setup">${duration(m.setup)}</strong><p class="state-note">Hoàn tất chuẩn bị rồi bấm Bắt đầu · ON.</p>`,
+          live + "Đang chuẩn bị · SETUP",
+          `<strong class="execution-timer" data-execution-timer="setup">${duration(m.setup)}</strong><p class="state-note">Hoàn tất chuẩn bị rồi bấm Bắt đầu · ON.</p>`,
           strip([pauseItem, pendingItem, stdItem]),
         );
       case "on":
         return panel(
           "active",
-          "Đang gia công · ON",
-          `<p class="timer-label">Thời gian gia công</p><strong class="execution-timer" data-execution-timer="active">${duration(m.active)}</strong><p class="state-note">ON từ ${time(b.startedAt)}</p>${warn}`,
-          strip([pauseItem, pendingItem, stdItem]),
+          live + "Đang gia công · ON",
+          `<strong class="execution-timer" data-execution-timer="active">${duration(m.active)}</strong>${warn}`,
+          strip([startItem, pauseItem, pendingItem, stdItem]),
         );
       case "pause":
         return panel(
           "warning",
           "Đang tạm dừng · PAUSE",
-          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><p class="timer-label">Thời gian tạm dừng</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Không tự tiếp tục · Hoàn tất nghiệp vụ rồi bấm Tiếp tục · RESUME</p>${warn}`,
+          `<p class="state-title">${esc(b.reason || "Chưa ghi lý do")}</p><strong class="execution-timer warning-text" data-execution-timer="pause">${duration(m.pause)}</strong><p class="state-note">Xong việc thì bấm Tiếp tục · RESUME</p>${warn}`,
           strip([runItem, pendingItem, stdItem]),
         );
       case "pending": {
@@ -505,7 +548,7 @@ Sevago.Execution = (() => {
     }[a];
   }
   function page(c) {
-    const { b, state, esc, icon, btn, op, readOnly } = c,
+    const { b, state, esc, icon, btn, op } = c,
       m = metrics(c);
     const cfg = cfgOf(c),
       Fm = F(),
@@ -515,10 +558,16 @@ Sevago.Execution = (() => {
         (f) => ![undefined, null, ""].includes(fieldValue(c, f)),
       );
     const actions = actionMap(c) || [];
-    const showMore =
-      !readOnly &&
-      ["ready", "setup", "off"].includes(b.state) &&
-      more(c).includes("data-action=");
+    // Last button leads, except while OUT is still blocked by the required
+    // weighing: then "Cân / Đối soát" leads. Buttons never change places.
+    const out = cfg.out,
+      weighFirst =
+        b.state === "off" &&
+        actions[0]?.[1] === "weigh" &&
+        !out.missing &&
+        out.weighRequired &&
+        !b.weighing,
+      lead = weighFirst ? 0 : actions.length - 1;
     // Machine only when the Work Center has / may have one.
     const machine = cfg.machine.applicable
       ? cfg.machine.id
@@ -528,17 +577,15 @@ Sevago.Execution = (() => {
         ? "Chỉ người"
         : "";
     // Only fields with data; the product code is already in the header.
+    // Reference fields remain in info(); only operation-facing material fields here.
     const attrs = [
-      ["Mã MO", b.mo],
-      ["Loại Bag", b.bagType],
       ["Hàm lượng", b.purity],
       ["Màu nguyên liệu", b.color],
-      ["Mã Item cũ", b.previousItem],
-      ["Nhóm Bag", b.bagCategory],
     ]
       .filter(([, v]) => !Fm.isNil(v))
       .map(([k, v]) => [k, esc(v)]);
-    const specs = technicalSpecs(c);
+    // BOM references are in Info; keep configured non-BOM operation parameters on screen.
+    const specs = technicalSpecs({ ...c, op: { ...op, technicalSpecs: (op.technicalSpecs || []).filter(f => !f.from?.startsWith("bom.")) } });
     const title = b.name || b.item || b.id,
       longCode = String(b.item || "").length > 24;
     const opMeta = [
@@ -558,13 +605,14 @@ Sevago.Execution = (() => {
           (f.unit ? " " + esc(f.unit) : ""),
       ),
     ].filter(Boolean);
-    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${showMore ? btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"') : ""}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
+    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"')}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${weighFirst ? "first" : actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
       .map(([t, a, attrs = ""], i) => {
-        const intent = intentOf(c, a);
+        const intent = weighFirst && i !== lead ? "" : intentOf(c, a);
         return btn(
-          (intent ? icon(intentIcons[intent]) : "") + `<span>${t}</span>`,
+          (intent ? icon(intentIcons[intent]) : weighFirst && i === lead ? icon("scale") : "") +
+            `<span>${t}</span>`,
           a,
-          i === actions.length - 1 ? "primary" : "",
+          i === lead ? "primary" : "",
           (intent ? `data-intent="${intent}" ` : "") + attrs,
         );
       })

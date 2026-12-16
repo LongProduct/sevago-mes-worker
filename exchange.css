@@ -1,0 +1,116 @@
+/* US-12 · Đổi trả Đá / Finding. Tokens come from styles.css / worker.css. */
+#dialog.fullscreen-form.ex-dialog .dialog-body { overflow-y: auto; overscroll-behavior: contain; display: block; position: static; }
+#dialog.ex-dialog .dialog-body > .form-error:not(:empty) { position: sticky; bottom: 0; margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--error-bg); color: var(--error-strong); }
+/* The text keyboard lies over the form: nothing is resized under it. */
+.keyboard-open #dialog.fullscreen-form.ex-dialog { inset: 0; height: 100dvh; max-height: 100dvh; margin: 0; }
+.keyboard-open .ex-picker { bottom: var(--keyboard-height); }
+#dialog.ex-dialog > #virtual-keyboard:not(.numeric-pad) { bottom: 0; }
+/* Room for the 64px primary action. */
+#dialog.fullscreen-form.ex-dialog .dialog-foot { height: 76px; min-height: 76px; }
+#dialog.fullscreen-form.ex-dialog .dialog-foot > .btn { height: 64px; }
+#dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot { display: flex; align-items: center; }
+#dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot > .btn { flex: 0 0 160px; }
+#dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot > .btn.primary { flex-basis: 300px; }
+:root[data-worker-display] #dialog .ex-foot-note { flex: 1; min-width: 0; margin: 0; font-size: var(--worker-label); font-weight: 600; text-align: center; }
+.ex { display: flex; flex-direction: column; gap: 12px; }
+.ex h3 { margin: 0; font-size: var(--worker-label, 16px); font-weight: 600; }
+.ex-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--background); }
+:root[data-worker-display] #dialog .ex-facts dt { font-size: var(--worker-caption); color: var(--muted); font-weight: 400; }
+.ex-facts dd { margin: 0; font-size: var(--worker-label, 16px); font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.ex-options { display: flex; flex-direction: column; gap: 6px; font-size: var(--worker-caption, 14px); font-weight: 500; }
+.ex-options > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex .sd-chip { height: auto; min-height: 44px; font-size: var(--worker-label, 16px); }
+.ex .sd-chip:disabled { opacity: 0.5; }
+.ex-groups { display: flex; flex-direction: column; gap: 8px; }
+.ex-group { border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); }
+/* The product number stays visible while its rows scroll. */
+#dialog .ex-group h3 { position: sticky; top: -10px; z-index: 1; border-radius: 8px; background: var(--surface); }
+.ex-group-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--foreground); font: inherit; font-weight: 600; text-align: left; }
+.ex-group-head > span:first-child { flex: 1; }
+.ex-group-head svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; }
+.ex-group-head[aria-expanded="true"] svg { transform: rotate(90deg); }
+.ex-group-body { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; }
+.ex-line { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 0; border-top: 1px solid var(--border); }
+.ex-line > header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.ex-line img, .ex-item img { width: 44px; height: 44px; border-radius: 6px; background: var(--background); }
+.ex-line > header :is(strong, small), .ex-item :is(strong, small) { display: block; }
+.ex-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.ex-fields--finding { grid-template-columns: 240px minmax(0, 1fr); }
+.ex-field { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; height: 100%; }
+:root[data-worker-display] #dialog .ex-field :is(label, span) { font-size: var(--worker-caption); line-height: 1.25; font-weight: 500; }
+.ex-field input { width: 100%; min-width: 0; height: 52px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); text-align: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.ex-field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.ex-field.is-need input { border-color: var(--primary); background: var(--primary-light); }
+.ex-field.is-read strong { font-size: var(--worker-body, 18px); }
+:root[data-worker-display] #dialog .ex-messages p { margin: 0; font-size: var(--worker-label); }
+.ex-messages .ex-error { color: var(--error-strong); }
+.ex-messages .ex-hint { color: var(--muted); }
+.ex-messages .ex-warn { color: var(--warning); }
+.ex-add.btn { align-self: flex-start; color: var(--primary); }
+.ex-summary table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: var(--worker-label, 16px); }
+.ex-summary :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.ex-summary th { font-size: var(--worker-caption, 14px); font-weight: 500; color: var(--muted); }
+.ex-summary .is-missing { color: var(--error-strong); font-weight: 600; }
+.ex-dialog .text-button, .exchange-page .text-button { min-height: 44px; padding: 0; text-align: left; }
+.ex-slips { display: flex; flex-direction: column; gap: 6px; }
+.ex-slip { display: grid; grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: 8px; background: var(--warning-bg); font-size: var(--worker-label, 16px); }
+.ex-audit ol { margin: 6px 0 0; padding: 0; list-style: none; }
+.ex-audit li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--worker-label, 16px); line-height: 1.4; }
+.ex-audit time { color: var(--muted); }
+.ex-banner { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 8px; font-size: var(--worker-label, 16px); }
+.ex-banner.is-error { background: var(--error-bg); color: var(--error-strong); }
+.ex-banner.is-warning { background: var(--warning-bg); color: var(--warning); }
+/* BOM picker over the form, inside the same dialog. */
+.ex-picker { position: fixed; inset: 0; z-index: 3; display: flex; justify-content: center; align-items: flex-start; padding: 12px; background: #0006; }
+.ex-picker-panel { display: flex; flex-direction: column; gap: 8px; width: min(640px, 100%); max-height: 100%; padding: 12px; border-radius: 12px; background: var(--surface); }
+.ex-picker-panel > header { display: flex; align-items: center; justify-content: space-between; }
+.ex-picker-panel > :not(.ex-items) { flex-shrink: 0; }
+.ex-picker-panel > input { height: 52px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--worker-body, 18px); }
+.ex-items { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.ex-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; flex-shrink: 0; min-height: 60px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); text-align: left; font-size: var(--worker-label, 16px); }
+.ex-item:disabled { opacity: 0.55; }
+/* Copy one row to other products. */
+.ex-line-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ex-line-foot > .ex-messages { flex: 1; min-width: 0; }
+:root[data-worker-display] #dialog .ex-copied { color: var(--success); font-size: var(--worker-label); font-weight: 600; }
+:root[data-worker-display] #dialog .ex-copy.btn { flex-shrink: 0; min-height: 48px; height: 48px; padding: 0 14px; color: var(--primary); font-size: var(--worker-label); white-space: nowrap; }
+.ex-copy-what { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: var(--worker-label, 16px); }
+.ex-items.ex-copy-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ex .sd-chip[data-action="ex-copy-pick"], .ex-copy-grid .sd-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60px; min-height: 60px; font-size: var(--worker-body, 18px); font-weight: 600; }
+.ex-copy-grid .sd-chip small { font-size: var(--worker-caption, 14px); font-weight: 400; }
+.ex-copy-grid .sd-chip:disabled { opacity: 1; color: var(--muted); background: var(--background); }
+.ex-copy-panel > .sub { margin: 0; }
+.ex-copy-panel > footer { display: grid; grid-template-columns: 200px 1fr; gap: 8px; }
+.ex-copy-panel > footer .btn { height: 60px; min-height: 60px; }
+/* Type choice. */
+.ex-types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ex-types .btn { flex-direction: column; min-height: 120px; white-space: normal; }
+.ex-bags { display: flex; flex-direction: column; gap: 8px; }
+.ex-bags .btn { justify-content: space-between; min-height: 60px; text-align: left; white-space: normal; }
+/* Leader page. */
+.exchange-page { display: flex; flex: 1; flex-direction: column; gap: 8px; height: 100%; min-height: 0; padding: 8px 12px; }
+.ex-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.ex-bar h1 { margin: 0; white-space: nowrap; }
+:root[data-worker-display] .ex-bar h1 { font-size: var(--worker-section); }
+.ex-tabs { display: flex; gap: 4px; padding: 2px; border-radius: 8px; background: var(--secondary); }
+.ex-tabs button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font-size: var(--worker-label, 16px); font-weight: 500; white-space: nowrap; }
+.ex-tabs [aria-selected="true"] { background: var(--surface); color: var(--primary); font-weight: 600; }
+:root[data-worker-display] .ex-create.btn.primary { min-height: 48px; height: 48px; margin-left: auto; padding: 0 14px; font-size: var(--worker-label); white-space: nowrap; }
+.ex-filters { display: grid; grid-template-columns: 1.1fr 1fr 1.1fr 1.1fr 1fr 1fr; gap: 8px; }
+:root[data-worker-display] .ex-filters label { display: flex; flex-direction: column; min-width: 0; font-size: var(--worker-caption); line-height: 1.3; }
+.ex-filters :is(input, select) { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: var(--worker-label, 16px); }
+.ex-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ex-chip { flex: 1 0 auto; min-height: 44px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: var(--worker-caption, 14px); white-space: nowrap; }
+.ex-chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; }
+.ex-table { flex: 1; min-height: 0; overflow: auto; border-radius: 8px; background: var(--surface); }
+.ex-table table { width: 100%; border-collapse: collapse; font-size: var(--worker-caption, 14px); }
+.ex-table th { position: sticky; top: 0; z-index: 1; padding: 6px 8px; background: var(--background); text-align: left; font-weight: 500; color: var(--muted); }
+:root[data-worker-display] .ex-table th { height: 32px; }
+:root[data-worker-display] .ex-table td { height: 56px; padding: 4px 8px; border-bottom: 1px solid var(--border); line-height: 1.3; overflow-wrap: anywhere; }
+.ex-table td small { display: block; }
+.ex-table .text-button { display: block; min-height: 28px; font-size: inherit; font-weight: 600; white-space: nowrap; }
+.ex-actions { white-space: nowrap; }
+:root[data-worker-display] .ex-actions .btn { min-height: 44px; height: 44px; margin-right: 4px; padding: 0 10px; font-size: var(--worker-caption); }
+.ex-pager:empty { display: none; }
+.ex-pager:not(:empty) { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: var(--worker-caption, 14px); }
+:root[data-worker-display] .ex-pager .btn { min-height: 44px; height: 44px; }

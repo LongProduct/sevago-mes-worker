@@ -51,6 +51,9 @@ let { ctx, page } = await launch();
 await page.goto(url);
 const boot = await page.evaluate(() => ({
   modules: [
+    "ScannerDemoLayout",
+    "TaskList",
+    "Display",
     "Core",
     "Mock",
     "Services",
@@ -60,7 +63,10 @@ const boot = await page.evaluate(() => ({
     "Receiving",
     "Pause",
     "BusinessActions",
-    "Stone",
+    "ExchangeData",
+    "Exchange",
+    "ExchangeService",
+    "ExchangeView",
     "Mc",
     "BatchIn",
     "Off",
@@ -81,7 +87,7 @@ await systemLogin(page);
 await page.locator("[name=employee]").fill("06312");
 await page.locator("button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
-assert.equal(await page.locator("tbody tr[data-id]").count(), 30);
+assert.equal(await page.locator(".bag-task").count(), 30);
 // One real flow offline: receive → ON → pause/resume via the adaptive modal.
 await openRow(page, "381746439");
 await A(page, "start"); // Direct ON
@@ -111,7 +117,7 @@ assert.equal(await page.locator("#employee-code").inputValue(), "");
 await page.locator("[name=employee]").fill("05679");
 await page.locator(".login-form button[type=submit]").click();
 await page.locator("#bag-rows").waitFor();
-assert.equal(await page.locator("tbody tr[data-id]").count(), 16);
+assert.equal(await page.locator(".bag-task").count(), 16);
 await page.locator("[data-action=switch]").first().click();
 await page.locator("[name=employee]").fill("06312");
 await page.locator(".login-form button[type=submit]").click();
@@ -153,5 +159,5 @@ fs.rmSync(profile, { recursive: true, force: true });
 assert.deepEqual(network, [], "no network requests");
 assert.deepEqual(errors, []);
 console.log(
-  `PASS portable ${engine}: file:// offline boot, 15 modules, embedded font, two-layer login + Đổi nhân viên, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
+  `PASS portable ${engine}: file:// offline boot, 21 modules, embedded font, two-layer login + Đổi nhân viên, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
 );

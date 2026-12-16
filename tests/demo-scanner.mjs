@@ -29,13 +29,13 @@ const count = () => page.locator("#dialog [data-scan-count]").innerText();
 const notice = () => page.locator("#dialog .rc-notice").innerText();
 const grid = () =>
   page
-    .locator("#dialog .demo-bag")
+    .locator(".scanner-demo-panel .demo-bag")
     .evaluateAll((x) =>
       x.map((b) => [b.dataset.code, b.getAttribute("aria-pressed")]),
     );
-const demoBag = (id) => page.locator(`#dialog .demo-bag[data-code="${id}"]`);
+const demoBag = (id) => page.locator(`.scanner-demo-panel .demo-bag[data-code="${id}"]`);
 const demoCase = (label) =>
-  page.locator("#dialog .demo-scan-cases [data-action=scan-demo]", {
+  page.locator(".scanner-demo-panel .demo-scan-cases [data-action=scan-demo]", {
     hasText: label,
   });
 const fits = () =>
@@ -48,7 +48,7 @@ const fits = () =>
       inside: d.top >= 0 && d.bottom <= innerHeight,
       page: de.scrollWidth > innerWidth || de.scrollHeight > innerHeight,
       small: Math.min(
-        ...[...document.querySelectorAll("#dialog .demo-scan .btn")].map(
+        ...[...document.querySelectorAll(".scanner-demo-panel .demo-scan .btn")].map(
           (e) => e.getBoundingClientRect().height,
         ),
       ),
@@ -113,7 +113,7 @@ for (const label of [
 ])
   assert.equal(await demoCase(label).count(), 1, label);
 assert.equal(
-  await page.locator("#dialog [data-action=scan-demo-all]").count(),
+  await page.locator(".scanner-demo-panel [data-action=scan-demo-all]").count(),
   1,
 );
 let f = await fits();
@@ -192,7 +192,7 @@ assert.ok(
   "revoked Bag still listed (MES data)",
 );
 const before = ((await S()).auditLog || []).length;
-await page.locator("#dialog [data-action=scan-demo-all]").click();
+await page.locator(".scanner-demo-panel [data-action=scan-demo-all]").click();
 await page.waitForTimeout(g.length * 200 + 800);
 assert.equal(await receiving(), 1);
 assert.equal(await count(), String(g.length - 1), "all except the revoked Bag");
@@ -208,7 +208,7 @@ assert.ok(
   audit.some((x) => x.type === "scan-rejected" && x.kind === "revoked"),
 );
 assert.match(
-  await page.locator("#dialog [data-action=scan-demo-all]").innerText(),
+  await page.locator(".scanner-demo-panel [data-action=scan-demo-all]").innerText(),
   /\(1\)/, // only the rejected (revoked) Bag is left
 );
 f = await fits();
@@ -253,7 +253,7 @@ await patch(
   s.activeExecutionBagId = arg;`,
   active,
 );
-await page.locator(`tr[data-id="${active}"]`).click();
+await page.locator(`.bag-task[data-id="${active}"]`).click();
 await page.locator(".topbar-execution").waitFor();
 const a0 = await bagOf(active);
 await page.locator(".topbar-execution [data-action=scan]").click();
@@ -293,7 +293,7 @@ await page.waitForTimeout(200);
 assert.equal(await page.locator("#dialog .demo-scan").count(), 0);
 assert.equal(await page.locator("#dialog [data-action=scan-demo]").count(), 0);
 assert.equal(
-  await page.locator("#dialog [data-action=scan-demo-all]").count(),
+  await page.locator(".scanner-demo-panel [data-action=scan-demo-all]").count(),
   0,
 );
 await page.locator("#dialog [data-action=scan-cancel]").first().click();

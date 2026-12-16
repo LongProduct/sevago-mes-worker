@@ -196,6 +196,7 @@ Sevago.Services = (() => {
         scope,
         startedAt,
         expiresAt,
+        station: acc.station || null,
         demo: true,
       };
     }
@@ -276,6 +277,12 @@ Sevago.Services = (() => {
         throw fail(
           "station-permission",
           `Công nhân chưa có quyền tại Workcenter ${wc}.`,
+        );
+      // Station account: only workers whose own Work Center is this station.
+      if (state.authSession?.station && w.wc !== state.authSession.station)
+        throw fail(
+          "station-permission",
+          `Công nhân không thuộc trạm ${wc}.`,
         );
       if (seat && w.seats && !w.seats.includes(seat))
         throw fail(

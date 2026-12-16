@@ -82,9 +82,15 @@ Kiểm tra hình học thêm các điều kiện không chồng lấn giữa Pro
 
 Ảnh màn danh sách 1024×600 trước/sau refactor có cùng SHA-256 `c1db9e0f32d0af3fe1656818363b8d86c5ce5e184ff032ce7cd74472db1dcafd` khi chụp cùng engine / dữ liệu / thao tác. Bộ kiểm thử hồi quy giữ nguyên các assertions nghiệp vụ; đổi đường truy cập các tác vụ sang Account / Thêm theo UI V4.
 
-## V6 · Khai báo đổi bể đá & Xác thực cân MC
+## US-12 · Đổi trả Đá / Finding
 
-`tests/business-v6.mjs` (Chromium + Firefox, 1024×600): nghiệp vụ theo ngữ cảnh (hiện trực tiếp ở Chờ OUT, ẩn khi ON, PAUSE chỉ có phiếu đá); MC: tổng hợp / bảng / quyền NV001 (từng Bag + tất cả) và NV002 (chỉ từng Bag), xác nhận một phần thất bại + thử lại, chạm đúp không OUT trùng, giữ nguyên Bag đang thực thi, sai công nhân nhận, sai độ chính xác; phiếu đá: đủ trường, BOM / hình đá, stepper + keypad dùng chung, chuyển chiếc không mất dữ liệu, phân bổ nhanh, giới hạn BOM theo cấu hình, bước kiểm tra, nháp còn sau khi đóng, API lỗi giữ nháp, không gửi trùng, Item không có BOM, luồng PAUSE → phiếu đá → tác vụ hoàn tất, không tự tiếp tục.
+`tests/exchange.mjs` (Chromium + Firefox, 1024×600): quyền công nhân / Tổ trưởng, PAUSE trong luồng (thành công, thất bại, hủy form), form Đá và Finding, gọi lại không tạo trùng, phân bổ đủ / thiếu, vòng đời phiếu, hủy có lý do, trang quản lý.
+
+`tests/exchange-ux.mjs`: 11 kịch bản demo qua bảng mô phỏng, 35 màn × 2 cỡ chữ: cuộn ngang, chữ < 14px, vùng chạm < 44px, tương phản, header / footer cố định, bàn phím không đẩy layout. `SHOT_DIR` để chụp ảnh.
+
+## V6 · Xác thực cân MC
+
+`tests/business-v6.mjs` (Chromium + Firefox, 1024×600): nghiệp vụ theo ngữ cảnh; MC: tổng hợp / bảng / quyền NV001 (từng Bag + tất cả) và NV002 (chỉ từng Bag), xác nhận một phần thất bại + thử lại, chạm đúp không OUT trùng, giữ nguyên Bag đang thực thi, sai công nhân nhận, sai độ chính xác.
 
 `tests/execution-v6.mjs` (Chromium + Firefox, 1024×600): header `list` không đổi (56px, logo, vị trí); header `execution` 64px ở cả 8 trạng thái (Bag + status trên header, không có Bag page header, vùng chạm ≥ 44px, counter Quick Receive = số Bag chưa IN); Chevron 40, action bar 68, footer 32 không có Seat; không cuộn trang; ảnh 168px; timer 64–72px; "Thông tin Bag" ở header sản phẩm (viền, chevron, 44px), không còn nút cạnh SL / TL (2 cột); Hướng dẫn kỹ thuật là icon 44×44 ở header Gia công ở mọi trạng thái (chỉ icon sách 20–24px, bo 8px, nền trắng, `#07554B`, `aria-label` / tooltip "Hướng dẫn kỹ thuật"); không lặp thời gian; READY không có timer 0; ON chỉ Tạm dừng / OFF; đủ trường sản phẩm / công đoạn; Quick Receive khi ON: drawer, IN, Bag đang thực thi và timer giữ nguyên, khoảng dừng chỉ được ghi nhận.
 
@@ -138,6 +144,9 @@ Chạy `node tests/mes-data-core.mjs`, `node tests/mes-data.mjs` và `BROWSER=fi
 ## Floating Numeric Keypad (14/12/2026)
 
 - `tests/numeric-keypad.mjs` (Chromium + Firefox, 1024×600): layout / kích thước, vị trí cạnh ô nhập (không che, modal và drawer không xê dịch, không reserve chiều cao), decimal 4 số lẻ (Lượng), integer, giá trị 0, vượt giới hạn, nhiều dấu thập phân, ⌫, Xóa, Xác nhận (không submit), Hủy, phím vật lý, chuyển trường, API cấu hình, QWERTY / keypad đăng nhập giữ nguyên. Chi tiết: [NUMERIC_KEYPAD](NUMERIC_KEYPAD.md).
+- `tests/keyboard-docked.mjs` (Chromium + Firefox, 1024×600 và 1280×720): bàn phím chữ sát đáy, đủ chiều rộng sau khi dùng bàn phím số; popup quét nằm trên bàn phím, ô nhập không bị che.
+- `tests/demo-stations.mjs` (Chromium + Firefox): đăng nhập demo theo trạm, tài khoản trạm chỉ nhận nhân viên của trạm đó.
+- `tests/motion-ui.mjs` (Chromium + Firefox): chuyển động chỉ chạy khi có thay đổi, tắt được, màn Bag không có thông tin rỗng, nút chính khi bắt buộc cân.
 
 ## Bỏ nút Quick Receive trên header Bag Detail (15/12/2026)
 

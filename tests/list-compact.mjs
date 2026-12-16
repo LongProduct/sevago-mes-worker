@@ -99,21 +99,21 @@ for (const total of [30, 60, 100]) {
   await withBags(total);
   assert.equal(await page.locator("tbody tr[data-id]").count(), total);
   const g = await geometry();
-  near(g.header.height, 56, "header height");
-  near(g.toolbar.height, 44, "toolbar height");
-  near(g.thead.height, 36, "table header height");
-  near(g.row.height, 56, "row height");
-  near(g.footer.height, 36, "footer height");
+  near(g.header.height, 64, "header height");
+  near(g.toolbar.height, 52, "toolbar height");
+  near(g.thead.height, 44, "table header height");
+  near(g.row.height, 60, "row height");
+  near(g.footer.height, 44, "footer height");
   near(g.footer.bottom, 600, "footer pinned to bottom");
   assert.ok(
-    g.full >= 7,
-    `${total} Bags: ${g.full} fully visible rows (target 7)`,
+    g.full >= 6,
+    `${total} Bags: ${g.full} fully visible rows (target 6)`,
   );
   assert.ok(
     g.search.top >= g.header.top && g.search.bottom <= g.header.bottom,
     "Search & Scan lives in the header",
   );
-  near(g.search.height, 44, "search height");
+  near(g.search.height, 52, "search height");
   assert.equal(g.tabsClipped, false, "all status tabs visible");
   assert.equal(g.pageX || g.tableX, false, "no horizontal scroll");
   assert.equal(g.pageY, false, "page itself does not scroll");
@@ -359,6 +359,6 @@ for (const [width, height] of [
 }
 assert.deepEqual(errors, []);
 console.log(
-  `PASS list ${engine}: 56/44/36/56/36 density, full rows ${report.join(" ")} (Bags:visible), sticky header, body-only scroll, 6 tabs, search/keyboard/refresh/requests/devices/demo, 5 viewports; no console errors.`,
+  `PASS list ${engine}: 64/52/44/60/44 Worker density, full rows ${report.join(" ")} (Bags:visible), sticky header, body-only scroll, 6 tabs, search/keyboard/refresh/requests/devices/demo, 5 viewports; no console errors.`,
 );
 await browser.close();

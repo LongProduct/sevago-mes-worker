@@ -1,4 +1,4 @@
-// V6 · Stone declaration & MC weight confirmation at 1024 × 600.
+// V6 · MC weight confirmation at 1024 × 600.
 import assert from "node:assert/strict";
 import { loadPlaywright } from "./playwright.mjs";
 import { openRow, openIncomingList, hidScan, systemLogin } from "./helpers.mjs";
@@ -87,7 +87,7 @@ assert.ok(
 await openRow(page, mcBags[0]);
 assert.equal(
   await page.locator(".context-actions [data-action=broken-request]").count(),
-  1,
+  0, // US-12 BR-01: stone/finding exchange is covered by tests/exchange.mjs
 );
 assert.match(
   await page.locator(".context-actions [data-action=mc-weigh]").innerText(),
@@ -215,199 +215,8 @@ assert.equal(await page.locator("[data-action=mc-confirm-all]").count(), 0);
 assert.ok((await page.locator("[data-action=mc-confirm-one]").count()) > 0);
 await page.close();
 
-/* ======================= Stone declaration ======================= */
-page = await session();
-await patch(
-  page,
-  `const b=s.bags.find(b=>b.id==="381746439");Object.assign(b,{state:"off",receivedQty:4,qty:4,receivedAt:Date.now()-900000,startedAt:Date.now()-800000,offAt:Date.now()-60000,good:4,ng:0});s.activeExecutionBagId=b.id;s.currentId=b.id;`,
-);
-await openRow(page, "381746439");
-await A(page, "broken-request");
-await fits(page, "Stone");
-const text = await page.locator("#dialog").innerText();
-for (const label of [
-  "MO / Bag",
-  "Mã Item",
-  "Mã Item cũ",
-  "Ngày khai báo",
-  "NV khai báo",
-  "CĐ khai báo",
-  "Công đoạn cần cấp stone",
-  "Chiếc cần đổi",
-  "Bể do công đoạn khác",
-  "Bể do đục đá",
-  "Số viên rớt",
-  "Số viên lung lay",
-  "Phân bổ nhanh",
-  "BOM",
-])
-  assert.match(text, new RegExp(label), label);
-assert.equal(await page.locator(".sd-stone").count(), 3);
-assert.equal(await page.locator(".sd-stone img").count(), 3);
-// Stepper + shared numeric keypad.
-await page
-  .locator('[data-action=sd-step][data-group=chisel][data-delta="1"]')
-  .click();
-await page
-  .locator('[data-action=sd-step][data-group=chisel][data-delta="1"]')
-  .click();
-await page.locator("#sd-dropped").click();
-await page.locator("[data-key=clear]").click();
-await page.locator('[data-key="3"]').click();
-await page.locator("[data-key=ok]").click();
-let d = (await S(page)).stoneDeclarationDrafts["381746439"];
-assert.deepEqual(d.pieces[0].stones["CZ-W-2.0"], { chisel: 2, dropped: 3 });
-assert.match(await page.locator(".sd-total").innerText(), /^5\/12/);
-// Add piece 2, enter data on another stone, switch back: nothing lost.
-await A(page, "sd-add-piece");
-await page.locator('[data-action=sd-stone][data-code="RB-R-1.5"]').click();
-await page
-  .locator('[data-action=sd-step][data-group=loose][data-delta="1"]')
-  .click();
-await page.locator('[data-action=sd-piece][data-no="1"]').click();
-await page.locator('[data-action=sd-stone][data-code="CZ-W-2.0"]').click();
-assert.equal(await page.locator("#sd-chisel").inputValue(), "2");
-// Quick allocation: copy CZ-W-2.0 of piece 1 to piece 2.
-await A(page, "sd-qa-toggle");
-await page.locator('[data-action=sd-qa-target][data-no="2"]').click();
-await A(page, "sd-qa-apply");
-d = (await S(page)).stoneDeclarationDrafts["381746439"];
-assert.deepEqual(d.pieces[1].stones["CZ-W-2.0"], { chisel: 2, dropped: 3 });
-assert.deepEqual(d.pieces[1].stones["RB-R-1.5"], { loose: 1 });
-// Over-BOM limit (config bomPerPiece): RB-R-1.5 BOM 2 / piece.
-await page.locator('[data-action=sd-piece][data-no="2"]').click();
-await page.locator('[data-action=sd-stone][data-code="RB-R-1.5"]').click();
-for (let i = 0; i < 2; i++)
-  await page
-    .locator('[data-action=sd-step][data-group=dropped][data-delta="1"]')
-    .click();
-await A(page, "sd-review");
-assert.match(
-  await page.locator(".sd-errors").innerText(),
-  /công đoạn cần cấp/i,
-);
-assert.match(await page.locator(".sd-errors").innerText(), /vượt BOM 2/);
-await page.getByRole("button", { name: "Gửi phiếu đá" }).click();
-await settle(page);
-assert.equal(
-  (await S(page)).stoneDeclarations.length,
-  0,
-  "invalid ticket not sent",
-);
-await A(page, "sd-edit");
-await page
-  .locator('[data-action=sd-step][data-group=dropped][data-delta="-1"]')
-  .click();
-await page.locator('[data-action=sd-supply][data-id="B3"]').click();
-// Draft survives closing and reopening.
-await A(page, "close");
-await A(page, "broken-request");
-await page.locator('[data-action=sd-piece][data-no="2"]').click();
-assert.match(
-  await page
-    .locator('[data-action=sd-stone][data-code="RB-R-1.5"]')
-    .innerText(),
-  /2/,
-);
-await A(page, "sd-review");
-assert.equal(await page.locator(".sd-errors").count(), 0);
-const summary = await page.locator(".sd-summary").innerText();
-assert.match(summary, /CZ-W-2\.0/);
-assert.match(summary, /RB-R-1\.5/);
-assert.match(await page.locator(".sd-review-meta").innerText(), /2\/4/);
-await page.screenshot({ path: `${shots}/sevago-v6-stone-review.png` });
-// API failure keeps the draft; then a double tap sends exactly one ticket.
-await page.evaluate(() => Sevago.Services.api.failNext());
-await page.getByRole("button", { name: "Gửi phiếu đá" }).click();
-await settle(page);
-s = await S(page);
-assert.equal(s.stoneDeclarations.length, 0);
-assert.ok(
-  s.stoneDeclarationDrafts["381746439"],
-  "draft kept after API failure",
-);
-const send = page.getByRole("button", { name: "Gửi phiếu đá" });
-await send.click();
-await send.click({ force: true }).catch(() => {});
-await page.waitForTimeout(500);
-s = await S(page);
-assert.equal(s.stoneDeclarations.length, 1, "exactly one ticket");
-const ticket = s.stoneDeclarations[0];
-assert.equal(ticket.supplyOperation, "B3");
-assert.equal(ticket.affectedPieces, 2);
-assert.deepEqual(ticket.summary.find((r) => r.code === "CZ-W-2.0").groups, {
-  otherOperation: 0,
-  chisel: 4,
-  dropped: 6,
-  loose: 0,
-});
-assert.equal(s.stoneDeclarationDrafts["381746439"], undefined);
-assert.equal(
-  s.bags.find((b) => b.id === "381746439").state,
-  "off",
-  "Bag state unchanged",
-);
-assert.equal(s.activeExecutionBagId, "381746439");
-// Item without BOM: action still visible, form explains and blocks.
-await patch(
-  page,
-  `const b=s.bags.find(b=>b.id==="381746439");b.item="R_482016-Y-W-18";`,
-);
-await openRow(page, "381746439");
-await A(page, "broken-request");
-assert.match(await page.locator(".sd-empty").innerText(), /chưa có BOM/);
-await A(page, "sd-review");
-assert.match(await page.locator(".sd-errors").innerText(), /chưa có BOM/);
-await A(page, "sd-edit");
-await A(page, "close");
-// ON: neither action is reachable without PAUSE; PAUSE center offers stone, not MC.
-await patch(
-  page,
-  `const b=s.bags.find(b=>b.id==="381746439");b.item="R_481983-Y-W-16";Object.assign(b,{state:"on",runSince:Date.now(),offAt:null,good:null});`,
-);
-await openRow(page, "381746439");
-assert.equal(
-  await page
-    .locator("[data-action=broken-request],[data-action=mc-weigh]")
-    .count(),
-  0,
-);
-await A(page, "pause");
-const pauseText = await page.locator("#dialog").innerText();
-assert.match(pauseText, /Khai báo đổi bể/);
-assert.doesNotMatch(pauseText, /Xác thực cân MC/);
-// PAUSE → stone form opens → ticket sent → pause task completed, Bag stays PAUSE.
-await page.locator('[data-action=choice][data-value="broken-request"]').click();
-await page.locator("#confirm-pause").click();
-await settle(page);
-assert.equal(
-  (await S(page)).bags.find((b) => b.id === "381746439").state,
-  "pause",
-);
-assert.equal(
-  await page.locator("#dialog[data-drawer=stone]").count(),
-  1,
-  "stone form opened after PAUSE",
-);
-await page
-  .locator('[data-action=sd-step][data-group=loose][data-delta="1"]')
-  .click();
-await page.locator('[data-action=sd-supply][data-id="B4"]').click();
-await A(page, "sd-review");
-await page.getByRole("button", { name: "Gửi phiếu đá" }).click();
-await page.waitForTimeout(500);
-s = await S(page);
-const paused = s.bags.find((b) => b.id === "381746439");
-assert.equal(paused.state, "pause", "never auto-resume");
-assert.equal(s.stoneDeclarations.length, 2);
-assert.equal(
-  paused.pauseSession.tasks.find((t) => t.action === "broken-request").status,
-  "completed",
-);
-await page.close();
-
 assert.deepEqual(errors, []);
 console.log(
-  `PASS V6 ${engine}: contextual actions (OFF direct, ON hidden, PAUSE stone only), MC summary/table/permissions, per-Bag + all, partial failure + retry, no duplicate OUT, active Bag kept, receiver/precision checks; stone ticket fields, BOM/stepper/keypad, piece switching, quick allocation, BOM limit, review, draft persistence, API failure, no duplicate ticket, no-BOM block; fullscreen 1024×600, no console errors.`,
+  `PASS V6 ${engine}: contextual actions, MC summary/table/permissions, per-Bag + all, partial failure + retry, no duplicate OUT, active Bag kept, receiver/precision checks; fullscreen 1024×600, no console errors.`,
 );
 await browser.close();

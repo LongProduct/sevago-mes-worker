@@ -1,5 +1,5 @@
 SEVAGO WORKER PORTABLE – HƯỚNG DẪN SỬ DỤNG
-Phiên bản: v1.8 · 2026-12-15 · bd80632 + local changes
+Phiên bản: v1.11 · 2026-12-16 · 47bcb9f + local changes
 ================================================================
 
 Đây là bản DEMO / THỬ NGHIỆM. Dữ liệu là dữ liệu mẫu, không kết nối MES thật,
@@ -12,16 +12,16 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Màn hình khuyến nghị: 1024 × 600, nằm ngang (Landscape), Zoom trình duyệt 100% (Ctrl+0).
 
 2. COPY QUA USB
-- Copy file SEVAGO-Worker-Portable-v1.8.zip vào USB.
+- Copy file SEVAGO-Worker-Portable-v1.11.zip vào USB.
 - Trên máy xưởng, copy file zip từ USB vào thư mục Home (Linux: /home/<tên>/),
   KHÔNG chạy trực tiếp từ USB: Firefox dạng Snap/Flatpak thường không đọc được ổ USB,
   và dữ liệu demo sẽ gắn với đường dẫn thư mục.
 
 3. GIẢI NÉN
-- Linux: chuột phải file zip → "Extract Here", hoặc lệnh: unzip SEVAGO-Worker-Portable-v1.8.zip
+- Linux: chuột phải file zip → "Extract Here", hoặc lệnh: unzip SEVAGO-Worker-Portable-v1.11.zip
 - Windows: chuột phải → "Extract All…".  macOS: nhấp đúp file zip.
 - Sau khi giải nén có thư mục SEVAGO-Worker-Portable gồm: app/, start-linux.sh,
-  start-windows.bat, start-macos.command, HUONG-DAN.txt, VERSION.txt.
+  start-windows.bat, start-macos.command, HUONG-DAN.txt, VERSION.txt, CHANGELOG.md.
 - Đường dẫn có khoảng trắng vẫn chạy được.
 
 4. MỞ ỨNG DỤNG
@@ -42,6 +42,10 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Kiosk: start-linux.sh --kiosk / start-windows.bat --kiosk (thoát bằng Alt+F4).
 
 6. DÙNG DỮ LIỆU DEMO
+- CÁCH NHANH: ở màn đăng nhập, chạm tên trạm rồi chạm tên nhân viên ở bảng xanh bên trái.
+  Mật khẩu chung 123456. Tài khoản trạm → mã nhân viên:
+  giacong.demo → 06312, 05679, 00887, 01001 (Tổ trưởng) · wax.demo → 03101, 03102
+  stone.demo → 02468 · ducmay.demo → 04201. "Đổi trạm khác" để sang trạm khác.
 - Bước 1 · Đăng nhập hệ thống: tài khoản worker.demo, mật khẩu 123456
   (chạm ô nhập hoặc icon bàn phím để mở bàn phím ảo; mật khẩu luôn được che).
 - Bước 2 · Đăng nhập nhân viên: chạm bàn phím số để nhập MÃ NHÂN VIÊN
@@ -74,6 +78,11 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
   · Wax setting: OUT không cân, cần quét mã MC giám sát (demo: MC-021 hoặc MC-034).
   · Stone check: IN dùng trọng lượng do MC ghi nhận; OUT cần dữ liệu cân MC.
   · Đúc máy (Demo): có máy M-2201, yêu cầu SETUP trước ON.
+- Đổi trả Đá / Finding: Tác vụ khác → "Khai báo đổi trả". Chọn loại xong ứng dụng tự PAUSE Bag rồi mở form.
+  · Đá: trạm WC-0137 · Stone check, mã 02468. Finding và trang quản lý "Đổi trả": trạm B4, mã 01001 (Tổ trưởng).
+  · Mở nhanh Bag ở ON: Chế độ thử → "Đổi trả Đá / Finding (Kho, KHSX, MC)" → chọn Bag US12-DEMO (MO 1, 5 hoặc 20 sản phẩm).
+  · Thiếu một phần: RUBY-3MM / DCP-08 tổng 5 (tồn 4). Thiếu toàn bộ: CZ-WH-1.5MM / BACK-05.
+  · Cùng bảng đó giả lập Kho không phản hồi, tạo Rework, bổ sung, MC chuyển vật tư.
 - Cân giả lập (cân sản xuất / OUT / MC): trong form cân nhập "Giá trị đặt lên cân (mô phỏng)" → TARE → Đọc cân.
 - Dữ liệu thử được lưu trong trình duyệt (Local Storage) và còn lại khi tải lại
   hoặc khởi động lại trình duyệt, miễn là mở cùng trình duyệt và cùng thư mục.
@@ -99,4 +108,4 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Máy in, thẻ nhân viên thật, ảnh sản phẩm thật: chưa tích hợp.
 - Fullscreen phụ thuộc quyền trình duyệt; Kiosk không khóa hệ điều hành.
 
-Phiên bản: v1.8 · 2026-12-15 · bd80632 + local changes
+Phiên bản: v1.11 · 2026-12-16 · 47bcb9f + local changes

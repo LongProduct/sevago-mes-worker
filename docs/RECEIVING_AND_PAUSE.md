@@ -42,7 +42,7 @@ Mô phỏng bằng nút “QC phân công thêm · Demo” ở Chế độ thử
 ## Pause Action Center
 
 - Khi ON, không có hàng Quick Actions. Sticky bar chỉ có Tạm dừng / OFF. Thông tin Bag và hướng dẫn hiện có được giữ.
-- Tạm dừng → chọn lý do / nghiệp vụ → xác nhận PAUSE qua API → **chỉ sau thành công** mới mở form hiện có.
+- Tạm dừng → chọn lý do / nghiệp vụ → xác nhận PAUSE qua API → **chỉ sau thành công** mới mở form hiện có. Từ 16/12/2026, khi ON cũng mở được form trực tiếp từ Drawer "Tác vụ khác" mà không PAUSE, xem [EXECUTION_V6](EXECUTION_V6.md).
 - Các tác vụ gồm cân kiểm tra, đổi trả, NVL, Solder, máy, phát sinh, kỹ thuật, nghỉ, lý do khác và tác vụ theo quyền / operation.
 - Khi PAUSE: Thao tác khác / Tiếp tục sản xuất. Mở thêm nghiệp vụ không tạo PAUSE mới, không đổi `pauseSince`, không reset thời gian gia công.
 - Form đóng khi chưa gửi vẫn giữ Bag ở PAUSE và lưu draft cho tác vụ. Mở lại phục hồi catalog, đơn vị, lượng, lý do và ghi chú. Reading cân phải được xác nhận lại.

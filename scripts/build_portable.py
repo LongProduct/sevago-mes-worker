@@ -13,7 +13,7 @@ and no Python/Node runtime on the target machine. Launchers only open a browser.
 from pathlib import Path
 import base64, datetime, html, os, re, shutil, stat, subprocess, zipfile
 
-VERSION = "1.8"
+VERSION = "1.11"
 ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "exports"
 NAME = "SEVAGO-Worker-Portable"
@@ -58,9 +58,13 @@ for f in runtime:
     shutil.copy2(ROOT / f, dst)
 # Relative paths only; drop dev cache-busting query strings.
 portable_index = re.sub(r'((?:href|src)="[^"?]+)\?v=[^"]*"', r'\1"', source)
-portable_index = portable_index.replace(
-    "</head>", f'    <meta name="sevago-build" content="{html.escape(BUILD)}" />\n  </head>', 1
+portable_index, stamped = re.subn(
+    r'<meta name="sevago-build" content="([^"\s]+)[^"]*" />',
+    f'<meta name="sevago-build" content="{html.escape(BUILD)}" />',
+    portable_index,
 )
+if stamped != 1 or f'name="sevago-build" content="v{VERSION} ' not in source:
+    raise SystemExit(f"index.html must carry the version v{VERSION} once (meta sevago-build)")
 (APP / "index.html").write_text(portable_index)
 
 LINUX = r"""#!/bin/sh
@@ -173,7 +177,7 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Linux: chuột phải file zip → "Extract Here", hoặc lệnh: unzip SEVAGO-Worker-Portable-v{VERSION}.zip
 - Windows: chuột phải → "Extract All…".  macOS: nhấp đúp file zip.
 - Sau khi giải nén có thư mục SEVAGO-Worker-Portable gồm: app/, start-linux.sh,
-  start-windows.bat, start-macos.command, HUONG-DAN.txt, VERSION.txt.
+  start-windows.bat, start-macos.command, HUONG-DAN.txt, VERSION.txt, CHANGELOG.md.
 - Đường dẫn có khoảng trắng vẫn chạy được.
 
 4. MỞ ỨNG DỤNG
@@ -194,6 +198,10 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Kiosk: start-linux.sh --kiosk / start-windows.bat --kiosk (thoát bằng Alt+F4).
 
 6. DÙNG DỮ LIỆU DEMO
+- CÁCH NHANH: ở màn đăng nhập, chạm tên trạm rồi chạm tên nhân viên ở bảng xanh bên trái.
+  Mật khẩu chung 123456. Tài khoản trạm → mã nhân viên:
+  giacong.demo → 06312, 05679, 00887, 01001 (Tổ trưởng) · wax.demo → 03101, 03102
+  stone.demo → 02468 · ducmay.demo → 04201. "Đổi trạm khác" để sang trạm khác.
 - Bước 1 · Đăng nhập hệ thống: tài khoản worker.demo, mật khẩu 123456
   (chạm ô nhập hoặc icon bàn phím để mở bàn phím ảo; mật khẩu luôn được che).
 - Bước 2 · Đăng nhập nhân viên: chạm bàn phím số để nhập MÃ NHÂN VIÊN
@@ -226,6 +234,11 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
   · Wax setting: OUT không cân, cần quét mã MC giám sát (demo: MC-021 hoặc MC-034).
   · Stone check: IN dùng trọng lượng do MC ghi nhận; OUT cần dữ liệu cân MC.
   · Đúc máy (Demo): có máy M-2201, yêu cầu SETUP trước ON.
+- Đổi trả Đá / Finding: Tác vụ khác → "Khai báo đổi trả". Chọn loại xong ứng dụng tự PAUSE Bag rồi mở form.
+  · Đá: trạm WC-0137 · Stone check, mã 02468. Finding và trang quản lý "Đổi trả": trạm B4, mã 01001 (Tổ trưởng).
+  · Mở nhanh Bag ở ON: Chế độ thử → "Đổi trả Đá / Finding (Kho, KHSX, MC)" → chọn Bag US12-DEMO (MO 1, 5 hoặc 20 sản phẩm).
+  · Thiếu một phần: RUBY-3MM / DCP-08 tổng 5 (tồn 4). Thiếu toàn bộ: CZ-WH-1.5MM / BACK-05.
+  · Cùng bảng đó giả lập Kho không phản hồi, tạo Rework, bổ sung, MC chuyển vật tư.
 - Cân giả lập (cân sản xuất / OUT / MC): trong form cân nhập "Giá trị đặt lên cân (mô phỏng)" → TARE → Đọc cân.
 - Dữ liệu thử được lưu trong trình duyệt (Local Storage) và còn lại khi tải lại
   hoặc khởi động lại trình duyệt, miễn là mở cùng trình duyệt và cùng thư mục.
@@ -269,6 +282,7 @@ Font: Be Vietnam Pro (SIL OFL 1.1, app/assets/OFL-BeVietnamPro.txt).
 (OUT / "start-windows.bat").write_text(WINDOWS.replace("\n", "\r\n"))
 (OUT / "HUONG-DAN.txt").write_text(GUIDE)
 (OUT / "VERSION.txt").write_text(VERSION_TXT)
+shutil.copy2(ROOT / "CHANGELOG.md", OUT / "CHANGELOG.md")
 for f in ("start-linux.sh", "start-macos.command"):
     p = OUT / f
     p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)

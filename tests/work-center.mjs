@@ -290,7 +290,7 @@ assert.deepEqual(
   (await page.locator(".execution-action-bar .btn").allInnerTexts()).map((x) =>
     x.trim(),
   ),
-  ["PAUSE", "OFF"],
+  ["Tạm dừng · PAUSE", "Kết thúc · OFF"],
 );
 // Fast-forward to OFF (OFF form covered by list-batch-off / execution-v6).
 await patch(
@@ -310,7 +310,7 @@ assert.match(await visibleText(), /OUT không yêu cầu cân/);
 const ctx = await page
   .locator(".context-actions [data-action]")
   .evaluateAll((x) => x.map((e) => e.dataset.action));
-assert.ok(ctx.includes("broken-request") && ctx.includes("mc-weigh"), ctx);
+assert.ok(!ctx.includes("broken-request") && ctx.includes("mc-weigh"), ctx);
 await A("handoff");
 await page.locator("#dialog.out-modal[open]").waitFor();
 t = await page.locator("#dialog").innerText();

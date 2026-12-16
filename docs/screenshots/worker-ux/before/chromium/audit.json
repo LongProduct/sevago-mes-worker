@@ -1,0 +1,876 @@
+[
+  {
+    "name": "01-auth",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Bước 1 / 2",
+        "size": "13px"
+      },
+      {
+        "text": "Tài khoản demo: worker.demo · Mật khẩu: 123456",
+        "size": "13px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "account",
+        "w": 490,
+        "h": 26
+      },
+      {
+        "text": "password",
+        "w": 442,
+        "h": 26
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "02-worker-login",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Bước 2 / 2",
+        "size": "13px"
+      },
+      {
+        "text": "Đã xác thực hệ thống",
+        "size": "13px"
+      },
+      {
+        "text": "Mã nhân viên demo: 06312 · 05679 · 00887",
+        "size": "13px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "employee",
+        "w": 524,
+        "h": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "03-bag-list",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Thực thi sản xuất",
+        "size": "11px"
+      },
+      {
+        "text": "XSX · Line 01 · B4",
+        "size": "12px"
+      },
+      {
+        "text": "Seat 08 · M-1233",
+        "size": "12px"
+      },
+      {
+        "text": "06312 · Đổi người",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_481983-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_481983-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 10:40",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482016-Y-W-18 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482000-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 09:38",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482001-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482002-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482003-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482004-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 09:38",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "30",
+        "size": "11px"
+      },
+      {
+        "text": "12",
+        "size": "11px"
+      },
+      {
+        "text": "18",
+        "size": "11px"
+      },
+      {
+        "text": "5 Bag",
+        "size": "11px"
+      },
+      {
+        "text": "42 chiếc",
+        "size": "11px"
+      },
+      {
+        "text": "30 Bag",
+        "size": "11px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "Tìm hoặc quét mã Bag",
+        "w": 222,
+        "h": 40
+      },
+      {
+        "text": "Mở bàn phím ảo",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "Quét mã Bag bằng Scanner",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "MESMô phỏngScannerSẵn sàngCânSẵn sàng",
+        "w": 332.1875,
+        "h": 36
+      },
+      {
+        "text": "Chế độ thử · v3",
+        "w": 91.53125,
+        "h": 36
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "04-execution-on",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "06312 · Đổi người",
+        "size": "12px"
+      },
+      {
+        "text": "Mã MO",
+        "size": "12px"
+      },
+      {
+        "text": "Loại Bag",
+        "size": "12px"
+      },
+      {
+        "text": "Hàm lượng",
+        "size": "12px"
+      },
+      {
+        "text": "Màu nguyên liệu",
+        "size": "12px"
+      },
+      {
+        "text": "Số lượng nhận",
+        "size": "12px"
+      },
+      {
+        "text": "chiếc",
+        "size": "13px"
+      },
+      {
+        "text": "Trọng lượng IN",
+        "size": "12px"
+      },
+      {
+        "text": "Lượng",
+        "size": "13px"
+      },
+      {
+        "text": "Số mã đá",
+        "size": "12px"
+      },
+      {
+        "text": "BOM đá / chiếc",
+        "size": "12px"
+      },
+      {
+        "text": "Kiểu gắn đá",
+        "size": "12px"
+      },
+      {
+        "text": "XSX · Line 01 · WC B4 · Seat 08 · Máy M-1233",
+        "size": "12px"
+      },
+      {
+        "text": "Đang gia công · ON",
+        "size": "12px"
+      },
+      {
+        "text": "Thời gian gia công",
+        "size": "12px"
+      },
+      {
+        "text": "ON từ 09:38",
+        "size": "13px"
+      },
+      {
+        "text": "Tạm dừng",
+        "size": "11px"
+      },
+      {
+        "text": "Pending",
+        "size": "11px"
+      },
+      {
+        "text": "Tiêu chuẩn",
+        "size": "11px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "R_481983-Y-W-16",
+        "w": 135.140625,
+        "h": 32
+      },
+      {
+        "text": "MESMô phỏngScannerSẵn sàngCânSẵn sàng",
+        "w": 332.1875,
+        "h": 32
+      },
+      {
+        "text": "Chế độ thử · v6",
+        "w": 91.53125,
+        "h": 32
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "05-info",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Bông tai · Mauro Cateb · CC BY-SA 4.0 · Không phải ảnh kỹ th",
+        "size": "12px"
+      },
+      {
+        "text": "Tên sản phẩm",
+        "size": "12px"
+      },
+      {
+        "text": "Mã Item",
+        "size": "12px"
+      },
+      {
+        "text": "Mã MO",
+        "size": "12px"
+      },
+      {
+        "text": "Hàm lượng",
+        "size": "12px"
+      },
+      {
+        "text": "Màu nguyên liệu",
+        "size": "12px"
+      },
+      {
+        "text": "Loại Bag",
+        "size": "12px"
+      },
+      {
+        "text": "Mã Bag",
+        "size": "12px"
+      },
+      {
+        "text": "Trạng thái",
+        "size": "12px"
+      },
+      {
+        "text": "Đang gia công · ON",
+        "size": "12px"
+      },
+      {
+        "text": "Nguồn dữ liệu",
+        "size": "12px"
+      },
+      {
+        "text": "Công đoạn",
+        "size": "12px"
+      },
+      {
+        "text": "Xưởng / Line",
+        "size": "12px"
+      },
+      {
+        "text": "Số lượng nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Trọng lượng IN",
+        "size": "12px"
+      }
+    ],
+    "smallTargets": [],
+    "overflow": false
+  },
+  {
+    "name": "06-guide",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Thiên Bụt · Seat 08 · MO-2400321 · 16/12/2026",
+        "size": "13px"
+      }
+    ],
+    "smallTargets": [],
+    "overflow": false
+  },
+  {
+    "name": "07-pause",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Bag 381746438 · Gia công · B4",
+        "size": "13px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Mở form nghiệp vụ",
+        "size": "11px"
+      },
+      {
+        "text": "Cần ghi chú",
+        "size": "11px"
+      }
+    ],
+    "smallTargets": [],
+    "overflow": false
+  },
+  {
+    "name": "08-off-reason",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "1 chiếc",
+        "size": "12px"
+      },
+      {
+        "text": "2 chiếc",
+        "size": "12px"
+      },
+      {
+        "text": "OFF toàn phần: Bag cha chuyển Chờ OUT.",
+        "size": "13px"
+      }
+    ],
+    "smallTargets": [],
+    "overflow": false
+  },
+  {
+    "name": "09-scan",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Xác thực Bag vật lý trước khi tác nghiệp",
+        "size": "13px"
+      },
+      {
+        "text": "Scanner sẵn sàng · Quét mã trên Bag vật lý",
+        "size": "13px"
+      },
+      {
+        "text": "Quét tất cả Bag mẫu (10)",
+        "size": "13px"
+      },
+      {
+        "text": "381746440Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746442Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746443Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746444Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746446Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746447Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746448Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746450Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746451Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "381746452Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chờ nhận",
+        "size": "11px"
+      },
+      {
+        "text": "Quét lại Bag đã IN",
+        "size": "13px"
+      },
+      {
+        "text": "Bag công nhân khác",
+        "size": "13px"
+      },
+      {
+        "text": "Bag sai công đoạn",
+        "size": "13px"
+      },
+      {
+        "text": "Mã không tồn tại",
+        "size": "13px"
+      }
+    ],
+    "smallTargets": [],
+    "overflow": false
+  },
+  {
+    "name": "10-batch-selection",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Thực thi sản xuất",
+        "size": "11px"
+      },
+      {
+        "text": "XSX · Line 01 · B4",
+        "size": "12px"
+      },
+      {
+        "text": "Seat 08 · M-1233",
+        "size": "12px"
+      },
+      {
+        "text": "06312 · Đổi người",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_481983-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đang gia công · ON",
+        "size": "13px"
+      },
+      {
+        "text": "ON 09:38",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_481983-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 10:40",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482016-Y-W-18 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482000-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 09:38",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482001-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482002-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482003-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã phân công · Chờ nhận",
+        "size": "13px"
+      },
+      {
+        "text": "Chưa nhận",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "Gia công · R_482004-Y-W-16 · Synthetic Demo Data",
+        "size": "12px"
+      },
+      {
+        "text": "Đã nhận · Chờ làm",
+        "size": "13px"
+      },
+      {
+        "text": "IN 09:38",
+        "size": "12px"
+      },
+      {
+        "text": "Chưa OUT",
+        "size": "12px"
+      },
+      {
+        "text": "30",
+        "size": "11px"
+      },
+      {
+        "text": "13",
+        "size": "11px"
+      },
+      {
+        "text": "17",
+        "size": "11px"
+      },
+      {
+        "text": "5 Bag",
+        "size": "11px"
+      },
+      {
+        "text": "42 chiếc",
+        "size": "11px"
+      },
+      {
+        "text": "30 Bag",
+        "size": "11px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "Tìm hoặc quét mã Bag",
+        "w": 222,
+        "h": 40
+      },
+      {
+        "text": "Mở bàn phím ảo",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "Quét mã Bag bằng Scanner",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "MESMô phỏngScannerSẵn sàngCânSẵn sàng",
+        "w": 332.1875,
+        "h": 36
+      },
+      {
+        "text": "Chế độ thử · v3",
+        "w": 91.53125,
+        "h": 36
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "11-requests",
+    "mode": "legacy",
+    "smallText": [
+      {
+        "text": "Thực thi sản xuất",
+        "size": "11px"
+      },
+      {
+        "text": "XSX · Line 01 · B4",
+        "size": "12px"
+      },
+      {
+        "text": "Seat 08 · M-1233",
+        "size": "12px"
+      },
+      {
+        "text": "06312 · Đổi người",
+        "size": "12px"
+      }
+    ],
+    "smallTargets": [
+      {
+        "text": "Tìm hoặc quét mã Bag",
+        "w": 222,
+        "h": 40
+      },
+      {
+        "text": "Mở bàn phím ảo",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "Quét mã Bag bằng Scanner",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "text": "MESMô phỏngScannerSẵn sàngCânSẵn sàng",
+        "w": 332.1875,
+        "h": 36
+      },
+      {
+        "text": "Chế độ thử · v3",
+        "w": 91.53125,
+        "h": 36
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "name": "12-notifications",
+    "mode": "legacy",
+    "smallText": [],
+    "smallTargets": [],
+    "overflow": false
+  }
+]
