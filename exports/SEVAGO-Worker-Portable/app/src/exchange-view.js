@@ -15,8 +15,18 @@ Sevago.ExchangeView = (() => {
 
   const facts = (rows, esc) =>
     `<dl class="ex-facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  function bagStatus(c, b) {
+    const list = Ex.tickets(c.s).filter(t => t.type === "stone" && t.bagId === b.id && Ex.canView(c.s,t)).sort((a,b)=>b.at-a.at);
+    const t = list[0];
+    if (!t) return "";
+    const allocated = t.summary.every(r => r.allocated !== null),
+      need = Ex.total(t), amount = t.summary.reduce((n,r)=>n+(r.allocated||0),0),
+      missing = t.summary.reduce((n,r)=>n+(r.missing||0),0);
+    return `<section class="ex-bag-status" aria-label="Yêu cầu đổi trả đá"><div><strong>${c.esc(t.id)}</strong> ${badge(t.status)}<p>Cần ${need} viên · ${allocated ? `Phân bổ ${amount} · Thiếu ${missing}` : "Chưa có kết quả phân bổ"}</p></div>${c.btn("Xem chi tiết", "ex-view", "", `data-id="${c.esc(t.id)}"`)}${list.length>1 ? c.btn(`Lịch sử · ${list.length}`, "ex-bag-history", "") : ""}</section>`;
+  }
   function numberField(c, l, name, label, value, unit, extra = "") {
     const id = `ex-${name}-${l.id}`;
+    if (c.d?.type === "stone") return `<div class="ex-field ${extra}"><label for="${id}">${label}</label><div class="ex-counter"><button type="button" data-action="ex-step" data-line="${l.id}" data-field="${name}" data-delta="-1" aria-label="Giảm ${label}">−</button><input id="${id}" name="ex-value" data-line="${l.id}" data-field="${name}" data-keyboard="integer" data-unit="${unit}" type="number" min="0" step="1" inputmode="none" autocomplete="off" value="${value === "" || value == null ? 0 : value}"><button type="button" data-action="ex-step" data-line="${l.id}" data-field="${name}" data-delta="1" aria-label="Tăng ${label}">+</button></div></div>`;
     return `<div class="ex-field${extra ? " " + extra : ""}"><label for="${id}">${label}</label><input id="${id}" name="ex-value" data-line="${l.id}" data-field="${name}" data-keyboard="integer" data-unit="${unit}" type="number" min="0" step="1" inputmode="none" autocomplete="off" value="${value ?? ""}"></div>`;
   }
   const readField = (label, value, extra = "") =>
@@ -82,7 +92,7 @@ Sevago.ExchangeView = (() => {
     return `<article class="ex-line" data-line="${l.id}"><header><img src="${m.image}" alt=""><div><strong>${esc(m.code)}</strong><small>${esc([m.name, ...sub].filter(Boolean).join(" · "))}</small></div>${readonly ? "" : btn(icon("close"), "ex-remove", "icon", `data-line="${l.id}" aria-label="Xóa ${esc(m.code)} khỏi Sản phẩm #${p.no}"`)}</header>${stamp}${fields}${readonly ? "" : `<div class="ex-line-foot"><div class="ex-messages" role="status">${messages(c, p, l)}</div>${copyButtons(c, p, l)}</div>`}</article>`;
   }
   function copyButtons(c, p, l) {
-    if (!Ex.canCopy(c.b, c.d, l)) return "";
+    if (c.d?.type === "stone" || !Ex.canCopy(c.b, c.d, l)) return "";
     const done = c.copied?.line === l.id ? c.copied.ids.length : 0;
     return `${
       done ? `<span class="ex-copied" role="status">Đã sao chép sang ${done} sản phẩm</span>${c.btn("Hoàn tác", "ex-copy-undo", "ex-copy")}` : ""
@@ -91,9 +101,12 @@ Sevago.ExchangeView = (() => {
   function pieceBadge(c, p) {
     if (!p.lines.length) return '<span class="badge">Chưa khai báo</span>';
     const bad = c.readonly ? [] : p.lines.filter((l) => Ex.check(c.b, c.d, p, l).errors.length);
-    return bad.length
-      ? `<span class="badge ${bad.every(Ex.untouched) ? "warning" : "error"}">Cần bổ sung</span>`
+    if ((c.d?.type || c.groupType) === "finding") return bad.length
+      ? `<span class="badge error">Cần bổ sung</span>`
       : `<span class="badge success">Có khai báo · ${p.lines.length} mã</span>`;
+    return bad.length
+      ? `<span class="badge ${bad.every(Ex.untouched) ? "warning" : "error"}">Có khai báo · ${p.lines.length} mã · ${p.lines.reduce((n,l)=>n+(Ex.need(c.d?.type || "stone",l)||0),0)} viên · Cần bổ sung</span>`
+      : `<span class="badge success">Có khai báo · ${p.lines.length} mã · ${p.lines.reduce((n,l)=>n+(Ex.need(c.d?.type || "stone",l)||0),0)} viên</span>`;
   }
   function groups(c, type, item, pieces, open) {
     const { btn, icon, readonly } = c,
@@ -101,7 +114,7 @@ Sevago.ExchangeView = (() => {
     return `<div class="ex-groups">${pieces
       .map((p) => {
         const on = open.includes(p.no);
-        return `<section class="ex-group" data-no="${p.no}"><h3><button type="button" class="ex-group-head" data-action="ex-toggle" data-no="${p.no}" aria-expanded="${on}"><span>Sản phẩm #${p.no}</span><span data-ex-badge>${pieceBadge(c, p)}</span>${icon("chevron")}</button></h3>${
+        return `<section class="ex-group" data-no="${p.no}"><h3><button type="button" class="ex-group-head" data-action="ex-toggle" data-no="${p.no}" aria-expanded="${on}"><span>Sản phẩm ${type === "stone" ? pad(p.no) : "#" + p.no}</span><span data-ex-badge>${pieceBadge({...c,groupType:type}, p)}</span>${icon("chevron")}</button></h3>${
           on
             ? `<div class="ex-group-body">${p.lines.map((l) => line(c, type, item, p, l)).join("")}${readonly ? "" : btn("+ " + add, "ex-add", "ex-add", `data-no="${p.no}"`)}</div>`
             : ""
@@ -114,8 +127,9 @@ Sevago.ExchangeView = (() => {
       T = Ex.TYPES[type],
       f = type === "finding",
       dash = (v) => (v === null || v === undefined ? "—" : v);
+    const totals = !sent && type === "stone" ? `<p class="ex-live-summary">${c.d.pieces.filter(p => p.lines.length).length}/${c.d.pieces.length} sản phẩm có khai báo · ${rows.length} mã đá · <strong>${rows.reduce((n,r)=>n+r.need,0)} viên cần đổi</strong></p>` : "";
     const head = [T.code, f && "Nhóm", "Số sản phẩm", "Tổng cần đổi", sent && "Đã phân bổ", sent && "Thiếu", sent && "Phiếu báo thiếu"].filter(Boolean);
-    return `<section class="ex-summary"><h3>Tổng hợp theo mã</h3><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
+    return `<section class="ex-summary"><h3>Tổng hợp theo mã</h3>${totals}<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
       rows
         .map(
           (r) =>
@@ -133,6 +147,7 @@ Sevago.ExchangeView = (() => {
   function form(c) {
     const { b, d, esc, workerName } = c,
       mo = Ex.mo(b);
+    if (d.type === "stone") return `<div class="ex ex-stone" data-type="stone"><p class="ex-state-note">Bag đang ${esc(Sevago.Core.labels?.[b.state] || b.state.toUpperCase())}. Chỉ khai báo sản phẩm có phát sinh.</p>${groups(c, d.type, b.item, d.pieces, d.open)}<div data-ex-summary>${summaryTable(c, d.type, Ex.summary(b.item,d), false)}</div><div class="ex-options ex-supply"><span>Công đoạn cần cấp *</span><div>${Ex.cfg().supplyOperations.map(o => `<button type="button" class="sd-chip" data-action="ex-supply" data-value="${esc(o.id)}" aria-pressed="${d.supply===o.id}">${esc(o.name)}</button>`).join("")}</div></div><p class="sub">Sau khi gửi, hệ thống tự phân bổ từ kho. MC cấp đá thực tế theo nghiệp vụ.</p></div>`;
     return `<div class="ex" data-type="${d.type}">${facts(
       [
         ["Bag", b.id],
@@ -291,5 +306,5 @@ Sevago.ExchangeView = (() => {
   }
   const requestCard = (t, esc) =>
     `<button class="request-card" data-action="ex-view" data-id="${t.id}"><span><strong>${t.id} · Đổi trả ${Ex.TYPES[t.type].label}</strong><small>Bag ${esc(t.bagId)} · ${date(t.at)}</small></span>${badge(t.status)}</button>`;
-  return { form, footNote, copySheet, picker, pickerRows, messages, pieceBadge, summaryTable, detail, manage, rows, chips, pager, requestCard, date, badge };
+  return { bagStatus, form, footNote, copySheet, picker, pickerRows, messages, pieceBadge, summaryTable, detail, manage, rows, chips, pager, requestCard, date, badge };
 })();

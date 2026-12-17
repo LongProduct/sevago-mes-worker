@@ -1081,6 +1081,11 @@ Sevago.Mock = (() => {
     // Stone check (WC-0137): IN uses the weight recorded by MC.
     "WC-0137": {
       name: "Stone check",
+      // Presentation only: business permission and PAUSE rules remain in US-12.
+      executionQuickActions: [{
+        id: "stone-exchange", task: "broken-request", type: "stone",
+        label: "Khai báo đổi trả đá", icon: "gem", states: ["on", "pause"],
+      }],
       weightPrecision: 4,
       weightUnit: null,
       machineId: null,

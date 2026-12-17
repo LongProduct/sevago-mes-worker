@@ -1,3 +1,5 @@
+> **Cập nhật Đá 17/12:** Stone Check có nút đổi trả trực tiếp dưới Timer; form theo sản phẩm, số đếm touch và tổng hợp tự động. Sau gửi về Bag, theo dõi SER. [Phạm vi, kiểm thử và điểm BA/CTO cần xác nhận](docs/STONE_DECLARATION_UPDATE.md).
+
 > **Portable v1.8 — ảnh sản phẩm Demo local:** Wax mặc định có ảnh sáp; B4 có nhẫn, mặt dây, bông tai và vòng tay. Ảnh vuông/ngang/dọc, nhiều ảnh, ca thiếu/lỗi; dùng offline và không ghi đè ảnh MES. [Ca kiểm thử và nguồn ảnh](docs/DEMO_PRODUCT_PHOTOS.md).
 
 > Layout ảnh kế thừa **v1.7**: ảnh sản phẩm tự giãn theo phần trống của Bag Detail; thiếu ảnh giữ placeholder gọn. Có fullscreen gallery và zoom/pinch; dữ liệu MES / Timer giữ nguyên. [Chi tiết và kiểm thử](docs/ADAPTIVE_PRODUCT_IMAGE.md).

@@ -2428,6 +2428,7 @@
   // Own Bag that is ON: PAUSE is saved first and the form opens only after it
   // succeeds. A leader declaring for a team Bag never changes that Bag.
   async function startExchange(b, type) {
+    if (!demoMode()) throw Error("Chưa kết nối API đổi trả MES. Chỉ có adapter Demo; không ghi giao dịch giả trong Production Mode.");
     Ex.assertDeclare(state, b, type);
     if (b.ownerId === worker().id && ["on", "pause"].includes(b.state)) {
       const option = Sevago.Pause.option(state, b, "broken-request"),
@@ -2472,7 +2473,7 @@
     exchangeDraft(b, type);
     save();
     showDialog(
-      `${Ex.TYPES[type].title} · Bag ${esc(b.id)}`,
+      type === "stone" ? "Khai báo đổi trả đá" : `${Ex.TYPES[type].title} · Bag ${esc(b.id)}`,
       "",
       cancel() +
         '<p class="ex-foot-note" data-ex-note role="status"></p>' +
@@ -2483,6 +2484,10 @@
     );
     dialog.classList.add("fullscreen-form", "ex-dialog");
     dialog.dataset.drawer = "exchange";
+    if (type === "stone") {
+      dialog.classList.add("ex-stone-dialog");
+      dialog.querySelector(".dialog-head").insertAdjacentHTML("beforeend", `<p class="ex-header-context">Bag ${esc(b.id)} · ${esc(b.mo)} · ${esc(Ex.opName(b.wc))} · ${Ex.mo(b).qty} sản phẩm</p>`);
+    }
     exForm = { bagId: b.id, type };
     renderExchangeForm();
   }
@@ -2531,7 +2536,7 @@
     save();
     const { p, l } = Ex.findLine(c.d, line);
     const need = dialog.querySelector(`#ex-need-${line}`);
-    if (need && need !== el) need.value = Ex.need("stone", l) || "";
+    if (need && need !== el) need.value = Ex.need("stone", l) ?? 0;
     // Lines of one code share the BOM limit: refresh the whole product.
     for (const x of p.lines)
       dialog.querySelector(`.ex-line[data-line="${x.id}"] .ex-messages`).innerHTML =
@@ -2549,6 +2554,7 @@
     syncExchangeSubmit(c);
   }
   async function submitExchange() {
+    if (!demoMode()) throw Error("Chưa kết nối API đổi trả MES. Không thể gửi bằng adapter Demo trong Production Mode.");
     const { b, d } = exchangeFormCtx(),
       key = Ex.draftKey(state, b, d.type),
       own = b.ownerId === worker().id,
@@ -2579,7 +2585,9 @@
       return;
     }
     toast(`Đã gửi phiếu ${ticket.id}.`);
-    openExchangeDetail(ticket.id);
+    if (ticket.type === "stone") {
+      view = "work"; selectedId = b.id; render();
+    } else openExchangeDetail(ticket.id);
   }
   function openExchangeDetail(id) {
     const t = exchangeTicket(id);
@@ -2626,12 +2634,16 @@
       if (exDetail && ids.includes(exDetail.id)) renderExchangeDetail();
     } else if (view === "requests") render();
     if (view === "exchange") refreshExchangePage();
+    if (!dialog.open && view === "work") {
+      const slot = document.querySelector("[data-ex-bag-status]");
+      if (slot) slot.innerHTML = ExView.bagStatus(exchangeCtx(), bag());
+    }
   }
   // Stands in for the IOOO worker: calls the allocation API for sent tickets,
   // retries by schedule and continues after a reload. No user action needed.
   const exCalls = new Map();
   function exchangeTick() {
-    if (busy || batchBusy || mcBusy) return;
+    if (!demoMode() || busy || batchBusy || mcBusy) return;
     const now = Date.now(),
       changed = [];
     for (const t of ExService.due(state, now))
@@ -2706,6 +2718,7 @@
     );
   }
   async function exchangeAction(a, el) {
+    if (a.startsWith("ex-demo") && !demoMode()) throw Error("Công cụ mô phỏng chỉ có trong Demo Mode.");
     const v = el?.dataset || {};
     switch (a) {
       case "ex-start":
@@ -2783,6 +2796,18 @@
         } else renderExchangeDetail();
         break;
       }
+      case "ex-bag-history": {
+        const b = bag();
+        const tickets = Ex.tickets(state).filter(t => t.type === "stone" && t.bagId === b.id && Ex.canView(state,t)).sort((a,b)=>b.at-a.at);
+        showDrawer("Đổi trả đá · Bag " + esc(b.id), tickets.map(t => ExView.requestCard(exchangeCtx(),t)).join(""), btn("Đóng", "close"), "", b.id, "exchange-history");
+        break;
+      }
+      case "ex-step": {
+        const input = dialog.querySelector(`#ex-${CSS.escape(v.field)}-${CSS.escape(v.line)}`);
+        input.value = Math.max(0, (Number(input.value) || 0) + Number(v.delta));
+        exchangeInput(input);
+        break;
+      }
       case "ex-supply":
       case "ex-pick":
       case "ex-remove": {
@@ -2808,6 +2833,7 @@
         dialog.querySelector(".ex-picker")?.remove();
         break;
       case "ex-copy": {
+        if (exchangeFormCtx().d.type === "stone") throw Error("Khai báo hàng loạt chưa áp dụng cho Đá.");
         const c = exchangeFormCtx(),
           { p, l } = Ex.findLine(c.d, v.line);
         Keyboard.close();
@@ -3639,6 +3665,13 @@
         return;
       }
       switch (a) {
+        case "execution-quick": {
+          const quick = Sevago.BusinessActions.quick(state, b).find(x => x.id === el.dataset.id);
+          if (!quick) throw Error("Tác vụ không được phép ở trạng thái / quyền hiện tại.");
+          if (quick.task === "broken-request") await startExchange(b, quick.type);
+          else await action("more-task", { dataset: { id: quick.task } });
+          break;
+        }
         case "more":
           showDrawer(
             "Tác vụ khác",

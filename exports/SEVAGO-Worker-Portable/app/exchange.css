@@ -114,3 +114,26 @@
 .ex-pager:empty { display: none; }
 .ex-pager:not(:empty) { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: var(--worker-caption, 14px); }
 :root[data-worker-display] .ex-pager .btn { min-height: 44px; height: 44px; }
+
+/* Stone worker declaration: one fullscreen surface; no warehouse controls. */
+#dialog.ex-stone-dialog .dialog-head { flex-wrap:wrap; gap:4px 12px; flex-shrink:0; }
+#dialog.ex-stone-dialog .ex-header-context { flex:0 0 100%; margin:0; font-size:16px; color:var(--muted); overflow-wrap:anywhere; }
+.ex-stone .ex-state-note { margin:0; font-size:16px; }
+:root[data-worker-display] #dialog .ex-stone .ex-field label { font-size:16px; }
+.ex-stone .ex-fields { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:12px; }
+.ex-stone .ex-counter { display:grid; grid-template-columns:44px minmax(48px,1fr) 44px; gap:6px; }
+.ex-stone .ex-counter button { width:44px; height:48px; border:1px solid var(--border-strong); border-radius:8px; color:var(--primary); background:var(--surface); font-size:24px; }
+.ex-stone .ex-counter button:active { background:var(--primary-light); }
+.ex-stone .ex-counter input { height:48px; font-size:24px; }
+.ex-stone .ex-group-head { min-height:56px; }
+.ex-stone .ex-live-summary { font-size:16px; margin:8px 0; }
+.exec-v6 .ex-bag-status { display:flex; align-items:center; gap:8px; padding:4px 0; min-width:0; font-size:14px; }
+.exec-v6 .ex-bag-status > div { flex:1; min-width:0; }
+.exec-v6 .ex-bag-status p { margin:2px 0 0; font-size:14px; }
+.exec-v6 .ex-bag-status .btn { min-height:44px; height:44px; padding:0 10px; font-size:14px; flex-shrink:0; }
+.exec-v6 [data-ex-bag-status] { flex-shrink:0; }
+@media(max-width:650px) { .ex-stone .ex-fields { grid-template-columns:1fr; } .exec-v6 .ex-bag-status { flex-wrap:wrap; } }
+#dialog.fullscreen-form.ex-stone-dialog .dialog-head { display:grid; grid-template-columns:minmax(0,1fr) 44px; height:auto; min-height:84px; padding:6px 12px; gap:2px 12px; }
+#dialog.ex-stone-dialog .dialog-head h2 { grid-column:1; grid-row:1; }
+#dialog.ex-stone-dialog .dialog-head > .btn { grid-column:2; grid-row:1; }
+#dialog.ex-stone-dialog .ex-header-context { grid-column:1 / -1; grid-row:2; }

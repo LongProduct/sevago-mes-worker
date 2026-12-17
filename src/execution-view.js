@@ -231,7 +231,17 @@ Sevago.Execution = (() => {
         `<div class="execution-more-menu">${rows.join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
     if (blocked) return head(blocked);
     if (["on", "pause"].includes(b.state)) {
-      const tasks = Sevago.Pause.options(state, b).filter((o) => o.form);
+      const promoted = Sevago.BusinessActions.quick(state, b);
+      const tasks = Sevago.Pause.options(state, b).filter(o => o.form).flatMap(o => {
+        const moved = promoted.filter(a => a.task === o.id);
+        if (!moved.length) return [o];
+        // Promoting Stone must not hide Finding for a leader who may declare both.
+        if (o.form === "broken-request") return Sevago.Exchange.types(state, b)
+          .filter(type => !moved.some(a => a.type === type))
+          .map(type => ({ ...o, action: "ex-start", type,
+            label: "Khai báo đổi trả " + Sevago.Exchange.TYPES[type].label }));
+        return [];
+      });
       return (
         head(
           b.state === "on"
@@ -242,9 +252,9 @@ Sevago.Execution = (() => {
           tasks.map((o) =>
             btn(
               icon(o.icon) + esc(o.label),
-              "more-task",
+              o.action || "more-task",
               "",
-              `data-id="${esc(o.id)}"`,
+              `data-id="${esc(o.id)}"${o.type ? ` data-type="${esc(o.type)}"` : ""}`,
             ),
           ),
         )
@@ -335,6 +345,11 @@ Sevago.Execution = (() => {
       : "";
   }
   // Right column: one timer per state; secondary times appear once in the strip.
+  function panelQuickActions(c) {
+    if (c.readOnly) return "";
+    const actions = Sevago.BusinessActions.quick(c.state, c.b);
+    return actions.length ? `<div class="execution-panel-actions">${actions.map(a => c.btn(c.icon(a.icon) + c.esc(a.label), "execution-quick", "execution-panel-action", `data-id="${c.esc(a.id)}"`)).join("")}</div>` : "";
+  }
   function statePanel(c, m) {
     const { b, esc, icon, op, time, state } = c,
       standard = Number(op.standardMs || b.standardMs),
@@ -605,7 +620,7 @@ Sevago.Execution = (() => {
           (f.unit ? " " + esc(f.unit) : ""),
       ),
     ].filter(Boolean);
-    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"')}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${weighFirst ? "first" : actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
+    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"')}</div>${statePanel(c, m)}${panelQuickActions(c)}<div data-ex-bag-status>${Sevago.ExchangeView.bagStatus({s:state,esc,btn},b)}</div></div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${weighFirst ? "first" : actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
       .map(([t, a, attrs = ""], i) => {
         const intent = weighFirst && i !== lead ? "" : intentOf(c, a);
         return btn(

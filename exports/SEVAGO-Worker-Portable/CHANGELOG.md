@@ -2,6 +2,14 @@
 
 Ghi từ v1.11. Thay đổi của các bản trước nằm trong `docs/`.
 
+## v1.11 · cập nhật 17/12/2026 — Stone worker declaration
+
+- Stone Check: Quick Action đổi trả đá theo cấu hình/quyền, dưới Timer; lưu PAUSE rồi mở form.
+- Form Đá fullscreen: sản phẩm thu gọn, bộ đếm +/- và Numeric Keypad, tổng hợp realtime. Bỏ entry phân bổ nhanh/sao chép hàng loạt.
+- Gửi xong về Bag, theo dõi SER/phân bổ/thiếu; tách phân bổ kho khỏi MC giao thực tế.
+- Nháp Worker/Bag/MO; giữ trạng thái và Timer khi hủy hoặc đổi người. Case Ruby5 + Sapphire1, MO5.
+- Hồi quy Đá/Finding, quyền/Stamp/BOM, idempotency/retry và offline Portable. Chi tiết: `docs/STONE_DECLARATION_UPDATE.md`.
+
 ## v1.11 · 16/12/2026
 
 **Thêm (US-12.1 / 12.2 / 12.3)**

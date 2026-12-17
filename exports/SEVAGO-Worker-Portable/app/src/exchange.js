@@ -89,7 +89,7 @@ Sevago.Exchange = (() => {
   }
 
   /* ---------- Draft ---------- */
-  const draftKey = (s, b, type) => `${worker(s).id}:${b.id}:${type}`;
+  const draftKey = (s, b, type) => `${worker(s).id}:${b.id}:${b.mo}:${type}`;
   let seq = 0;
   const uid = () =>
     Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
@@ -98,10 +98,11 @@ Sevago.Exchange = (() => {
       id: "EX-" + uid(),
       type,
       bagId: b.id,
+      mo: b.mo,
       workerId: worker(s).id,
       supply: type === "finding" ? cfg().findingSupplyDefault : b.wc,
       pieces: Array.from({ length: mo(b).qty }, (_, i) => ({ no: i + 1, lines: [] })),
-      open: [1],
+      open: type === "stone" ? [] : [1],
     };
   }
   const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -126,7 +127,7 @@ Sevago.Exchange = (() => {
     p.lines.push(
       d.type === "finding"
         ? { id: uid(), code, length: "", qty: null }
-        : { id: uid(), code, stamp: "", loose: null, other: null, chisel: null, dropped: null, need: null },
+        : { id: uid(), code, stamp: "", loose: 0, other: 0, chisel: 0, dropped: 0, need: null },
     );
   }
   const findLine = (d, id) => {
@@ -229,11 +230,12 @@ Sevago.Exchange = (() => {
   }
   const untouched = (l) =>
     ["stamp", "length", "qty", "need", "loose", ...DEFECTS.map(([k]) => k)].every(
-      (k) => l[k] === undefined || l[k] === null || l[k] === "",
+      (k) => l[k] === undefined || l[k] === null || l[k] === "" || l[k] === 0,
     );
   const lineCount = (d) => d.pieces.reduce((a, p) => a + p.lines.length, 0);
   function validate(s, b, d) {
     const errors = [];
+    if (d.mo && d.mo !== b.mo) errors.push("MO đã thay đổi. Mở lại khai báo theo MO hiện tại.");
     if (d.pieces.length !== mo(b)?.qty)
       errors.push("Số sản phẩm không khớp số lượng MO.");
     if (!cfg().supplyOperations.some((o) => o.id === d.supply))

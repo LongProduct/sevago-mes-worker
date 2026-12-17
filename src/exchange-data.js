@@ -58,6 +58,8 @@ Sevago.ExchangeData = (() => {
   };
   const items = {};
   for (const m of Object.values(mos)) items[m.item] = { stone: stoneBom, finding: findingBom };
+  // Requested five-product scenario; leave other demo BOMs unchanged.
+  items[mos["MO-123"].item].stone = stoneBom.map(x => x.code === "SAPP-2MM" ? { ...x, perPiece: 4 } : x);
   const config = {
     source: "demo-config",
     // Bag states in which a declaration may start. ON is paused by the flow.

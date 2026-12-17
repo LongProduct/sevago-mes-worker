@@ -114,7 +114,13 @@ const menu = async () => {
   await D.locator(".execution-more-menu").waitFor();
   return D.locator(".execution-more-menu .btn").allInnerTexts();
 };
-const declare = () => tap("more-task", '[data-id="broken-request"]');
+const declare = async () => {
+  const quick = page.locator('[data-action="execution-quick"][data-id="stone-exchange"]');
+  if (await quick.count()) {
+    if (await D.getAttribute("open") !== null) await closeHead();
+    await quick.click();
+  } else await tap("more-task", '[data-id="broken-request"]');
+};
 const form = D.locator('form[data-form="exchange"]');
 const submit = D.locator(".dialog-foot [type=submit]");
 const group = (no) => D.locator(`.ex-group[data-no="${no}"]`);
@@ -128,7 +134,7 @@ async function add(no, code) {
 }
 // Through the shared numeric keypad, as on the touchscreen.
 async function type(line, field, value) {
-  await line.locator(`[data-field="${field}"]`).first().click();
+  await line.locator(`input[data-field="${field}"]`).first().click();
   await page.locator("#virtual-keyboard [data-key=clear]").click();
   for (const n of String(value)) await page.locator(`#virtual-keyboard [data-key="${n}"]`).click();
   await page.locator("#virtual-keyboard [data-key=ok]").click();
@@ -152,6 +158,12 @@ const status = async (id, want) => {
   assert.equal((await ticket(id))?.status, want, id);
 };
 const sent = async () => {
+  await page.locator('form[data-form="exchange"]').waitFor({state:'hidden'});
+  if (!(await D.isVisible())) {
+    const t = (await S()).exchange.tickets.at(-1);
+    assert.equal(await page.locator('.exec-v6').count(),1,"stone submit returns to Bag");
+    await page.locator(`.ex-bag-status [data-action=ex-view][data-id="${t.id}"]`).click();
+  }
   await D.locator("[data-ticket]").waitFor();
   return D.locator("[data-ticket]").getAttribute("data-ticket");
 };
@@ -169,7 +181,9 @@ await enter("WC-0137", "02468");
 assert.equal(await page.locator("[data-action=ex-manage]").count(), 0, "worker: no leader page");
 await open("US12-DEMO-01", "on");
 let before = await bag("US12-DEMO-01");
-assert.ok((await menu()).includes("Khai báo đổi trả"));
+assert.ok(!(await menu()).includes("Khai báo đổi trả"), "promoted task is not duplicated in More");
+await closeHead();
+assert.equal(await page.locator('[data-action="execution-quick"]').innerText(), "Khai báo đổi trả đá");
 assert.equal((await bag("US12-DEMO-01")).state, "on", "opening the drawer does not PAUSE");
 // PAUSE refused by MES: still ON, no form, Timer untouched; then it succeeds.
 await page.evaluate(() => Sevago.Services.api.failNext());
@@ -205,7 +219,7 @@ assert.equal(await l.locator("[data-field=stamp]").count(), 0);
 await type(l, "other", 1);
 await type(l, "dropped", 1);
 await type(l, "loose", 2);
-assert.equal(await l.locator("[data-field=need]").inputValue(), "2");
+assert.equal(await l.locator("input[data-field=need]").inputValue(), "2");
 assert.ok(await submit.isEnabled());
 await type(l, "chisel", 1);
 assert.match(await l.locator(".ex-error").innerText(), /vượt BOM 2/);
@@ -241,7 +255,7 @@ assert.equal(await group(2).locator(".ex-line").count(), 1, "removed without con
 await D.locator(".dialog-foot [data-action=close]").click();
 assert.equal((await bag("US12-DEMO-01")).state, "pause");
 assert.equal((await S()).exchange.tickets.filter((t) => t.status === "processing").length, 0);
-assert.deepEqual(Object.keys((await S()).exchangeDrafts), ["02468:US12-DEMO-01:stone"]);
+assert.deepEqual(Object.keys((await S()).exchangeDrafts), ["02468:US12-DEMO-01:MO-123:stone"]);
 await tap("pause-actions");
 await page.locator('[data-action=choice][data-value="broken-request"]').click();
 await page.locator("#confirm-pause").click();
@@ -278,7 +292,7 @@ await closeHead();
 b = await bag("US12-DEMO-01");
 assert.equal(b.state, "pause", "sending never resumes the Bag");
 assert.equal(b.pauseSession.tasks[0].status, "completed");
-assert.equal((await S()).exchangeDrafts["02468:US12-DEMO-01:stone"], undefined);
+assert.equal((await S()).exchangeDrafts["02468:US12-DEMO-01:MO-123:stone"], undefined);
 // Yêu cầu của tôi: own tickets only, view only.
 await page.locator("[data-action=back]").first().click();
 await tap("requests");

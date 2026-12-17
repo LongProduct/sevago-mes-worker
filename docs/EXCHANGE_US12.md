@@ -2,7 +2,19 @@
 
 Ngày triển khai: 16/12/2026. Nguồn: `SEVAGO_US12_Implementation.md`, US-12.1 (VER2), US-12.2, US-12.3. Thay form "Khai báo đổi bể đá" của V6. Kho, KHSX, MC và IOOO đều là **mô phỏng trong trình duyệt**, chưa có API thật.
 
-## Luồng
+## Cập nhật Stone US-12.2 · 17/12/2026
+
+Xem [báo cáo cập nhật và kiểm thử](STONE_DECLARATION_UPDATE.md). Phần mô tả dưới đây là lịch sử bản 16/12; riêng Đá đã thay đổi:
+
+- Entry Stone Check trực tiếp dưới Timer; PAUSE được lưu trước khi mở form.
+- Form Đá fullscreen, header Bag/MO/công đoạn/số sản phẩm; mặc định các sản phẩm thu gọn. Có tăng/giảm và Numeric Keypad; số đếm ban đầu bằng 0.
+- Không có Phân bổ nhanh hoặc Sao chép hàng loạt trong form Đá. Logic cũ còn giữ trong source để tương thích, không cung cấp entry cho công nhân.
+- Sau gửi Đá, trở về Bag; tóm tắt SER cập nhật tự động, mở lại phiếu chỉ đọc.
+- Nháp mới tách theo Worker/Bag/MO/loại. Nháp cũ không có MO được giữ trong storage, không tự ghép vào một MO khi không xác định được nguồn.
+- SAPP-2MM của MO-123 dùng BOM **4 viên/chiếc**; các MO khác giữ dữ liệu cũ.
+- Không gọi adapter phân bổ hoặc gửi phiếu giả trong Production Mode khi chưa có API thật.
+
+## Luồng (lịch sử 16/12)
 
 ON → Tác vụ khác → **Khai báo đổi trả** → chọn Đá / Finding → hệ thống PAUSE → form theo sản phẩm → Gửi phiếu → phân bổ tự động → đủ: *Chờ cấp*; thiếu: *Thiếu nguyên liệu* kèm phiếu báo thiếu.
 

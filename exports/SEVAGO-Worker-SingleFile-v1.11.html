@@ -5852,7 +5852,27 @@ body[data-motion="off"] .chevron-step .chevron-inner {
 /* ===================== Semantic execution action bar ===================== */
 .exec-v6 .execution-action-bar {
   gap: 12px;
+  background: transparent;
 }
+.exec-v6 .execution-panel-actions {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+}
+.exec-v6 .execution-panel-action {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  color: var(--primary, #07554b);
+  background: transparent;
+  border: 1px solid var(--primary, #07554b);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 8px;
+}
+.exec-v6 .execution-panel-action svg { width: 22px; height: 22px; flex-shrink: 0; }
+.exec-v6 .execution-panel-action:active { background: var(--primary-light, #dcece6); }
 .exec-v6 .execution-action-bar[data-layout="split"] {
   grid-template-columns: 1fr 1fr;
 }
@@ -9103,6 +9123,29 @@ body[data-motion="off"] .scan-art i {
 .ex-pager:not(:empty) { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: var(--worker-caption, 14px); }
 :root[data-worker-display] .ex-pager .btn { min-height: 44px; height: 44px; }
 
+/* Stone worker declaration: one fullscreen surface; no warehouse controls. */
+#dialog.ex-stone-dialog .dialog-head { flex-wrap:wrap; gap:4px 12px; flex-shrink:0; }
+#dialog.ex-stone-dialog .ex-header-context { flex:0 0 100%; margin:0; font-size:16px; color:var(--muted); overflow-wrap:anywhere; }
+.ex-stone .ex-state-note { margin:0; font-size:16px; }
+:root[data-worker-display] #dialog .ex-stone .ex-field label { font-size:16px; }
+.ex-stone .ex-fields { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:12px; }
+.ex-stone .ex-counter { display:grid; grid-template-columns:44px minmax(48px,1fr) 44px; gap:6px; }
+.ex-stone .ex-counter button { width:44px; height:48px; border:1px solid var(--border-strong); border-radius:8px; color:var(--primary); background:var(--surface); font-size:24px; }
+.ex-stone .ex-counter button:active { background:var(--primary-light); }
+.ex-stone .ex-counter input { height:48px; font-size:24px; }
+.ex-stone .ex-group-head { min-height:56px; }
+.ex-stone .ex-live-summary { font-size:16px; margin:8px 0; }
+.exec-v6 .ex-bag-status { display:flex; align-items:center; gap:8px; padding:4px 0; min-width:0; font-size:14px; }
+.exec-v6 .ex-bag-status > div { flex:1; min-width:0; }
+.exec-v6 .ex-bag-status p { margin:2px 0 0; font-size:14px; }
+.exec-v6 .ex-bag-status .btn { min-height:44px; height:44px; padding:0 10px; font-size:14px; flex-shrink:0; }
+.exec-v6 [data-ex-bag-status] { flex-shrink:0; }
+@media(max-width:650px) { .ex-stone .ex-fields { grid-template-columns:1fr; } .exec-v6 .ex-bag-status { flex-wrap:wrap; } }
+#dialog.fullscreen-form.ex-stone-dialog .dialog-head { display:grid; grid-template-columns:minmax(0,1fr) 44px; height:auto; min-height:84px; padding:6px 12px; gap:2px 12px; }
+#dialog.ex-stone-dialog .dialog-head h2 { grid-column:1; grid-row:1; }
+#dialog.ex-stone-dialog .dialog-head > .btn { grid-column:2; grid-row:1; }
+#dialog.ex-stone-dialog .ex-header-context { grid-column:1 / -1; grid-row:2; }
+
 </style>
     <style>
 /* Motion shared by the whole app. Only opacity / scale / translate, ≤ 220ms, so
@@ -9182,7 +9225,7 @@ body[data-motion="off"] :is(.btn, .task-action, .pause-option) {
 }
 
 </style>
-    <meta name="sevago-build" content="v1.11 · 2026-12-16 · 47bcb9f + local changes" />
+    <meta name="sevago-build" content="v1.11 · 2026-12-17 · 0eef4bc + local changes" />
   </head>
   <body>
     <div id="app" class="mes"></div>
@@ -10272,6 +10315,11 @@ Sevago.Mock = (() => {
     // Stone check (WC-0137): IN uses the weight recorded by MC.
     "WC-0137": {
       name: "Stone check",
+      // Presentation only: business permission and PAUSE rules remain in US-12.
+      executionQuickActions: [{
+        id: "stone-exchange", task: "broken-request", type: "stone",
+        label: "Khai báo đổi trả đá", icon: "gem", states: ["on", "pause"],
+      }],
       weightPrecision: 4,
       weightUnit: null,
       machineId: null,
@@ -13477,7 +13525,21 @@ Sevago.BusinessActions = (() => {
     const r = check(s, b, id);
     if (!r.ok) throw Error(r.reason);
   }
-  return { catalog, check, resolve, assert };
+  // Work Center presentation config promotes existing tasks; never grants a
+  // permission or changes their allowed states. Supports future task forms too.
+  function quick(s, b) {
+    if (!b) return [];
+    try { Sevago.Core.assertBag(s, b, "execute"); } catch { return []; }
+    const options = Sevago.Pause.options(s, b);
+    return (Sevago.Core.operation(s, b).executionQuickActions || []).filter((a) => {
+      if (!a.states?.includes(b.state) || !options.some(o => o.id === a.task)) return false;
+      if (a.task === "broken-request") {
+        try { Sevago.Exchange.assertDeclare(s, b, a.type); } catch { return false; }
+      }
+      return true;
+    });
+  }
+  return { catalog, check, resolve, assert, quick };
 })();
 
 </script>
@@ -13542,6 +13604,8 @@ Sevago.ExchangeData = (() => {
   };
   const items = {};
   for (const m of Object.values(mos)) items[m.item] = { stone: stoneBom, finding: findingBom };
+  // Requested five-product scenario; leave other demo BOMs unchanged.
+  items[mos["MO-123"].item].stone = stoneBom.map(x => x.code === "SAPP-2MM" ? { ...x, perPiece: 4 } : x);
   const config = {
     source: "demo-config",
     // Bag states in which a declaration may start. ON is paused by the flow.
@@ -13718,7 +13782,7 @@ Sevago.Exchange = (() => {
   }
 
   /* ---------- Draft ---------- */
-  const draftKey = (s, b, type) => `${worker(s).id}:${b.id}:${type}`;
+  const draftKey = (s, b, type) => `${worker(s).id}:${b.id}:${b.mo}:${type}`;
   let seq = 0;
   const uid = () =>
     Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
@@ -13727,10 +13791,11 @@ Sevago.Exchange = (() => {
       id: "EX-" + uid(),
       type,
       bagId: b.id,
+      mo: b.mo,
       workerId: worker(s).id,
       supply: type === "finding" ? cfg().findingSupplyDefault : b.wc,
       pieces: Array.from({ length: mo(b).qty }, (_, i) => ({ no: i + 1, lines: [] })),
-      open: [1],
+      open: type === "stone" ? [] : [1],
     };
   }
   const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -13755,7 +13820,7 @@ Sevago.Exchange = (() => {
     p.lines.push(
       d.type === "finding"
         ? { id: uid(), code, length: "", qty: null }
-        : { id: uid(), code, stamp: "", loose: null, other: null, chisel: null, dropped: null, need: null },
+        : { id: uid(), code, stamp: "", loose: 0, other: 0, chisel: 0, dropped: 0, need: null },
     );
   }
   const findLine = (d, id) => {
@@ -13858,11 +13923,12 @@ Sevago.Exchange = (() => {
   }
   const untouched = (l) =>
     ["stamp", "length", "qty", "need", "loose", ...DEFECTS.map(([k]) => k)].every(
-      (k) => l[k] === undefined || l[k] === null || l[k] === "",
+      (k) => l[k] === undefined || l[k] === null || l[k] === "" || l[k] === 0,
     );
   const lineCount = (d) => d.pieces.reduce((a, p) => a + p.lines.length, 0);
   function validate(s, b, d) {
     const errors = [];
+    if (d.mo && d.mo !== b.mo) errors.push("MO đã thay đổi. Mở lại khai báo theo MO hiện tại.");
     if (d.pieces.length !== mo(b)?.qty)
       errors.push("Số sản phẩm không khớp số lượng MO.");
     if (!cfg().supplyOperations.some((o) => o.id === d.supply))
@@ -14028,6 +14094,9 @@ Sevago.ExchangeService = (() => {
       supply: d.supply,
       workerId: w.id,
       workerName: w.name,
+      context: { workerId: w.id, bagId: b.id, mo: b.mo, item: b.item,
+        workspace: { ...Sevago.Core.station(s) }, operation: b.wc,
+        bagQty: b.receivedQty ?? b.qty },
       at,
       status: "",
       allocationResult: null, // "allocated" | "partial"
@@ -14072,7 +14141,7 @@ Sevago.ExchangeService = (() => {
     // Kafka → Kho: one shortage slip per missing code of this ticket.
     for (const r of short) {
       if (t.slips.some((x) => x.code === r.code)) continue;
-      const slip = { id: nextId(s, "RWK", at), code: r.code, missing: r.missing, unit: r.unit, pieces: r.pieces, status: "Chờ xử lý", reworkId: null };
+      const slip = { originalTicketId: t.id, id: nextId(s, "RWK", at), code: r.code, missing: r.missing, unit: r.unit, pieces: r.pieces, status: "Chờ xử lý", reworkId: null };
       t.slips.push(slip);
       r.slipId = slip.id;
       log(t, at, AUTO.kho, `Tạo phiếu báo thiếu ${slip.id} · ${r.code} · thiếu ${r.missing} ${r.unit}, gửi KHSX`);
@@ -14202,8 +14271,18 @@ Sevago.ExchangeView = (() => {
 
   const facts = (rows, esc) =>
     `<dl class="ex-facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  function bagStatus(c, b) {
+    const list = Ex.tickets(c.s).filter(t => t.type === "stone" && t.bagId === b.id && Ex.canView(c.s,t)).sort((a,b)=>b.at-a.at);
+    const t = list[0];
+    if (!t) return "";
+    const allocated = t.summary.every(r => r.allocated !== null),
+      need = Ex.total(t), amount = t.summary.reduce((n,r)=>n+(r.allocated||0),0),
+      missing = t.summary.reduce((n,r)=>n+(r.missing||0),0);
+    return `<section class="ex-bag-status" aria-label="Yêu cầu đổi trả đá"><div><strong>${c.esc(t.id)}</strong> ${badge(t.status)}<p>Cần ${need} viên · ${allocated ? `Phân bổ ${amount} · Thiếu ${missing}` : "Chưa có kết quả phân bổ"}</p></div>${c.btn("Xem chi tiết", "ex-view", "", `data-id="${c.esc(t.id)}"`)}${list.length>1 ? c.btn(`Lịch sử · ${list.length}`, "ex-bag-history", "") : ""}</section>`;
+  }
   function numberField(c, l, name, label, value, unit, extra = "") {
     const id = `ex-${name}-${l.id}`;
+    if (c.d?.type === "stone") return `<div class="ex-field ${extra}"><label for="${id}">${label}</label><div class="ex-counter"><button type="button" data-action="ex-step" data-line="${l.id}" data-field="${name}" data-delta="-1" aria-label="Giảm ${label}">−</button><input id="${id}" name="ex-value" data-line="${l.id}" data-field="${name}" data-keyboard="integer" data-unit="${unit}" type="number" min="0" step="1" inputmode="none" autocomplete="off" value="${value === "" || value == null ? 0 : value}"><button type="button" data-action="ex-step" data-line="${l.id}" data-field="${name}" data-delta="1" aria-label="Tăng ${label}">+</button></div></div>`;
     return `<div class="ex-field${extra ? " " + extra : ""}"><label for="${id}">${label}</label><input id="${id}" name="ex-value" data-line="${l.id}" data-field="${name}" data-keyboard="integer" data-unit="${unit}" type="number" min="0" step="1" inputmode="none" autocomplete="off" value="${value ?? ""}"></div>`;
   }
   const readField = (label, value, extra = "") =>
@@ -14269,7 +14348,7 @@ Sevago.ExchangeView = (() => {
     return `<article class="ex-line" data-line="${l.id}"><header><img src="${m.image}" alt=""><div><strong>${esc(m.code)}</strong><small>${esc([m.name, ...sub].filter(Boolean).join(" · "))}</small></div>${readonly ? "" : btn(icon("close"), "ex-remove", "icon", `data-line="${l.id}" aria-label="Xóa ${esc(m.code)} khỏi Sản phẩm #${p.no}"`)}</header>${stamp}${fields}${readonly ? "" : `<div class="ex-line-foot"><div class="ex-messages" role="status">${messages(c, p, l)}</div>${copyButtons(c, p, l)}</div>`}</article>`;
   }
   function copyButtons(c, p, l) {
-    if (!Ex.canCopy(c.b, c.d, l)) return "";
+    if (c.d?.type === "stone" || !Ex.canCopy(c.b, c.d, l)) return "";
     const done = c.copied?.line === l.id ? c.copied.ids.length : 0;
     return `${
       done ? `<span class="ex-copied" role="status">Đã sao chép sang ${done} sản phẩm</span>${c.btn("Hoàn tác", "ex-copy-undo", "ex-copy")}` : ""
@@ -14278,9 +14357,12 @@ Sevago.ExchangeView = (() => {
   function pieceBadge(c, p) {
     if (!p.lines.length) return '<span class="badge">Chưa khai báo</span>';
     const bad = c.readonly ? [] : p.lines.filter((l) => Ex.check(c.b, c.d, p, l).errors.length);
-    return bad.length
-      ? `<span class="badge ${bad.every(Ex.untouched) ? "warning" : "error"}">Cần bổ sung</span>`
+    if ((c.d?.type || c.groupType) === "finding") return bad.length
+      ? `<span class="badge error">Cần bổ sung</span>`
       : `<span class="badge success">Có khai báo · ${p.lines.length} mã</span>`;
+    return bad.length
+      ? `<span class="badge ${bad.every(Ex.untouched) ? "warning" : "error"}">Có khai báo · ${p.lines.length} mã · ${p.lines.reduce((n,l)=>n+(Ex.need(c.d?.type || "stone",l)||0),0)} viên · Cần bổ sung</span>`
+      : `<span class="badge success">Có khai báo · ${p.lines.length} mã · ${p.lines.reduce((n,l)=>n+(Ex.need(c.d?.type || "stone",l)||0),0)} viên</span>`;
   }
   function groups(c, type, item, pieces, open) {
     const { btn, icon, readonly } = c,
@@ -14288,7 +14370,7 @@ Sevago.ExchangeView = (() => {
     return `<div class="ex-groups">${pieces
       .map((p) => {
         const on = open.includes(p.no);
-        return `<section class="ex-group" data-no="${p.no}"><h3><button type="button" class="ex-group-head" data-action="ex-toggle" data-no="${p.no}" aria-expanded="${on}"><span>Sản phẩm #${p.no}</span><span data-ex-badge>${pieceBadge(c, p)}</span>${icon("chevron")}</button></h3>${
+        return `<section class="ex-group" data-no="${p.no}"><h3><button type="button" class="ex-group-head" data-action="ex-toggle" data-no="${p.no}" aria-expanded="${on}"><span>Sản phẩm ${type === "stone" ? pad(p.no) : "#" + p.no}</span><span data-ex-badge>${pieceBadge({...c,groupType:type}, p)}</span>${icon("chevron")}</button></h3>${
           on
             ? `<div class="ex-group-body">${p.lines.map((l) => line(c, type, item, p, l)).join("")}${readonly ? "" : btn("+ " + add, "ex-add", "ex-add", `data-no="${p.no}"`)}</div>`
             : ""
@@ -14301,8 +14383,9 @@ Sevago.ExchangeView = (() => {
       T = Ex.TYPES[type],
       f = type === "finding",
       dash = (v) => (v === null || v === undefined ? "—" : v);
+    const totals = !sent && type === "stone" ? `<p class="ex-live-summary">${c.d.pieces.filter(p => p.lines.length).length}/${c.d.pieces.length} sản phẩm có khai báo · ${rows.length} mã đá · <strong>${rows.reduce((n,r)=>n+r.need,0)} viên cần đổi</strong></p>` : "";
     const head = [T.code, f && "Nhóm", "Số sản phẩm", "Tổng cần đổi", sent && "Đã phân bổ", sent && "Thiếu", sent && "Phiếu báo thiếu"].filter(Boolean);
-    return `<section class="ex-summary"><h3>Tổng hợp theo mã</h3><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
+    return `<section class="ex-summary"><h3>Tổng hợp theo mã</h3>${totals}<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
       rows
         .map(
           (r) =>
@@ -14320,6 +14403,7 @@ Sevago.ExchangeView = (() => {
   function form(c) {
     const { b, d, esc, workerName } = c,
       mo = Ex.mo(b);
+    if (d.type === "stone") return `<div class="ex ex-stone" data-type="stone"><p class="ex-state-note">Bag đang ${esc(Sevago.Core.labels?.[b.state] || b.state.toUpperCase())}. Chỉ khai báo sản phẩm có phát sinh.</p>${groups(c, d.type, b.item, d.pieces, d.open)}<div data-ex-summary>${summaryTable(c, d.type, Ex.summary(b.item,d), false)}</div><div class="ex-options ex-supply"><span>Công đoạn cần cấp *</span><div>${Ex.cfg().supplyOperations.map(o => `<button type="button" class="sd-chip" data-action="ex-supply" data-value="${esc(o.id)}" aria-pressed="${d.supply===o.id}">${esc(o.name)}</button>`).join("")}</div></div><p class="sub">Sau khi gửi, hệ thống tự phân bổ từ kho. MC cấp đá thực tế theo nghiệp vụ.</p></div>`;
     return `<div class="ex" data-type="${d.type}">${facts(
       [
         ["Bag", b.id],
@@ -14478,7 +14562,7 @@ Sevago.ExchangeView = (() => {
   }
   const requestCard = (t, esc) =>
     `<button class="request-card" data-action="ex-view" data-id="${t.id}"><span><strong>${t.id} · Đổi trả ${Ex.TYPES[t.type].label}</strong><small>Bag ${esc(t.bagId)} · ${date(t.at)}</small></span>${badge(t.status)}</button>`;
-  return { form, footNote, copySheet, picker, pickerRows, messages, pieceBadge, summaryTable, detail, manage, rows, chips, pager, requestCard, date, badge };
+  return { bagStatus, form, footNote, copySheet, picker, pickerRows, messages, pieceBadge, summaryTable, detail, manage, rows, chips, pager, requestCard, date, badge };
 })();
 
 </script>
@@ -15141,7 +15225,17 @@ Sevago.Execution = (() => {
         `<div class="execution-more-menu">${rows.join("") || "<p>Không có tác vụ bổ sung ở trạng thái hiện tại.</p>"}</div>`;
     if (blocked) return head(blocked);
     if (["on", "pause"].includes(b.state)) {
-      const tasks = Sevago.Pause.options(state, b).filter((o) => o.form);
+      const promoted = Sevago.BusinessActions.quick(state, b);
+      const tasks = Sevago.Pause.options(state, b).filter(o => o.form).flatMap(o => {
+        const moved = promoted.filter(a => a.task === o.id);
+        if (!moved.length) return [o];
+        // Promoting Stone must not hide Finding for a leader who may declare both.
+        if (o.form === "broken-request") return Sevago.Exchange.types(state, b)
+          .filter(type => !moved.some(a => a.type === type))
+          .map(type => ({ ...o, action: "ex-start", type,
+            label: "Khai báo đổi trả " + Sevago.Exchange.TYPES[type].label }));
+        return [];
+      });
       return (
         head(
           b.state === "on"
@@ -15152,9 +15246,9 @@ Sevago.Execution = (() => {
           tasks.map((o) =>
             btn(
               icon(o.icon) + esc(o.label),
-              "more-task",
+              o.action || "more-task",
               "",
-              `data-id="${esc(o.id)}"`,
+              `data-id="${esc(o.id)}"${o.type ? ` data-type="${esc(o.type)}"` : ""}`,
             ),
           ),
         )
@@ -15245,6 +15339,11 @@ Sevago.Execution = (() => {
       : "";
   }
   // Right column: one timer per state; secondary times appear once in the strip.
+  function panelQuickActions(c) {
+    if (c.readOnly) return "";
+    const actions = Sevago.BusinessActions.quick(c.state, c.b);
+    return actions.length ? `<div class="execution-panel-actions">${actions.map(a => c.btn(c.icon(a.icon) + c.esc(a.label), "execution-quick", "execution-panel-action", `data-id="${c.esc(a.id)}"`)).join("")}</div>` : "";
+  }
   function statePanel(c, m) {
     const { b, esc, icon, op, time, state } = c,
       standard = Number(op.standardMs || b.standardMs),
@@ -15515,7 +15614,7 @@ Sevago.Execution = (() => {
           (f.unit ? " " + esc(f.unit) : ""),
       ),
     ].filter(Boolean);
-    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"')}</div>${statePanel(c, m)}</div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${weighFirst ? "first" : actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
+    return `<main class="work exec-v4 exec-v5 exec-v6" data-state="${b.state}"><div class="execution-progress">${stepper(c)}<p class="page-error" role="alert" hidden></p></div><section class="execution-surface" aria-label="Thông tin sản phẩm và thực thi"><div class="execution-product product-v62"><header class="product-head"><div><h2${longCode && !b.name ? ' class="is-code"' : ""}>${esc(title)}</h2>${b.name && b.item ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}" aria-label="Xem đầy đủ mã sản phẩm">${esc(b.item)}</button>` : !b.name && longCode ? `<button type="button" class="product-item code-chip" data-action="show-code" data-code="${esc(b.item)}">Xem đầy đủ mã</button>` : ""}</div>${btn("Thông tin Bag " + icon("chevron"), "info", "bag-info-button")}</header><div class="product-main"><dl class="product-attrs"${attrs.length ? "" : " hidden"}>${attrs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${Sevago.ProductImages.panel(b, { esc, icon, state })}</div><dl class="bag-metrics"><div><dt>${b.receivedAt ? "Số lượng nhận" : "SL bàn giao"}</dt><dd>${Fm.isNil(b.receivedQty ?? b.qty) ? Fm.EMPTY : (b.receivedQty ?? b.qty)} <small>${esc(Fm.qtyUnit(b.qtyUnit))}</small></dd></div><div><dt>${b.receivedAt ? "Trọng lượng IN" : "TL OUT trước"}</dt><dd class="weight-value">${amount}${amount !== Fm.EMPTY ? ` <small class="weight-unit">${Fm.WEIGHT_LABEL}</small>` : ""}</dd></div></dl>${specs.length ? `<section class="tech-specs" aria-label="Thông số kỹ thuật"><h3>Thông số kỹ thuật</h3><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : ""}</div><div class="execution-information"><div class="operation-heading"><div><h2>${esc(cfg.wc.name)}</h2><p>${opMeta.join(" · ")}</p></div>${btn(icon("book"), "guide", "icon guide-button", 'aria-label="Hướng dẫn kỹ thuật" title="Hướng dẫn kỹ thuật"')}${btn('<span class="more-icon" aria-hidden="true">•••</span>', "more", "icon more-button", 'aria-label="Tác vụ khác"')}</div>${statePanel(c, m)}${panelQuickActions(c)}<div data-ex-bag-status>${Sevago.ExchangeView.bagStatus({s:state,esc,btn},b)}</div></div></section><div class="actions execution-action-bar" data-count="${actions.length}" data-layout="${weighFirst ? "first" : actions.length > 1 && actions.every(([, a]) => intentOf(c, a)) ? "split" : "primary"}">${actions
       .map(([t, a, attrs = ""], i) => {
         const intent = weighFirst && i !== lead ? "" : intentOf(c, a);
         return btn(
@@ -18364,6 +18463,7 @@ Sevago.Motion = (() => {
   // Own Bag that is ON: PAUSE is saved first and the form opens only after it
   // succeeds. A leader declaring for a team Bag never changes that Bag.
   async function startExchange(b, type) {
+    if (!demoMode()) throw Error("Chưa kết nối API đổi trả MES. Chỉ có adapter Demo; không ghi giao dịch giả trong Production Mode.");
     Ex.assertDeclare(state, b, type);
     if (b.ownerId === worker().id && ["on", "pause"].includes(b.state)) {
       const option = Sevago.Pause.option(state, b, "broken-request"),
@@ -18408,7 +18508,7 @@ Sevago.Motion = (() => {
     exchangeDraft(b, type);
     save();
     showDialog(
-      `${Ex.TYPES[type].title} · Bag ${esc(b.id)}`,
+      type === "stone" ? "Khai báo đổi trả đá" : `${Ex.TYPES[type].title} · Bag ${esc(b.id)}`,
       "",
       cancel() +
         '<p class="ex-foot-note" data-ex-note role="status"></p>' +
@@ -18419,6 +18519,10 @@ Sevago.Motion = (() => {
     );
     dialog.classList.add("fullscreen-form", "ex-dialog");
     dialog.dataset.drawer = "exchange";
+    if (type === "stone") {
+      dialog.classList.add("ex-stone-dialog");
+      dialog.querySelector(".dialog-head").insertAdjacentHTML("beforeend", `<p class="ex-header-context">Bag ${esc(b.id)} · ${esc(b.mo)} · ${esc(Ex.opName(b.wc))} · ${Ex.mo(b).qty} sản phẩm</p>`);
+    }
     exForm = { bagId: b.id, type };
     renderExchangeForm();
   }
@@ -18467,7 +18571,7 @@ Sevago.Motion = (() => {
     save();
     const { p, l } = Ex.findLine(c.d, line);
     const need = dialog.querySelector(`#ex-need-${line}`);
-    if (need && need !== el) need.value = Ex.need("stone", l) || "";
+    if (need && need !== el) need.value = Ex.need("stone", l) ?? 0;
     // Lines of one code share the BOM limit: refresh the whole product.
     for (const x of p.lines)
       dialog.querySelector(`.ex-line[data-line="${x.id}"] .ex-messages`).innerHTML =
@@ -18485,6 +18589,7 @@ Sevago.Motion = (() => {
     syncExchangeSubmit(c);
   }
   async function submitExchange() {
+    if (!demoMode()) throw Error("Chưa kết nối API đổi trả MES. Không thể gửi bằng adapter Demo trong Production Mode.");
     const { b, d } = exchangeFormCtx(),
       key = Ex.draftKey(state, b, d.type),
       own = b.ownerId === worker().id,
@@ -18515,7 +18620,9 @@ Sevago.Motion = (() => {
       return;
     }
     toast(`Đã gửi phiếu ${ticket.id}.`);
-    openExchangeDetail(ticket.id);
+    if (ticket.type === "stone") {
+      view = "work"; selectedId = b.id; render();
+    } else openExchangeDetail(ticket.id);
   }
   function openExchangeDetail(id) {
     const t = exchangeTicket(id);
@@ -18562,12 +18669,16 @@ Sevago.Motion = (() => {
       if (exDetail && ids.includes(exDetail.id)) renderExchangeDetail();
     } else if (view === "requests") render();
     if (view === "exchange") refreshExchangePage();
+    if (!dialog.open && view === "work") {
+      const slot = document.querySelector("[data-ex-bag-status]");
+      if (slot) slot.innerHTML = ExView.bagStatus(exchangeCtx(), bag());
+    }
   }
   // Stands in for the IOOO worker: calls the allocation API for sent tickets,
   // retries by schedule and continues after a reload. No user action needed.
   const exCalls = new Map();
   function exchangeTick() {
-    if (busy || batchBusy || mcBusy) return;
+    if (!demoMode() || busy || batchBusy || mcBusy) return;
     const now = Date.now(),
       changed = [];
     for (const t of ExService.due(state, now))
@@ -18642,6 +18753,7 @@ Sevago.Motion = (() => {
     );
   }
   async function exchangeAction(a, el) {
+    if (a.startsWith("ex-demo") && !demoMode()) throw Error("Công cụ mô phỏng chỉ có trong Demo Mode.");
     const v = el?.dataset || {};
     switch (a) {
       case "ex-start":
@@ -18719,6 +18831,18 @@ Sevago.Motion = (() => {
         } else renderExchangeDetail();
         break;
       }
+      case "ex-bag-history": {
+        const b = bag();
+        const tickets = Ex.tickets(state).filter(t => t.type === "stone" && t.bagId === b.id && Ex.canView(state,t)).sort((a,b)=>b.at-a.at);
+        showDrawer("Đổi trả đá · Bag " + esc(b.id), tickets.map(t => ExView.requestCard(exchangeCtx(),t)).join(""), btn("Đóng", "close"), "", b.id, "exchange-history");
+        break;
+      }
+      case "ex-step": {
+        const input = dialog.querySelector(`#ex-${CSS.escape(v.field)}-${CSS.escape(v.line)}`);
+        input.value = Math.max(0, (Number(input.value) || 0) + Number(v.delta));
+        exchangeInput(input);
+        break;
+      }
       case "ex-supply":
       case "ex-pick":
       case "ex-remove": {
@@ -18744,6 +18868,7 @@ Sevago.Motion = (() => {
         dialog.querySelector(".ex-picker")?.remove();
         break;
       case "ex-copy": {
+        if (exchangeFormCtx().d.type === "stone") throw Error("Khai báo hàng loạt chưa áp dụng cho Đá.");
         const c = exchangeFormCtx(),
           { p, l } = Ex.findLine(c.d, v.line);
         Keyboard.close();
@@ -19575,6 +19700,13 @@ Sevago.Motion = (() => {
         return;
       }
       switch (a) {
+        case "execution-quick": {
+          const quick = Sevago.BusinessActions.quick(state, b).find(x => x.id === el.dataset.id);
+          if (!quick) throw Error("Tác vụ không được phép ở trạng thái / quyền hiện tại.");
+          if (quick.task === "broken-request") await startExchange(b, quick.type);
+          else await action("more-task", { dataset: { id: quick.task } });
+          break;
+        }
         case "more":
           showDrawer(
             "Tác vụ khác",

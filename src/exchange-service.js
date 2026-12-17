@@ -56,6 +56,9 @@ Sevago.ExchangeService = (() => {
       supply: d.supply,
       workerId: w.id,
       workerName: w.name,
+      context: { workerId: w.id, bagId: b.id, mo: b.mo, item: b.item,
+        workspace: { ...Sevago.Core.station(s) }, operation: b.wc,
+        bagQty: b.receivedQty ?? b.qty },
       at,
       status: "",
       allocationResult: null, // "allocated" | "partial"
@@ -100,7 +103,7 @@ Sevago.ExchangeService = (() => {
     // Kafka → Kho: one shortage slip per missing code of this ticket.
     for (const r of short) {
       if (t.slips.some((x) => x.code === r.code)) continue;
-      const slip = { id: nextId(s, "RWK", at), code: r.code, missing: r.missing, unit: r.unit, pieces: r.pieces, status: "Chờ xử lý", reworkId: null };
+      const slip = { originalTicketId: t.id, id: nextId(s, "RWK", at), code: r.code, missing: r.missing, unit: r.unit, pieces: r.pieces, status: "Chờ xử lý", reworkId: null };
       t.slips.push(slip);
       r.slipId = slip.id;
       log(t, at, AUTO.kho, `Tạo phiếu báo thiếu ${slip.id} · ${r.code} · thiếu ${r.missing} ${r.unit}, gửi KHSX`);

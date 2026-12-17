@@ -2171,7 +2171,27 @@ body[data-motion="off"] .chevron-step .chevron-inner {
 /* ===================== Semantic execution action bar ===================== */
 .exec-v6 .execution-action-bar {
   gap: 12px;
+  background: transparent;
 }
+.exec-v6 .execution-panel-actions {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+}
+.exec-v6 .execution-panel-action {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  color: var(--primary, #07554b);
+  background: transparent;
+  border: 1px solid var(--primary, #07554b);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 8px;
+}
+.exec-v6 .execution-panel-action svg { width: 22px; height: 22px; flex-shrink: 0; }
+.exec-v6 .execution-panel-action:active { background: var(--primary-light, #dcece6); }
 .exec-v6 .execution-action-bar[data-layout="split"] {
   grid-template-columns: 1fr 1fr;
 }

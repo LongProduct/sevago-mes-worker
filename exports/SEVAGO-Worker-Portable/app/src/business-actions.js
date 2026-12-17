@@ -47,5 +47,19 @@ Sevago.BusinessActions = (() => {
     const r = check(s, b, id);
     if (!r.ok) throw Error(r.reason);
   }
-  return { catalog, check, resolve, assert };
+  // Work Center presentation config promotes existing tasks; never grants a
+  // permission or changes their allowed states. Supports future task forms too.
+  function quick(s, b) {
+    if (!b) return [];
+    try { Sevago.Core.assertBag(s, b, "execute"); } catch { return []; }
+    const options = Sevago.Pause.options(s, b);
+    return (Sevago.Core.operation(s, b).executionQuickActions || []).filter((a) => {
+      if (!a.states?.includes(b.state) || !options.some(o => o.id === a.task)) return false;
+      if (a.task === "broken-request") {
+        try { Sevago.Exchange.assertDeclare(s, b, a.type); } catch { return false; }
+      }
+      return true;
+    });
+  }
+  return { catalog, check, resolve, assert, quick };
 })();
