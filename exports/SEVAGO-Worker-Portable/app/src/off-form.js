@@ -41,6 +41,21 @@ Sevago.Off = (() => {
         })),
       )
       .sort((a, b) => a.step - b.step);
+  // Why there is (or is not) a checklist. An empty list alone never says which:
+  //   ready · none (operation has no self-inspection) · loading · error ·
+  //   missing (operation requires one but nothing is configured for this product)
+  // b.checklistStatus comes from the MES adapter; anything but ready / none blocks OFF.
+  function checklistState(s, b) {
+    if (["loading", "error"].includes(b.checklistStatus)) return b.checklistStatus;
+    if (criteria(s, b).length) return "ready";
+    return config(s, b).checklistRequired ? "missing" : "none";
+  }
+  const stateText = {
+    loading: ["Đang tải checklist tự kiểm…", "Chờ tải xong rồi đánh giá. Chưa thể hoàn thành OFF."],
+    error: ["Không tải được checklist tự kiểm", "Kiểm tra kết nối rồi bấm Thử lại. Chưa thể hoàn thành OFF."],
+    missing: ["Thiếu checklist bắt buộc cho sản phẩm này", "Báo Tổ trưởng để được bổ sung checklist trước khi OFF."],
+    none: ["Công đoạn này không có checklist tự kiểm", "Bấm Hoàn thành OFF để kết thúc."],
+  };
   const eligibleChildren = (b) =>
     (b.childBags || []).filter((c) => c.state !== "off");
   const steps = () => STEPS.slice();
@@ -98,8 +113,9 @@ Sevago.Off = (() => {
   }
   // pending | none (no criteria configured) | ok | ng
   function conclusion(s, b, d) {
-    const p = progress(s, b, d);
-    if (!p.total) return { kind: "none", ...p };
+    const p = progress(s, b, d),
+      state = checklistState(s, b);
+    if (state !== "ready") return { kind: state, ...p };
     if (p.done < p.total) return { kind: "pending", ...p };
     return { kind: p.failed ? "ng" : "ok", ...p };
   }
@@ -131,7 +147,10 @@ Sevago.Off = (() => {
     const cfg = config(s, b),
       errors = validateReason(s, b, d),
       p = progress(s, b, d),
-      sc = scope(b, d);
+      sc = scope(b, d),
+      state = checklistState(s, b);
+    if (["loading", "error", "missing"].includes(state))
+      errors.push(stateText[state].join(". ").replace("….", "…"));
     if (p.done < p.total)
       errors.push(
         `Checklist tự kiểm còn ${p.total - p.done} tiêu chí chưa đánh giá.`,
@@ -166,7 +185,7 @@ Sevago.Off = (() => {
   function stepper(c, cn) {
     const { d, icon } = c,
       first = d.step === "result";
-    return `<ol class="off-steps" aria-label="Các bước OFF"><li><button type="button" data-action="off-step" data-step="result" aria-current="${first ? "step" : "false"}">${first ? "<b>1</b>" : icon("checkCircle")}Lý do OFF</button></li><li><button type="button" data-action="off-step" data-step="checklist" aria-current="${first ? "false" : "step"}"><b>2</b>Tự kiểm <span class="off-progress-mini">${cn.done}/${cn.total}</span></button></li></ol>`;
+    return `<ol class="off-steps" aria-label="Các bước OFF"><li><button type="button" data-action="off-step" data-step="result" aria-current="${first ? "step" : "false"}">${first ? "<b>1</b>" : icon("checkCircle")}Lý do OFF</button></li><li><button type="button" data-action="off-step" data-step="checklist" aria-current="${first ? "false" : "step"}"><b>2</b>Tự kiểm <span class="off-progress-mini">${{ none: "· Không có", loading: "· Đang tải", error: "· Lỗi tải", missing: "· Thiếu" }[cn.kind] || `${cn.done}/${cn.total}`}</span></button></li></ol>`;
   }
   function bagInfo(c, cn) {
     const { b, d, esc } = c,
@@ -181,7 +200,7 @@ Sevago.Off = (() => {
         : "",
     ].filter(Boolean);
     const right =
-      d.step === "checklist"
+      d.step === "checklist" && cn.total && !stateText[cn.kind]
         ? `<div class="cl-progress" aria-label="Tiến độ tự kiểm"><span>${cn.done}/${cn.total} tiêu chí${cn.failed ? ` · <b class="warning-text">${cn.failed} không đạt</b>` : ""}</span><i style="--p:${cn.total ? (cn.done / cn.total) * 100 : 0}%"></i></div>`
         : `<div class="off-bag-qty"><span>Số lượng</span><strong>${sc.qty} chiếc</strong></div>`;
     return `<div class="cl-head off-baginfo"><div class="cl-product"><strong>${esc(b.name || b.item)}</strong><span>${meta.map(esc).join(" · ")}</span></div>${right}</div>`;
@@ -214,7 +233,10 @@ Sevago.Off = (() => {
   }
   function checklistBody(c) {
     const { s, b, esc, d } = c,
-      items = criteria(s, b);
+      items = criteria(s, b),
+      state = checklistState(s, b);
+    if (state !== "ready")
+      return `<section class="cl-state" data-kind="${state}" role="${state === "error" || state === "missing" ? "alert" : "status"}">${c.icon({ loading: "refresh", none: "checkCircle" }[state] || "alert")}<div><strong>${stateText[state][0]}</strong><p>${stateText[state][1]}</p></div>${{ error: c.btn("Thử lại", "off-checklist-retry"), loading: c.btn("Tải lại", "off-checklist-retry") }[state] || ""}</section>`;
     const thumbs = (list, label, name, kind) =>
       list
         .map(
@@ -222,8 +244,7 @@ Sevago.Off = (() => {
             `<button type="button" class="cl-img" data-kind="${kind}" data-action="zoom-image" data-src="${esc(src)}" data-label="${esc(`${label}${list.length > 1 ? " " + (i + 1) : ""} · ${name}`)}" aria-label="Xem ảnh ${esc(label.toLowerCase())} · ${esc(name)}"><img src="${esc(src)}" alt=""><span>${label}</span></button>`,
         )
         .join("");
-    const list = items.length
-      ? `<ol class="cl-list">${items
+    return `<ol class="cl-list">${items
           .map((it) => {
             const v = d.results[it.key];
             const imgs =
@@ -231,9 +252,7 @@ Sevago.Off = (() => {
               thumbs(it.ngImages, "Không đạt", it.name, "ng");
             return `<li class="cl-item" data-result="${v || ""}"><span class="cl-step">${it.step}</span><div class="cl-text"><strong>${esc(it.name)}</strong>${it.description ? `<p>${esc(it.description)}</p>` : ""}<small>${esc(it.checklist)}</small></div>${imgs ? `<div class="cl-imgs">${imgs}</div>` : ""}<div class="cl-eval" role="group" aria-label="Đánh giá ${esc(it.name)}"><button type="button" class="btn cl-ok" data-action="off-check" data-key="${esc(it.key)}" data-value="ok" aria-pressed="${v === "ok"}">Đạt</button><button type="button" class="btn cl-ng" data-action="off-check" data-key="${esc(it.key)}" data-value="ng" aria-pressed="${v === "ng"}">Không đạt</button></div></li>`;
           })
-          .join("")}</ol>`
-      : `<p class="cl-empty">Công đoạn chưa cấu hình tiêu chí tự kiểm cho sản phẩm này.</p>`;
-    return list;
+          .join("")}</ol>`;
   }
   function conclusionBox(c, cn) {
     const { s, b, d, esc, icon, field } = c,
@@ -244,7 +263,6 @@ Sevago.Off = (() => {
         "Chưa hoàn thành tự kiểm",
         `Còn ${cn.total - cn.done} tiêu chí chưa kiểm tra.`,
       ],
-      none: ["Không có tiêu chí tự kiểm", "Có thể hoàn thành OFF."],
       ok: ["Tất cả tiêu chí đạt", "Đủ điều kiện hoàn thành OFF."],
       ng: [
         "Có tiêu chí không đạt",
@@ -262,12 +280,13 @@ Sevago.Off = (() => {
     normalize(c.d);
     const cn = conclusion(c.s, c.b, c.d),
       step2 = c.d.step === "checklist";
-    return `<div class="off off-unified" data-step="${c.d.step}">${stepper(c, cn)}${bagInfo(c, cn)}<div class="off-body" data-step="${c.d.step}">${step2 ? checklistBody(c) : reasonBody(c)}</div>${step2 ? conclusionBox(c, cn) : ""}<div class="image-zoom" hidden><button type="button" data-action="zoom-close" aria-label="Đóng ảnh phóng to"><img alt=""><span></span></button></div></div>`;
+    return `<div class="off off-unified" data-step="${c.d.step}">${stepper(c, cn)}${bagInfo(c, cn)}<div class="off-body" data-step="${c.d.step}">${step2 ? checklistBody(c) : reasonBody(c)}</div>${step2 && !stateText[cn.kind] ? conclusionBox(c, cn) : ""}<div class="image-zoom" hidden><button type="button" data-action="zoom-close" aria-label="Đóng ảnh phóng to"><img alt=""><span></span></button></div></div>`;
   }
   return {
     config,
     checklists,
     criteria,
+    checklistState,
     eligibleChildren,
     steps,
     create,

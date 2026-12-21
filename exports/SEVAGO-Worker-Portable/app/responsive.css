@@ -1,0 +1,155 @@
+/* Responsive contract, loaded last. Shared shells only: popup, docked keyboard,
+   login and Bag Detail when the viewport is short or narrow.
+   Heights: "short" ≤ 560px = 1024×600 with browser bars, or an 800×480 screen. */
+
+/* ---------------- Popup: head and foot fixed, only the body scrolls ---------------- */
+/* clip, not hidden: focusing a field can never scroll the popup and push its head away. */
+#dialog[open] { overflow: clip; }
+:root[data-worker-display] #dialog .dialog-foot { box-sizing: border-box; align-items: stretch; }
+:root[data-worker-display] #dialog .dialog-foot > .btn,
+:root[data-worker-display] #dialog .dialog-foot > .btn.primary { min-height: var(--worker-main-touch); height: auto; }
+/* One foot for every fullscreen form and every step: 68px, buttons 56px. */
+:root[data-worker-display] #dialog.fullscreen-form .dialog-foot { height: 68px; min-height: 68px; padding: 5px 12px 6px; }
+:root[data-worker-display] #dialog.fullscreen-form .dialog-foot > .btn { height: 56px; min-height: 56px; }
+:root[data-worker-display] #dialog :is(.dialog-body, .off-body) :is(input, textarea, select) { scroll-margin-block: 36px 12px; }
+
+/* ---------------- Docked text keyboard ---------------- */
+/* Three tool columns: always four rows, so its height no longer depends on the field. */
+#virtual-keyboard:not(.numeric-pad) .keyboard-layout { grid-template-columns: minmax(0, 1fr) 264px; }
+#virtual-keyboard:not(.numeric-pad) .keyboard-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+#virtual-keyboard:not(.numeric-pad) .keyboard-tools button { padding: 0 4px; line-height: 1.15; }
+/* Over a popup nothing below is usable: sit on the bottom edge, give the room to the form. */
+#dialog > #virtual-keyboard:not(.numeric-pad) { bottom: 0; }
+.keyboard-open #dialog { max-height: calc(100dvh - var(--keyboard-height) - 16px); }
+.keyboard-open #scanner-workspace > #dialog[open] { max-height: calc(100dvh - var(--keyboard-height) - 24px); }
+/* Fullscreen form: ends at the keyboard; its foot stays in view and the whole body scrolls. */
+.keyboard-open #dialog.fullscreen-form:not(.ex-dialog) { inset: 0 0 auto; height: calc(100dvh - var(--keyboard-height)); max-height: none; margin: 0; }
+.keyboard-open #dialog.fullscreen-form:not(.ex-dialog) .dialog-body { overflow-y: auto; }
+.keyboard-open #dialog.fullscreen-form:not(.ex-dialog) .dialog-body > * { flex-shrink: 0; }
+.keyboard-open #dialog.off-dialog .off { flex: none; }
+.keyboard-open #dialog.off-dialog .off-body { flex: none; overflow: visible; }
+.keyboard-open #dialog.off-dialog .off-body[data-step="checklist"] { display: none; } /* The note under the conclusion is being typed. */
+
+/* ---------------- OFF · self-inspection ---------------- */
+:root[data-worker-display] #dialog .off-bag-qty { font-size: var(--worker-caption); }
+:root[data-worker-display] #dialog .cl-item { max-height: none; grid-template-columns: 32px minmax(0, 1fr) auto 212px; }
+:root[data-worker-display] #dialog .cl-item:not(:has(.cl-imgs)) { grid-template-columns: 32px minmax(0, 1fr) 212px; }
+.cl-imgs { max-width: 300px; }
+:root[data-worker-display] #dialog .cl-conclusion-text span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cl-state { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.cl-state > svg { width: 28px; height: 28px; flex: none; color: var(--primary); }
+.cl-state > div { flex: 1; min-width: 0; }
+:root[data-worker-display] #dialog .cl-state strong { display: block; font-size: var(--worker-body); font-weight: 600; }
+:root[data-worker-display] #dialog .cl-state p { margin: 2px 0 0; font-size: var(--worker-label); color: var(--muted); }
+.cl-state:is([data-kind="error"], [data-kind="missing"]) { border-color: #ecc98a; background: var(--warning-bg); }
+.cl-state:is([data-kind="error"], [data-kind="missing"]) > svg { color: var(--warning); }
+.cl-state[data-kind="loading"] > svg { animation: refresh-spin 1s linear infinite; }
+
+/* ---------------- Receive several Bags: scan proof wraps in its own column ---------------- */
+:root[data-worker-display] #dialog .bi-table td small { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+
+:root[data-worker-display] #dialog .bi-table td.num { white-space: nowrap; overflow-wrap: normal; }
+
+/* ---------------- Weighing: read-out and TARE / ZERO stay in the first view ---------------- */
+@media (max-height: 650px) and (orientation: landscape) {
+  #dialog:has(.scale-layout) .choices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  #dialog:has(.scale-layout) .scale-weight { font-size: 44px; }
+  #dialog:has(.scale-layout) .scale-layout { gap: 12px; }
+  #dialog:has(.scale-layout) .scale-device { padding: 8px; gap: 4px; }
+}
+
+/* ---------------- Small details measured under the shared sizes ---------------- */
+.mes .offline { font-size: 14px; line-height: 1.35; padding: 5px 16px; }
+:root[data-worker-display] .exchange-page .text-button { min-height: 44px; }
+.pause-search input { min-height: 44px; }
+
+/* ---------------- Bag Detail ---------------- */
+/* Quantity and weight never scroll away, however long the product code is. */
+.exec-three .bag-reference-body { overflow-x: hidden; }
+.exec-three .bag-reference .bag-metrics { position: sticky; bottom: 0; z-index: 1; margin-top: auto; }
+.exec-three .bag-metrics { align-items: start; }
+.exec-three .bag-metrics > div { min-width: 0; }
+:root[data-worker-display] .exec-three .bag-reference .bag-metrics dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+.exec-three .execution-information { overflow-x: hidden; }
+.exec-three .execution-durations > div { min-width: 0; }
+@media (max-width: 960px) {
+  :root[data-worker-display] .exec-three .execution-surface { gap: 8px; }
+  .exec-three .execution-column { padding: 8px; }
+  :root[data-worker-display] .exec-three .execution-timer { font-size: 38px; }
+  :root[data-worker-display] .exec-three .execution-durations strong { font-size: 20px; letter-spacing: -.3px; }
+  :root[data-worker-display] .exec-three .bag-reference .bag-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); padding: 6px 8px; gap: 6px; }
+  :root[data-worker-display] .exec-three .bag-reference .bag-metrics dd { font-size: 24px; }
+  .exec-three .chevron-step { min-width: 0; }
+  :root[data-worker-display] .mes.is-execution .header-bag .badge { display: none; } /* Same state in the stepper; the Bag code needs the width. */
+  :root[data-worker-display] #scanner-workspace #dialog .bi-table th:first-child { width: 27%; }
+  :root[data-worker-display] #scanner-workspace #dialog .bi-table th:nth-child(4) { width: 19%; }
+  :root[data-worker-display] #scanner-workspace #dialog .bi-table :is(th, td) { padding: 6px 3px; overflow-wrap: break-word; }
+}
+/* Column 3 on a low screen: the tools share one row, so an overtime warning, a PAUSE reason
+   or the OFF actions no longer push "Khai báo đổi trả đá" / "Tác vụ khác" out of view. */
+@media (max-height: 650px) and (orientation: landscape) {
+  .exec-three .execution-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  :root[data-worker-display] .exec-three .execution-tools .btn { min-width: 0; padding: 0 4px; font-size: 14px; gap: 4px; white-space: normal; line-height: 1.15; }
+  .exec-three .context-actions:has(> :nth-child(2)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; width: 100%; margin-top: 2px; }
+  :root[data-worker-display] .exec-three .context-actions:has(> :nth-child(2)) .context-action { min-width: 0; height: 48px; padding: 0 4px; gap: 4px; font-size: 14px; line-height: 1.15; white-space: normal; }
+  .exec-three .context-actions:has(> :nth-child(2)) .context-action svg { display: none; }
+  /* The count sits on the button corner: the label keeps the whole width. */
+  .exec-three .context-actions:has(> :nth-child(2)) .context-action { position: relative; }
+  .exec-three .context-actions:has(> :nth-child(2)) .context-action .receive-count { position: absolute; top: -8px; right: 0; }
+}
+
+/* ---------------- Short viewport ---------------- */
+@media (max-height: 560px) and (orientation: landscape) {
+  /* Bag Detail: the room goes to the three columns. */
+  :root[data-worker-display] .exec-three.work { grid-template-rows: 36px minmax(0, 1fr) 56px; padding-top: 6px; gap: 6px; }
+  .exec-three :is(.execution-chevron, .chevron-step, .chevron-inner) { height: 36px; min-height: 36px; }
+  :root[data-worker-display] .exec-three .execution-action-bar,
+  :root[data-worker-display] .exec-three .execution-action-bar .btn { height: 56px; min-height: 56px; }
+  .exec-three .execution-column { padding: 8px; }
+  .exec-three .execution-information { gap: 6px; }
+  :root[data-worker-display] .exec-three .state-panel { min-height: 84px; padding: 6px 8px; gap: 2px; }
+  /* Keyboard keys at the 44px minimum. */
+  #virtual-keyboard:not(.numeric-pad) { padding: 6px 12px; }
+  #virtual-keyboard:not(.numeric-pad) .keyboard-top { margin-bottom: 4px; }
+  #virtual-keyboard:not(.numeric-pad) .keyboard-value { padding: 4px 8px; font-size: 18px; }
+  :root[data-worker-display] #virtual-keyboard:not(.numeric-pad) button { min-height: 44px; padding-block: 0; }
+  #virtual-keyboard:not(.numeric-pad) :is(.keyboard-keys, .keyboard-row, .keyboard-tools) { gap: 4px; }
+  body #virtual-keyboard:not(.numeric-pad) { bottom: 0; }
+  /* Popups while typing: compact head and foot. */
+  .keyboard-open #dialog .dialog-head { min-height: 48px; padding-block: 2px; }
+  .keyboard-open #dialog .dialog-body { padding-block: 6px; }
+  :root[data-worker-display] .keyboard-open #dialog .dialog-foot,
+  :root[data-worker-display] .keyboard-open #dialog.fullscreen-form .dialog-foot { height: 52px; min-height: 52px; padding: 3px 12px 4px; }
+  :root[data-worker-display] .keyboard-open #dialog .dialog-foot > .btn,
+  :root[data-worker-display] .keyboard-open #dialog.fullscreen-form .dialog-foot > .btn { height: 44px; min-height: 44px; }
+  /* Login: secondary lines go first, then the field; keypad and button always fit. */
+  .login-screen { height: 100dvh; min-height: 0; }
+  .login-brand { justify-content: safe center; overflow-y: auto; min-height: 0; padding: 12px; gap: 4px; }
+  .login-brand .login-logo { font-size: 28px; }
+  :root[data-worker-display] .login-form-panel { padding: 8px 32px; min-height: 0; }
+  :root[data-worker-display] .login-form { gap: 6px; }
+  :root[data-worker-display] .login-form :is(.login-desc, .login-demo, .login-step) { display: none; }
+  :root[data-worker-display] .login-form:not(.auth-form) .login-field { height: 82px; min-height: 82px; padding-block: 4px; gap: 0; }
+  :root[data-worker-display] .login-form .numpad { gap: 6px; }
+  :root[data-worker-display] .login-form .numpad-key { height: 48px; min-height: 48px; }
+  :root[data-worker-display] .login-form .login-submit.btn.primary { height: 56px; min-height: 56px; }
+  .demo-pick { gap: 4px; margin-top: 4px; }
+  .demo-pick button { min-height: 44px; }
+  :root[data-worker-display] .keyboard-open .auth-form :is(h1, .login-system) { display: none; }
+  :root[data-worker-display] .keyboard-open .auth-form .auth-field { height: 78px; min-height: 78px; padding-block: 4px; }
+  :root[data-worker-display] .keyboard-open .auth-form .auth-field label { gap: 0; }
+  :root[data-worker-display] .keyboard-open .auth-form .login-submit.btn.primary { height: 48px; min-height: 48px; }
+}
+@media (max-width: 960px) and (orientation: landscape) {
+  :root[data-worker-display] #dialog .cl-item { grid-template-columns: 28px minmax(0, 1fr) auto 196px; gap: 8px; }
+  :root[data-worker-display] #dialog .cl-item:not(:has(.cl-imgs)) { grid-template-columns: 28px minmax(0, 1fr) 196px; }
+  :root[data-worker-display] #dialog .cl-img { width: 76px; min-width: 76px; height: 72px; min-height: 72px; }
+  :root[data-worker-display="large"] #dialog .cl-item { grid-template-columns: 28px minmax(0, 1fr) auto 220px; }
+  :root[data-worker-display="large"] #dialog .cl-item:not(:has(.cl-imgs)) { grid-template-columns: 28px minmax(0, 1fr) 220px; }
+  .cl-item .cl-imgs, .cl-item .cl-eval { grid-column: auto; grid-row: auto; }
+  :root[data-worker-display] #dialog .cl-img span { font-size: 14px; }
+  :root[data-worker-display] #dialog .cl-eval .btn { padding: 0 4px; }
+  .cl-fail-fields .field:has([name="offNote"]) { width: 220px; }
+  #virtual-keyboard:not(.numeric-pad) .keyboard-layout { grid-template-columns: minmax(0, 1fr) 216px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-state > svg { animation: none !important; } }

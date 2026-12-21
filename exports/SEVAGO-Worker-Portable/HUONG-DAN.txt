@@ -1,5 +1,5 @@
 SEVAGO WORKER PORTABLE – HƯỚNG DẪN SỬ DỤNG
-Phiên bản: v1.11 · 2026-12-17 · 0eef4bc + local changes
+Phiên bản: v1.11 · 2026-12-21 · 526ea90 + local changes
 ================================================================
 
 Đây là bản DEMO / THỬ NGHIỆM. Dữ liệu là dữ liệu mẫu, không kết nối MES thật,
@@ -108,4 +108,4 @@ không gửi bất kỳ dữ liệu nào lên hệ thống Production. Không c�
 - Máy in, thẻ nhân viên thật, ảnh sản phẩm thật: chưa tích hợp.
 - Fullscreen phụ thuộc quyền trình duyệt; Kiosk không khóa hệ điều hành.
 
-Phiên bản: v1.11 · 2026-12-17 · 0eef4bc + local changes
+Phiên bản: v1.11 · 2026-12-21 · 526ea90 + local changes

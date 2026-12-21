@@ -6,8 +6,6 @@
 .keyboard-open .ex-picker { bottom: var(--keyboard-height); }
 #dialog.ex-dialog > #virtual-keyboard:not(.numeric-pad) { bottom: 0; }
 /* Room for the 64px primary action. */
-#dialog.fullscreen-form.ex-dialog .dialog-foot { height: 76px; min-height: 76px; }
-#dialog.fullscreen-form.ex-dialog .dialog-foot > .btn { height: 64px; }
 #dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot { display: flex; align-items: center; }
 #dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot > .btn { flex: 0 0 160px; }
 #dialog.fullscreen-form.ex-dialog[data-drawer="exchange"] .dialog-foot > .btn.primary { flex-basis: 300px; }

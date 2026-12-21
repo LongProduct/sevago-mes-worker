@@ -1,30 +1,33 @@
 /* Shared state, validation and workflow rules. Production must replace mock authority. */
 window.Sevago = window.Sevago || {};
 Sevago.Core = (() => {
-  const KEY = "sevago-mes-worker-demo-v3",
+  const KEY = "sevago-mes-worker-demo-v3" + (typeof location !== "undefined" && new URLSearchParams(location.search).get("demo") === "full" ? ":layout-full-v1" : ""),
     LEGACY = "sevago-mes-worker-demo-v1";
   let persistent = true;
   const clone = (value) => JSON.parse(JSON.stringify(value));
   function upgrade(raw) {
     const s = clone(raw);
-    if (!s.modelVersion) {
-      s.bags = Sevago.Mock.expand(s.bags);
-      s.modelVersion = 3;
+    const production = s.settings?.demoMode === false || s.settings?.device?.demo === false;
+    if (!production) {
+      if (!s.modelVersion) {
+        s.bags = Sevago.Mock.expand(s.bags);
+        s.modelVersion = 3;
+      }
+      s.bags = s.bags.map((b, i) => Sevago.Mock.enrich(b, i));
+      // Demo: independent daily lists for the other kiosk employees (added once).
+      for (const [owner, base, count] of [
+        ["05679", 381760000, 16],
+        ["00887", 381770000, 12],
+      ])
+        if (!s.bags.some((b) => b.ownerId === owner))
+          s.bags.push(...Sevago.Mock.workerBags(owner, base, count));
+      // MES reference / synthetic Work Center scenarios (added once).
+      if (!s.bags.some((b) => b.id === "K6F-F1821736-01935"))
+        s.bags.push(...Sevago.Mock.scenarioBags("06312"));
+      if (!s.bags.some((b) => b.id === "WAX-A-01"))
+        s.bags.push(...Sevago.Mock.stationBags());
+      Sevago.Mock.alignBagData(s);
     }
-    s.bags = s.bags.map((b, i) => Sevago.Mock.enrich(b, i));
-    // Demo: independent daily lists for the other kiosk employees (added once).
-    for (const [owner, base, count] of [
-      ["05679", 381760000, 16],
-      ["00887", 381770000, 12],
-    ])
-      if (!s.bags.some((b) => b.ownerId === owner))
-        s.bags.push(...Sevago.Mock.workerBags(owner, base, count));
-    // MES reference / synthetic Work Center scenarios (added once).
-    if (!s.bags.some((b) => b.id === "K6F-F1821736-01935"))
-      s.bags.push(...Sevago.Mock.scenarioBags("06312"));
-    if (!s.bags.some((b) => b.id === "WAX-A-01"))
-      s.bags.push(...Sevago.Mock.stationBags());
-    Sevago.Mock.alignBagData(s);
     s.auth = { ...Sevago.Mock.makeSession(), ...(s.auth || {}) };
     // Layer 01 · Authentication Session (no password, only session metadata).
     s.authSession = s.authSession || null;
@@ -46,25 +49,25 @@ Sevago.Core = (() => {
       machineExclusive: true,
       ...s.settings,
     };
-    for (const b of s.bags) {
+    for (const b of production ? [] : s.bags) {
       if (b.pendingMs === undefined) {
         b.pendingMs = 0;
         b.legacyWaitMs = b.pauseMs || 0;
       }
     }
-    s.devices = s.devices || {
+    s.devices = s.devices || (production ? Object.fromEntries(["mes","network","scanner","scale","machine","printer"].map(k=>[k,"disconnected"])) : {
       mes: "connected",
       network: "connected",
       scanner: "connected",
       scale: "connected",
       machine: "connected",
       printer: "disconnected",
-    };
+    });
     s.ui = s.ui || { filter: "all", query: "", scroll: 0 };
     s.revision = s.revision || 0;
     s.weighHistory = s.weighHistory || [];
     normalizeWeights(s);
-    for (const r of s.requests) {
+    for (const r of production ? [] : s.requests) {
       r.workerId = r.workerId || "06312";
       r.status = r.status === "done" ? "done" : r.status || "waiting";
     }
@@ -75,7 +78,7 @@ Sevago.Core = (() => {
       ...(s.businessContext || {}),
     };
     // Seed MES parent/child relation once; never rewrite an existing relation.
-    for (const b of s.bags)
+    for (const b of production ? [] : s.bags)
       if (!b.childBags && Sevago.Mock.childBags?.[b.id])
         b.childBags = JSON.parse(JSON.stringify(Sevago.Mock.childBags[b.id]));
     s.stoneDeclarationDrafts = s.stoneDeclarationDrafts || {};
@@ -89,7 +92,8 @@ Sevago.Core = (() => {
     for (const x of s.mcBatches)
       for (const r of x.rows) if (r.status === "saving") r.status = "pending";
     // US-12 demo Bags and tickets (added once).
-    Sevago.ExchangeService?.seed(s);
+    if (!production) Sevago.ExchangeService?.seed(s);
+    Sevago.DemoLayout?.seed(s);
     return s;
   }
   function load(fallback) {
@@ -98,7 +102,7 @@ Sevago.Core = (() => {
       localStorage.setItem(KEY + "-test", "1");
       localStorage.removeItem(KEY + "-test");
       raw = JSON.parse(
-        localStorage.getItem(KEY) || localStorage.getItem(LEGACY) || "null",
+        localStorage.getItem(KEY) || (KEY.endsWith(":layout-full-v1") ? null : localStorage.getItem(LEGACY)) || "null",
       );
     } catch {
       persistent = false;
@@ -110,6 +114,7 @@ Sevago.Core = (() => {
       s = upgrade(fallback());
     }
     if (
+      s.settings.demoMode !== false && s.settings.device?.demo !== false &&
       !raw?.modelVersion &&
       s.bags.some((b) => b.state === "pending" && b.ownerId !== "06312")
     ) {
@@ -158,7 +163,7 @@ Sevago.Core = (() => {
     return wc && wc !== w.wc && workerWcs(w).includes(wc) ? { ...w, wc } : w;
   }
   const inScope = (s, b) =>
-    Boolean(b && b.ownerId === worker(s).id && b.wc === worker(s).wc);
+    Boolean(b && (!b.demoLayout || Sevago.DemoLayout?.enabled(s)) && b.ownerId === worker(s).id && b.wc === worker(s).wc);
   const assigned = (s) => s.bags.filter((b) => inScope(s, b));
   const active = (s) => {
     const occupied = (b) =>

@@ -274,7 +274,7 @@ Sevago.Exchange = (() => {
   }
 
   /* ---------- Tickets ---------- */
-  const tickets = (s) => s.exchange?.tickets || [];
+  const tickets = (s) => (s.exchange?.tickets || []).filter(t => !t.demoLayout || Sevago.DemoLayout?.enabled(s));
   const mine = (s) => tickets(s).filter((t) => t.workerId === worker(s).id);
   const visible = (s, type) =>
     canManage(s)

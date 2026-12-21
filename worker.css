@@ -8,7 +8,7 @@
   --worker-body: 18px;
   --worker-label: 16px;
   --worker-caption: 14px;
-  --worker-main-touch: 64px;
+  --worker-main-touch: 56px;
   --worker-touch: 48px;
   --worker-icon-touch: 44px;
   --worker-input: 52px;
@@ -187,7 +187,7 @@
 :root[data-worker-display] #dialog .cl-img span { line-height:20px; color:white; }
 :root[data-worker-display] #dialog .cl-item { min-height:104px; }
 :root[data-worker-display] #dialog .cl-text :is(p,small) { white-space:normal; overflow:visible; }
-:root[data-worker-display] #dialog .dialog-foot .btn.primary { min-height:64px; height:auto; font-size:var(--worker-action); }
+:root[data-worker-display] #dialog .dialog-foot .btn.primary { min-height:var(--worker-main-touch); height:auto; font-size:var(--worker-action); }
 :root[data-worker-display] .chevron-step[data-motion="running"] .chevron-inner::before { animation:none; display:none; }
 :root[data-worker-display] .exec-v6 .state-facts dt { font-size:var(--worker-caption); }
 :root[data-worker-display] #dialog :is(.cl-product span,.cl-progress span,.demo-scan-tag) { font-size:var(--worker-caption); }

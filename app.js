@@ -183,7 +183,7 @@
     });
     return {
       version: 1,
-      currentId: Mock.waxBagCodes[0],
+      currentId: "SO-261100037",
       // Fresh demo sessions start on the supplied MES reference dataset.
       // A saved kiosk station / running session is never overwritten.
       settings: {
@@ -192,7 +192,8 @@
         requireOutputScale: true,
         idleMinutes: 15,
         sound: false,
-        device: { ...Mock.stations[Mock.waxWc] },
+        device: { ...Mock.stations["WC-0137"], site:"XSX", line:"Line 01", seat:"08" },
+        demoFullLayout: true,
       },
       bags,
       requests: [],
@@ -2257,7 +2258,8 @@
     const reasonStep = d.step === "result";
     const body = Sevago.Off.render({ s: state, b, d, esc, icon, btn, field });
     const ready =
-      reasonStep || Sevago.Off.conclusion(state, b, d).kind !== "pending";
+      reasonStep ||
+      ["ok", "ng", "none"].includes(Sevago.Off.conclusion(state, b, d).kind);
     const foot = reasonStep
       ? btn("Hủy", "close") +
         btn("Tiếp tục tự kiểm " + icon("arrow"), "off-next", "primary")
@@ -2286,6 +2288,18 @@
       ob.scrollTop = scroll;
       if (stepChanged) ob.classList.add("off-fade");
     }
+  }
+  // Prototype: no checklist API yet, so the retry only simulates a reload.
+  function retryChecklist(b) {
+    if (!demoMode()) throw Error("Chưa tải được checklist. Báo Tổ trưởng để được hỗ trợ.");
+    b.checklistStatus = "loading";
+    setTimeout(() => {
+      const x = bag(b.id);
+      if (x?.checklistStatus !== "loading") return;
+      delete x.checklistStatus;
+      save();
+      if (dialog.open && dialog.dataset.drawer === "off" && offBagId === x.id) renderOff();
+    }, 900);
   }
   function offAction(a, el) {
     const b = bag(offBagId),
@@ -2318,6 +2332,9 @@
           : [...d.children, id];
         break;
       }
+      case "off-checklist-retry":
+        retryChecklist(b);
+        break;
       case "off-check":
         d.results[el.dataset.key] = el.dataset.value;
         break;
@@ -3584,7 +3601,7 @@
   function showDemo() {
     showDialog(
       "Chế độ thử nghiệm",
-      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${btn("Đổi trả Đá / Finding (Kho, KHSX, MC)", "ex-demo")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Mô phỏng phiên hệ thống hết hạn", "demo-auth-expire")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${btn("Ca 20 Bag · MC bàn giao 3 đợt (5/7/8)", "demo-daily-20")}${btn("Mô phỏng quét mã Bag", "scan")}${btn("Nạp MC · 3 Bag Chờ OUT + dữ liệu cân", "demo-mc-case")}${btn("MC gửi dữ liệu nhầm công nhân", "demo-mc-wrong-receiver")}${btn("Xác nhận MC kế tiếp: 1 Bag bị MES từ chối", "demo-mc-fail-one")}${qcButton()}<h3>Nạp tình huống cho Bag ${esc((assigned().find((b) => b.id === selectedId) || assigned()[0])?.id || "—")}</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
+      `<p class="context-note">${state.bags.length} Bag trong registry · ${assigned().length} Bag thuộc ${esc(worker().code)} · Tất cả là Demo Data. Dữ liệu lưu tại trình duyệt, không gửi đến MES thật.</p><div class="demo-options">${Sevago.DemoLayout.enabled(state) && state.demoLayoutBank?.length ? `<p class="choice-heading">Bộ dữ liệu đầy đủ · từng tình huống độc lập</p>${state.demoLayoutBank.map(b=>btn(b.demoScenarioLabel,"demo-layout-scene","",`data-id="${b.id}"`)).join("")}` : ""}${btn("Đổi trả Đá / Finding (Kho, KHSX, MC)", "ex-demo")}${btn("Cấu hình Kiosk / WC mẫu", "kiosk")}${btn(online() ? "Mô phỏng MES mất kết nối" : "Khôi phục MES mô phỏng", "toggle-online")}${btn("Giao dịch kế tiếp bị MES từ chối", "fail-next")}${btn("Tải danh sách lỗi", "list-failure")}${btn("Checklist OFF: đang tải", "demo-checklist", "", 'data-value="loading"')}${btn("Checklist OFF: lỗi tải", "demo-checklist", "", 'data-value="error"')}${btn("Checklist OFF: bình thường", "demo-checklist", "", 'data-value=""')}${btn("Mô phỏng phiên hệ thống hết hạn", "demo-auth-expire")}${btn("Đặt lại dữ liệu demo", "reset-confirm")}</div>${btn("Nạp ca QC · 6 chờ nhận / 2 chờ làm / 1 ON / 1 OUT", "receiving-case")}${btn("QC phân công 10 Bag · Tất cả chưa IN", "receiving-assigned-case")}${btn("Ca 20 Bag · MC bàn giao 3 đợt (5/7/8)", "demo-daily-20")}${btn("Mô phỏng quét mã Bag", "scan")}${btn("Nạp MC · 3 Bag Chờ OUT + dữ liệu cân", "demo-mc-case")}${btn("MC gửi dữ liệu nhầm công nhân", "demo-mc-wrong-receiver")}${btn("Xác nhận MC kế tiếp: 1 Bag bị MES từ chối", "demo-mc-fail-one")}${qcButton()}<h3>Nạp tình huống cho Bag ${esc((assigned().find((b) => b.id === selectedId) || assigned()[0])?.id || "—")}</h3><p class="sub">Thay trạng thái demo của Bag này và giải phóng các Bag đang hoạt động cùng công nhân. Chỉ dùng kiểm thử.</p><div class="choices">${["in", "ready", "setup", "on", "pause", "pending", "off"].map((s) => btn(labels[s], "scenario", "", `data-state="${s}"`)).join("")}</div>`,
       btn("Đóng", "close"),
       "",
       true,
@@ -3757,6 +3774,7 @@
         case "off-reason":
         case "off-child":
         case "off-check":
+        case "off-checklist-retry":
           offAction(a, el);
           break;
         case "zoom-image": {
@@ -3998,6 +4016,7 @@
           break;
         case "product-image":
           Sevago.ProductImages.open(b, {
+            gallerySlot: el.closest("[data-product-media]"),
             dialog,
             showDialog,
             esc,
@@ -4090,7 +4109,13 @@
           group
             .querySelectorAll("[data-action=choice]")
             .forEach((x) => x.setAttribute("aria-pressed", x === el));
-          if (input.name === "pauseAction") updatePauseModal();
+          if (input.name === "pauseAction") {
+            updatePauseModal();
+            // The note / evidence field opens under the list: bring it into view.
+            dialog
+              .querySelector(".pause-extra:not([hidden]), .pause-evidence:not([hidden])")
+              ?.scrollIntoView({ block: "end" });
+          }
           if (input.name === "material") syncMaterialFields(input.value);
           if (input.name === "weightType") {
             scale.stable = false;
@@ -4389,6 +4414,20 @@
             { local: true, guard: false },
           );
           break;
+        case "demo-layout-scene":
+          if (worker().id !== state.demoLayoutBank?.[0]?.ownerId) throw Error("Đăng nhập công nhân Stone Check của bộ Demo để xem tình huống.");
+          Sevago.DemoLayout.activate(state,el.dataset.id);selectedId=state.currentId;view="work";save();closeDialog();render();
+          break;
+        case "demo-checklist": {
+          const x = assigned().find((b) => b.state === "on");
+          if (!x) throw Error("Cần một Bag đang ON để mô phỏng checklist OFF.");
+          if (el.dataset.value) x.checklistStatus = el.dataset.value;
+          else delete x.checklistStatus;
+          save();
+          closeDialog();
+          toast("Đã đổi trạng thái checklist mô phỏng của Bag " + x.id + ".");
+          break;
+        }
         case "scenario":
           await commit(
             () => {

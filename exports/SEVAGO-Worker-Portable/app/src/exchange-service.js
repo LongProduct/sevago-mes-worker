@@ -44,6 +44,7 @@ Sevago.ExchangeService = (() => {
     const t = {
       id: nextId(s, Ex.TYPES[d.type].prefix, at),
       requestId: d.id,
+      demoLayout: Boolean(b.demoLayout),
       type: d.type,
       bagId: b.id,
       mo: b.mo,

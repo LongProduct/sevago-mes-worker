@@ -608,21 +608,12 @@
 /* ---------------- Shared OFF form · Unified Fullscreen OFF Modal ----------------
    One #dialog.fullscreen-form.off-dialog for both steps (1024×600):
    head 52 · stepper 44 · shared Bag info 44 · body (flex fill, overflow-y auto)
-   · [conclusion, step 2] · footer 64. Changing step swaps the body only. */
+   · [conclusion, step 2] · shared footer 68 (responsive.css). Changing step swaps the body only. */
 #dialog.off-dialog .dialog-head h2 {
   font-size: 18px;
 }
 #dialog.off-dialog .dialog-body {
   padding: 12px 16px 8px;
-}
-#dialog.off-dialog .dialog-foot {
-  height: 64px;
-  min-height: 64px;
-  padding: 6px 16px;
-}
-#dialog.off-dialog .dialog-foot > .btn {
-  height: 52px;
-  min-height: 52px;
 }
 .off {
   display: flex;

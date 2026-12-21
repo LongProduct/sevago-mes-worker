@@ -19,7 +19,7 @@ for(const state of ['in','ready','setup','on','pause','pending','off','out']){
  assert.equal(await quick.count(),['on','pause'].includes(state)?1:0,state);
  if(await quick.count()){
   const r=await quick.boundingBox(),panel=await p.locator('.execution-information').boundingBox(),timer=await p.locator('.state-panel').boundingBox();
-  assert.ok(r.height>=48 && r.height<=56);assert.ok(Math.abs(r.width-panel.width)<1);assert.ok(r.y>=timer.y+timer.height);
+  assert.ok(r.height>=48 && r.height<=56);assert.ok(Math.abs(r.width-(panel.width-26))<1);assert.ok(r.y>=timer.y+timer.height);
   assert.equal(await quick.locator('svg').count(),1);assert.equal(await quick.innerText(),'Khai báo đổi trả đá');
   await p.locator('.more-button').click();assert.equal(await p.locator('#dialog [data-id=broken-request]').count(),0);await p.locator('#dialog .dialog-head [data-action=close]').click();
  }

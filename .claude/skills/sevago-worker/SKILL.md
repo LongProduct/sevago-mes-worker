@@ -29,7 +29,8 @@ Prototype MES cho công nhân xưởng trang sức: chạm bằng tay, hay đeo 
 | Việc | Quy tắc |
 |---|---|
 | Khung | 1024×600, zoom 100%, Firefox và Chromium. Trang không cuộn; nội dung dài cuộn trong vùng của nó |
-| Vùng chạm | ≥ 44px, nút chính 64px |
+| Vùng chạm | ≥ 44px. Nút chính 64px ở thanh thao tác Bag Detail và đăng nhập, 56px ở chân popup (chân 68px) |
+| Responsive | Sửa ở `responsive.css` (nạp cuối). Chạy `tests/responsive-audit.mjs`; danh sách lỗi đã gặp trong `docs/RESPONSIVE_AUDIT.md` |
 | Chữ | Be Vietnam Pro, ≥ 14px. Dùng token `--worker-*` trong `worker.css` vì có hai cỡ chữ (chuẩn và lớn) |
 | Màu | Token trong `styles.css`, chính `#07554b`. Không viết mã màu mới |
 | Popup | Không chồng popup. Header và footer cố định, nội dung không bị footer che |

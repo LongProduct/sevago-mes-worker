@@ -20,3 +20,7 @@ The synthetic 18K demo product label is not an assay/certification of every pict
 `broken-demo.webp` is intentionally undecodable data for the error scenario, not an actual photo. It is a local 200-response/decoding-error fixture so offline tests exercise fallback without an external 404 request.
 
 Original source metadata and hashes of the bundled derivatives are recorded in manifest.json.
+
+## Full layout ring · original procedural demo assets
+
+`layout-ring/3d-front.webp`, `3d-side.webp`, `3d-back.webp`, `4d-01.webp`, `4d-02.webp`, `4d-03.webp` are six original raster renders of the same procedural jewellery mesh. Created by `scripts/render_demo_ring.mjs` (torus shank, faceted centre stone, shoulder stones, camera angles and lighting), with no external photograph or CDN. Both sets are explicitly mock media; the 4D set represents sample turntable frames, not a certified MES technical asset or actual 4D scanner capture. Not a placeholder image. Copy with the demo source; never replace official product documentation.

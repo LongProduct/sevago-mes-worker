@@ -51,6 +51,7 @@ let { ctx, page } = await launch();
 await page.goto(url);
 const boot = await page.evaluate(() => ({
   modules: [
+    "DemoLayout",
     "ScannerDemoLayout",
     "TaskList",
     "Display",
@@ -159,5 +160,5 @@ fs.rmSync(profile, { recursive: true, force: true });
 assert.deepEqual(network, [], "no network requests");
 assert.deepEqual(errors, []);
 console.log(
-  `PASS portable ${engine}: file:// offline boot, 21 modules, embedded font, two-layer login + Đổi nhân viên, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
+  `PASS portable ${engine}: file:// offline boot, 22 modules, embedded font, two-layer login + Đổi nhân viên, real flow (ON → PAUSE), stepper motion CSS, fullscreen API, persistent storage across browser restart, reset demo, zero network requests, no console errors.`,
 );

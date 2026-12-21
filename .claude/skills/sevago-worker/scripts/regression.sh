@@ -15,6 +15,7 @@ if [ $# -eq 0 ]; then
 fi
 for n in "$@"; do
   log="$logs/$browser-$n.log"
-  if perl -e 'alarm 240; exec @ARGV' node "tests/$n.mjs" >"$log" 2>&1; then echo "PASS $n"
+  limit=240; [ "$n" = responsive-audit ] && limit=900
+  if perl -e 'alarm shift; exec @ARGV' $limit node "tests/$n.mjs" >"$log" 2>&1; then echo "PASS $n"
   else echo "FAIL $n $(grep -oE "$n\.mjs:[0-9]+" "$log" | head -1)"; fi
 done

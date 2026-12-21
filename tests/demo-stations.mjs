@@ -34,7 +34,7 @@ const fits = async (label) => {
 const stations = [
   ["giacong.demo", "B4", { "06312": 30, "05679": 16, "00887": 12, "01001": 4 }, "03101"],
   ["wax.demo", "K6-1164031366-0002", { "03101": 6, "03102": 4 }, "06312"],
-  ["stone.demo", "WC-0137", { "02468": 4 }, "06312"],
+  ["stone.demo", "WC-0137", { "02468": 5 }, "06312"],
   ["ducmay.demo", "WC-M01", { "04201": 4 }, "06312"],
 ];
 await page.locator(".demo-pick").waitFor();
@@ -107,6 +107,10 @@ for (const [account, , workers] of stations) {
           now = Date.now(),
           wc = s.settings.device.wc,
           b = s.bags.find((x) => x.ownerId === id && x.wc === wc && ["ready", "in"].includes(x.state) && x.valid !== false);
+        // One Bag at a time: a demo Bag that is already running would keep this one read-only.
+        for (const x of s.bags)
+          if (x !== b && x.ownerId === id && ["setup", "on", "pause", "pending"].includes(x.state)) Object.assign(x, { state: "ready", runSince: null });
+        s.currentId = s.activeExecutionBagId = null;
         Object.assign(b, { state: "off", receivedQty: b.qty, receivedAt: now - 9e5, startedAt: now - 6e5, offAt: now - 6e4, runMs: 54e4, good: b.qty, ng: 0 });
         localStorage.setItem(key, JSON.stringify(s));
         return b.id;

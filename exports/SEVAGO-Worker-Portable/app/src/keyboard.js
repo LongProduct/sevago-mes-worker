@@ -423,7 +423,12 @@ Sevago.Keyboard = (() => {
     },
     true,
   );
-  addEventListener("resize", () => place());
+  // Another viewport while typing (fullscreen on / off): the field stays in view.
+  addEventListener("resize", () => {
+    if (target && !root.hidden && !target.closest(".auth-screen"))
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    place();
+  });
   // Drawers / modals that animate in: re-anchor once they settle.
   document.addEventListener(
     "animationend",

@@ -11,7 +11,7 @@ Sevago.Services = (() => {
      transaction is checked against it, never against UI flags alone. It holds
      session metadata only (no password, no token secret). Production keeps
      sessions server-side (e.g. httpOnly cookie) and this file is replaced. */
-  const SESSION_KEY = "sevago-mock-mes-sessions";
+  const SESSION_KEY = "sevago-mock-mes-sessions" + (Sevago.Core.KEY.endsWith(":layout-full-v1") ? ":layout-full-v1" : "");
   let registry = null;
   function sessions() {
     if (registry) return registry;

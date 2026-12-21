@@ -63,6 +63,8 @@ Môi trường: Chromium headless + Playwright, dữ liệu demo trên HTTP loca
 
 ## Responsive
 
+`tests/responsive-audit.mjs` mở mọi màn, popup và bàn phím ở 8 kích thước × 2 cỡ chữ rồi đo nút bị cắt/che, cuộn ngang, chữ tràn, vùng chạm. Kết quả và lỗi đã sửa: `docs/RESPONSIVE_AUDIT.md`. Bộ này cũng kiểm tra OFF bị chặn khi checklist đang tải, lỗi hoặc thiếu.
+
 Kiểm tra bảng và action bar thực thi tại **1024×600, 1280×720, 1366×768, 1440×900, 1920×1080**. Không tràn document ngang / dọc ở 5 viewport này. Header / footer và sticky action bar luôn trong viewport; bảng và phần Bag dài cuộn riêng. Keypad input và nút xác nhận nằm phía trên dock, numeric key tối thiểu 48×48 trong các viewport kiểm thử.
 
 Probe UI/UX đã chạy ở 375, 1024, 1280, 1440 và 1920 px, kèm sweep 1440→375. Không có mục probe xếp Hỏng. Probe báo mép input login (2 cột) khác nút login (toàn chiều rộng); đây là cấu trúc form chủ ý, đã xem ảnh. Tại màn nhỏ dưới 560 px, bảng giữ cấu trúc và cho phép cuộn ngang nội bộ; không giả lập thu nhỏ bằng scale. Ưu tiên landscape ≥1024 theo brief.

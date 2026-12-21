@@ -92,3 +92,15 @@ export async function runAction(page, action) {
   }, action);
   await page.waitForTimeout(150);
 }
+
+// Inline product viewer: horizontal swipe at fit size (no paging buttons).
+export async function swipeProductImage(page, direction = 1) {
+  const stage = page.locator('[data-media-stage]');
+  const rect = await stage.boundingBox();
+  const start = direction > 0 ? .78 : .22, end = direction > 0 ? .22 : .78;
+  await page.mouse.move(rect.x + rect.width * start, rect.y + rect.height * .5);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width * end, rect.y + rect.height * .5, { steps: 8 });
+  await page.mouse.up();
+  await page.locator('[data-product-photo]').evaluate(img => img.decode());
+}

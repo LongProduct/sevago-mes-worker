@@ -2,6 +2,40 @@
 
 Ghi từ v1.11. Thay đổi của các bản trước nằm trong `docs/`.
 
+## v1.11 · Responsive và cảm ứng · 21/12/2026
+
+- Mọi popup nhiều bước cùng kích thước, chân 68px, nút 56px; tiêu đề và chân không cuộn. Sửa màn OFF bị cắt nút.
+- Bàn phím chữ luôn 4 hàng, không che ô nhập và nút xác nhận.
+- OFF tự kiểm: phân biệt không có checklist, đang tải, lỗi tải, thiếu checklist bắt buộc; ba trường hợp sau chưa cho OFF.
+- Bag Detail: số lượng và trọng lượng luôn hiện; nút cột 3 không bị đẩy khuất ở màn thấp.
+- Chi tiết: `docs/RESPONSIVE_AUDIT.md`.
+
+## v1.11 · Tối ưu riêng cột ảnh và thông tin
+
+- Công cụ3D/4D, chỉ số ảnh, zoom và fullscreen overlay trong viewer; vuốt, pinch, double tap, kéo khi zoom; bỏ title/paging ngoài ảnh.
+- Bag nổi bật, tên sản phẩm, mã dài và key–value attributes ở cột giữa; không scroll với mẫu đầy đủ1024×600.
+- Cột3, Header, Stepper, Footer và status bar giữ nguyên, đã so DOM/CSS/geometry và pixel với animation cùng pha.
+- Hướng dẫn/QA: `docs/COLUMN12_TOUCH_UPDATE.md`.
+
+## v1.11 · Full layout Demo
+
+- SO-261100037 đầy đủ field, MO20,6 góc render nhẫn local, timer12:35/30:00, PAUSE3:18/Pending5:20.
+- Năm scene riêng, namespace `?demo=full`, giữ phiên cũ; media/Bag/phiếu profile không fallback vào Production.
+- Bộ test gallery/timer/production separation và Portable ảnh offline; hướng dẫn `docs/FULL_LAYOUT_DEMO.md`.
+
+## v1.11 · điều chỉnh full-height Bag Detail
+
+- Chỉ còn hai tab3D/4D chia50/50; ảnh chưa phân loại không tự gán loại.
+- Cột giữa phân bổ field theo chiều cao, giá trị18px, định lượng trên nền xanh xám.
+- Timer flex-grow, chữ40–48px; gia công/tiêu chuẩn24px, dữ liệu thiếu hiện —. Giữ tỷ lệ3 cột và flow nghiệp vụ.
+
+## v1.11 · cập nhật 21/12/2026 — Bag Detail3 cột
+
+- Product Viewer34% / Bag Information36% / Execution30%, header52px, stepper40px, footer64px.
+- Gallery3D/4D theo metadata, ảnh chưa phân loại giữ nhãn thật; trước/sau và preview/zoom dùng component cũ.
+- Mã sản phẩm dài wrap, quantity/weight luôn nhìn thấy, Timer38px; business flow và Bag List giữ nguyên.
+- Source, responsive/media/state tests và Portable cập nhật; chi tiết `docs/BAG_DETAIL_THREE_COLUMNS.md`.
+
 ## v1.11 · cập nhật 17/12/2026 — Stone worker declaration
 
 - Stone Check: Quick Action đổi trả đá theo cấu hình/quyền, dưới Timer; lưu PAUSE rồi mở form.

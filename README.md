@@ -1,3 +1,7 @@
+> **Demo đầy đủ:** mở `?demo=full`, đăng nhập `stone.demo` / `123456` → `02468` → Bag SO-261100037. Có sáu ảnh local, Timer và năm tình huống; phiên cũ giữ nguyên. [Dữ liệu, cách dùng và QA](docs/FULL_LAYOUT_DEMO.md).
+
+> **Bag Detail 3 cột · 21/12:** ảnh sản phẩm34%, thông tin Bag36%, thực thi30%; Timer compact, định danh dài wrap, gallery theo metadata3D/4D. [Thiết kế, kiểm thử và giới hạn](docs/BAG_DETAIL_THREE_COLUMNS.md).
+
 > **Cập nhật Đá 17/12:** Stone Check có nút đổi trả trực tiếp dưới Timer; form theo sản phẩm, số đếm touch và tổng hợp tự động. Sau gửi về Bag, theo dõi SER. [Phạm vi, kiểm thử và điểm BA/CTO cần xác nhận](docs/STONE_DECLARATION_UPDATE.md).
 
 > **Portable v1.8 — ảnh sản phẩm Demo local:** Wax mặc định có ảnh sáp; B4 có nhẫn, mặt dây, bông tai và vòng tay. Ảnh vuông/ngang/dọc, nhiều ảnh, ca thiếu/lỗi; dùng offline và không ghi đè ảnh MES. [Ca kiểm thử và nguồn ảnh](docs/DEMO_PRODUCT_PHOTOS.md).

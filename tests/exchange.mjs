@@ -296,7 +296,7 @@ assert.equal((await S()).exchangeDrafts["02468:US12-DEMO-01:MO-123:stone"], unde
 // Yêu cầu của tôi: own tickets only, view only.
 await page.locator("[data-action=back]").first().click();
 await tap("requests");
-assert.equal(await page.locator('.request-card[data-action="ex-view"]').count(), 2);
+assert.equal(await page.locator('.request-card[data-action="ex-view"]').count(), (await S()).exchange.tickets.filter(t=>t.workerId==="02468").length);
 await page.locator(`.request-card[data-id="${ser}"]`).click();
 await D.locator(`[data-ticket="${ser}"]`).waitFor();
 await closeHead();
@@ -366,7 +366,7 @@ await tap("ex-manage");
 const rowsIds = () => page.locator("[data-ex-rows] tr[data-id]").evaluateAll((x) => x.map((r) => r.dataset.id));
 assert.equal(await page.locator(".ex-tabs [aria-selected=true]").innerText(), "Đổi trả Đá");
 assert.equal(await page.locator("[data-action=ex-new-finding]").count(), 0, "no create on Đá");
-assert.equal((await rowsIds()).length, 7);
+assert.equal((await rowsIds()).length, 7 + (await S()).exchange.tickets.filter(t=>t.demoLayout && t.type==="stone").length);
 await fits("manage");
 for (const mode of ["large", "standard"]) {
   await page.evaluate((m) => Sevago.Display.setMode(m), mode);
@@ -390,7 +390,7 @@ assert.deepEqual(await rowsIds(), [ser], "filters of the tab kept");
 await page.locator('.ex-filters [data-field="code"]').fill("");
 await tap("ex-status", '[data-value=""]');
 await page.locator('.ex-filters [data-field="worker"]').selectOption("02468");
-assert.equal((await rowsIds()).length, 3);
+assert.equal((await rowsIds()).length, 3 + (await S()).exchange.tickets.filter(t=>t.demoLayout && t.type==="stone" && t.workerId==="02468").length);
 // BR-04: another person's ticket cannot be cancelled by the leader.
 assert.ok(await page.locator(`tr[data-id="${ser}"] [data-action=ex-cancel]`).isDisabled());
 await page.locator('.ex-filters [data-field="worker"]').selectOption("");
