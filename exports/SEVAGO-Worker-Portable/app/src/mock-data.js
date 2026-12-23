@@ -25,9 +25,13 @@ Sevago.Mock = (() => {
     "Chờ OUT": "off",
     "Đã OUT": "out",
   };
+  // Demo worker profiles. skillGrade / skillGradeMax = bậc nghề from the HR profile;
+  // Production reads them from MES/HR and shows nothing when they are missing.
   const workers = [
     {
       id: "06312",
+      skillGrade: 4,
+      skillGradeMax: 7,
       code: "NV001",
       name: "Thiên Bụt",
       wc: "B4",
@@ -52,6 +56,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "06313",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV002",
       name: "Nguyễn Văn An",
       wc: "B4",
@@ -66,6 +72,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "06314",
+      skillGrade: 2,
+      skillGradeMax: 7,
       code: "NV003",
       name: "Trần Thị Mai",
       wc: "B4",
@@ -74,6 +82,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "06315",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV004",
       name: "Lê Minh Hòa",
       wc: "B4",
@@ -82,6 +92,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "06316",
+      skillGrade: 5,
+      skillGradeMax: 7,
       code: "NV005",
       name: "Phạm Ngọc Lan",
       wc: "B4",
@@ -90,6 +102,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "06317",
+      skillGrade: 2,
+      skillGradeMax: 7,
       code: "NV006",
       name: "Đỗ Thành Nam",
       wc: "B4",
@@ -99,6 +113,8 @@ Sevago.Mock = (() => {
     // V7 login demo employees.
     {
       id: "05679",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV007",
       name: "Mai Phương",
       wc: "B4",
@@ -107,6 +123,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "00887",
+      skillGrade: 4,
+      skillGradeMax: 7,
       code: "NV008",
       name: "Trần Thị Trang",
       wc: "B4",
@@ -115,6 +133,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "04410",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV009",
       name: "Lê Văn Hùng",
       wc: "B4",
@@ -125,6 +145,8 @@ Sevago.Mock = (() => {
     // US-12 demo: Stone check worker and Tổ trưởng.
     {
       id: "02468",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV010",
       name: "Nguyễn Thị Thu",
       wc: "WC-0137",
@@ -133,6 +155,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "01001",
+      skillGrade: 5,
+      skillGradeMax: 7,
       code: "TT001",
       name: "Phạm Thị Hồng",
       wc: "B4",
@@ -143,6 +167,8 @@ Sevago.Mock = (() => {
     // Workers of one station only, so each station can be shown on its own.
     {
       id: "03101",
+      skillGrade: 2,
+      skillGradeMax: 7,
       code: "NV011",
       name: "Lê Thị Cúc",
       wc: "K6-1164031366-0002",
@@ -151,6 +177,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "03102",
+      skillGrade: 3,
+      skillGradeMax: 7,
       code: "NV012",
       name: "Võ Văn Tài",
       wc: "K6-1164031366-0002",
@@ -159,6 +187,8 @@ Sevago.Mock = (() => {
     },
     {
       id: "04201",
+      skillGrade: 4,
+      skillGradeMax: 7,
       code: "NV013",
       name: "Trần Văn Khoa",
       wc: "WC-M01",

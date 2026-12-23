@@ -12,7 +12,7 @@ Sevago.ScannerDemoLayout = (() => {
     host.remove(); host = panel = null;
     if (reopen && wasOpen) dialog.showModal();
   }
-  function sync(dialog, {enabled, content, onCancel}) {
+  function sync(dialog, {enabled, content, onCancel, bindSurface}) {
     if (!enabled) return release(dialog, true);
     if (!host) {
       host = document.createElement('dialog');
@@ -35,6 +35,7 @@ Sevago.ScannerDemoLayout = (() => {
         if (Sevago.Keyboard?.active) Sevago.Keyboard.close();
         else onCancel();
       });
+      bindSurface(host, e => e.target === host);
       host.showModal();
       if (wasOpen) dialog.show();
     }

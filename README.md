@@ -1,3 +1,5 @@
+**Demo online:** [SEVAGO Worker App](https://longproduct.github.io/sevago-mes-worker/?demo=full) · `stone.demo / 123456` → nhân viên `02468`. [Portable offline](https://longproduct.github.io/sevago-mes-worker/exports/SEVAGO-Worker-SingleFile-v1.11.html?demo=full).
+
 > **Demo đầy đủ:** mở `?demo=full`, đăng nhập `stone.demo` / `123456` → `02468` → Bag SO-261100037. Có sáu ảnh local, Timer và năm tình huống; phiên cũ giữ nguyên. [Dữ liệu, cách dùng và QA](docs/FULL_LAYOUT_DEMO.md).
 
 > **Bag Detail 3 cột · 21/12:** ảnh sản phẩm34%, thông tin Bag36%, thực thi30%; Timer compact, định danh dài wrap, gallery theo metadata3D/4D. [Thiết kế, kiểm thử và giới hạn](docs/BAG_DETAIL_THREE_COLUMNS.md).

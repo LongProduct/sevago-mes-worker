@@ -41,7 +41,7 @@
 .cl-state > div { flex: 1; min-width: 0; }
 :root[data-worker-display] #dialog .cl-state strong { display: block; font-size: var(--worker-body); font-weight: 600; }
 :root[data-worker-display] #dialog .cl-state p { margin: 2px 0 0; font-size: var(--worker-label); color: var(--muted); }
-.cl-state:is([data-kind="error"], [data-kind="missing"]) { border-color: #ecc98a; background: var(--warning-bg); }
+.cl-state:is([data-kind="error"], [data-kind="missing"]) { border-color: var(--warning-border); background: var(--warning-bg); }
 .cl-state:is([data-kind="error"], [data-kind="missing"]) > svg { color: var(--warning); }
 .cl-state[data-kind="loading"] > svg { animation: refresh-spin 1s linear infinite; }
 
@@ -101,10 +101,8 @@
 /* ---------------- Short viewport ---------------- */
 @media (max-height: 560px) and (orientation: landscape) {
   /* Bag Detail: the room goes to the three columns. */
-  :root[data-worker-display] .exec-three.work { grid-template-rows: 36px minmax(0, 1fr) 56px; padding-top: 6px; gap: 6px; }
+  :root[data-worker-display] .exec-three.work { --exec-action: 56px; grid-template-rows: 36px minmax(0, 1fr) calc(var(--exec-action) + 8px); padding-top: 6px; gap: 6px; }
   .exec-three :is(.execution-chevron, .chevron-step, .chevron-inner) { height: 36px; min-height: 36px; }
-  :root[data-worker-display] .exec-three .execution-action-bar,
-  :root[data-worker-display] .exec-three .execution-action-bar .btn { height: 56px; min-height: 56px; }
   .exec-three .execution-column { padding: 8px; }
   .exec-three .execution-information { gap: 6px; }
   :root[data-worker-display] .exec-three .state-panel { min-height: 84px; padding: 6px 8px; gap: 2px; }

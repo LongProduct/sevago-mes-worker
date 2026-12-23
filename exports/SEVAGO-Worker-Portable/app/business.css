@@ -858,7 +858,7 @@
   grid-template-columns: 32px minmax(0, 1fr) 212px;
 }
 .cl-item[data-result="ng"] {
-  border-color: #ecc98a;
+  border-color: var(--warning-border);
   background: var(--warning-bg);
 }
 .cl-step {
@@ -1316,7 +1316,7 @@
   right: 12px;
   top: 50%;
   height: 2px;
-  background: var(--exec-off, #b93636);
+  background: var(--danger);
   animation: scan-line 1.6s ease-in-out infinite alternate;
 }
 @keyframes scan-line {
@@ -1712,7 +1712,7 @@ body[data-motion="off"] .scan-art i {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #e8efff;
+  background: var(--processing-bg);
   color: var(--exec-in);
   flex: none;
 }
@@ -1758,12 +1758,12 @@ body[data-motion="off"] .scan-art i {
 }
 #dialog .dialog-foot .btn.danger-outline {
   background: #fff;
-  color: var(--exec-off);
-  border: 2px solid var(--exec-off);
+  color: var(--exec-danger);
+  border: 2px solid var(--exec-danger);
 }
 #dialog .dialog-foot .btn.danger {
-  background: var(--exec-off);
-  border-color: var(--exec-off);
+  background: var(--exec-danger);
+  border-color: var(--exec-danger);
   color: #fff;
 }
 #dialog .dialog-foot .btn:disabled {
@@ -1829,11 +1829,11 @@ body[data-motion="off"] .scan-art i {
   border: 2px solid var(--muted);
 }
 .rj-option[aria-checked="true"] {
-  border-color: var(--exec-off);
-  background: #fdf0f0;
+  border-color: var(--danger);
+  background: var(--danger-bg);
 }
 .rj-option[aria-checked="true"] .rj-dot {
-  border: 6px solid var(--exec-off);
+  border: 6px solid var(--danger);
 }
 .rj-note textarea {
   min-height: 64px;
@@ -1871,7 +1871,7 @@ body[data-motion="off"] .scan-art i {
   flex-direction: column;
   gap: 4px;
   color: var(--muted);
-  background: #f1f2f0;
+  background: var(--background);
 }
 .exec-v4 .product-image.is-empty svg {
   width: 40px;
@@ -1918,3 +1918,10 @@ body[data-motion="off"] .scan-art i {
 .out-supervisor:has(> .btn) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .out-supervisor > .out-sup-status { grid-column: 1 / -1; }
 #dialog .out-supervisor > .btn { height: 52px; white-space: nowrap; }
+
+/* Shared unsent-form close guard. The original modal stays mounted underneath. */
+dialog.dismiss-confirm { width:min(480px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:0; border:1px solid var(--border); border-radius:8px; color:var(--text); background:#fff; font-family:"Be Vietnam Pro",system-ui,sans-serif; }
+dialog.dismiss-confirm::backdrop { background:#0006; }
+dialog.dismiss-confirm .dialog-head, dialog.dismiss-confirm .dialog-body, dialog.dismiss-confirm .dialog-foot { padding:16px; }
+dialog.dismiss-confirm .dialog-foot { display:flex; gap:12px; }
+dialog.dismiss-confirm .btn { min-height:48px; flex:1; }

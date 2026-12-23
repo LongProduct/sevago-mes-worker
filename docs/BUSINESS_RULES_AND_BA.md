@@ -50,6 +50,7 @@ Công thức hao hụt trong demo cũ là công thức minh họa. Brief mới c
 10. Auth, phân quyền, auto-lock, switch worker, kiosk OS và session recovery thật.
 11. Chính sách offline, đồng bộ và xử lý xung đột / idempotency server.
 12. Màn hình touch thực tế, găng tay, ánh sáng, kích thước thiết bị và thử nghiệm tại xưởng.
+13. Bậc nghề trên nút đổi người: tên trường trong hồ sơ nhân viên MES/HR (demo dùng `skillGrade` / `skillGradeMax`, thang 7 bậc) và thang bậc có giống nhau cho mọi công đoạn không. Thiếu dữ liệu thì app chỉ hiện tên, không tự điền.
 
 Tất cả lựa chọn demo có thể rà trong `src/core.js`, `src/mock-data.js` và cấu hình Chế độ thử. Không dùng LocalStorage làm nguồn xác thực nghiệp vụ Production.
 

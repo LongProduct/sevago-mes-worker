@@ -1,0 +1,133 @@
+/* Semantic colour layer (23/12/2026). Loaded last; colours only: no size, spacing or layout.
+   Tokens live in styles.css :root. Rules:
+   - Neutral: page, containers, information, icons, secondary actions.
+   - Brand: identity, the active selection, the main action.
+   - Processing (blue): in progress. Success (green): done / OK. Warning (amber): paused,
+     waiting for handover, attention. Danger (red): error, NG, destructive action.
+   Colour is never the only signal: states keep their label, icon or stepper text. */
+
+/* ---------------- 1. Header: white, neutral icons and worker information ---------------- */
+.compact-shell .topbar { background: var(--surface); border-bottom-color: var(--border); color: var(--text); }
+.compact-shell .topbar .btn.icon:not(.search-scan .btn),
+.compact-shell .topbar .sys-account-btn { color: var(--text); border-color: var(--border); background: var(--surface); }
+.compact-shell .topbar .location strong { color: var(--text); }
+.compact-shell .topbar .location small { color: var(--text-secondary-strong); }
+.topbar .worker-switch.profile { background: var(--surface); border-color: var(--border); color: var(--text); }
+.topbar .worker-switch.profile strong { color: var(--text); }
+:root[data-worker-display] .worker-switch.profile small,
+.topbar .worker-switch.profile small { color: var(--text-secondary-strong); }
+.topbar .worker-switch svg { color: var(--text-secondary); }
+@media (hover: hover) { .topbar .worker-switch:hover { background: var(--button-hover-surface); } }
+.compact-shell .search-scan { border-color: var(--border); }
+.compact-shell .search-scan .btn.icon,
+.compact-shell .search-scan .btn.icon[data-action="scan-arm"],
+.search-scan-icon { color: var(--text-secondary); }
+.header-bag h1 { color: var(--text); }
+
+/* ---------------- 2. Status tabs: brand only for the active tab ---------------- */
+.is-list .filters button { background: var(--secondary); color: var(--text); }
+.is-list .filters button:hover { background: var(--secondary-hover); }
+.is-list .filters button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.is-list .filters button .tab-count { background: var(--surface); color: var(--text); }
+.is-list .filters button[aria-pressed="true"] .tab-count { background: #ffffff2e; color: #fff; }
+.is-list .list-tools > .btn { background: var(--surface); color: var(--text); border-color: var(--border); }
+.is-list .requests-button .tab-count { background: var(--secondary); color: var(--text); }
+
+/* Bag list rows: status text follows the Bag state; the row itself stays neutral. */
+.task-status { color: var(--text-secondary-strong); }
+.bag-task:is([data-state="on"], [data-state="setup"]) :is(.task-status, .task-time) { color: var(--processing); }
+.bag-task[data-state="ready"] .task-status { color: var(--text); }
+.bag-task:is([data-state="pause"], [data-state="pending"], [data-state="off"]) :is(.task-status, .task-time) { color: var(--warning); }
+.bag-task[data-state="out"] .task-status { color: var(--success); }
+.bag-task[data-invalid="true"] .task-status { color: var(--danger); }
+
+/* ---------------- 3. Execution stepper ---------------- */
+.chevron-step[data-state="upcoming"] { --chevron-color: var(--step-upcoming-bg); --chevron-text: var(--step-upcoming-text); --chevron-outline: transparent; }
+.chevron-step[data-state="completed"] { --chevron-color: var(--step-completed-bg); --chevron-text: var(--step-completed-text); --chevron-outline: transparent; }
+.chevron-step[data-state="ready"] { --chevron-color: var(--step-ready-bg); --chevron-text: var(--step-ready-text); --chevron-outline: var(--brand); }
+.chevron-step[data-state="running"] { --chevron-color: var(--step-running-bg); --chevron-text: var(--step-running-text); --chevron-outline: transparent; }
+.chevron-step[data-state="paused"] { --chevron-color: var(--step-paused-bg); --chevron-text: var(--step-paused-text); --chevron-outline: transparent; }
+.chevron-step[data-state="pending"] { --chevron-color: var(--step-pending-bg); --chevron-text: var(--step-pending-text); --chevron-outline: transparent; }
+/* OUT waiting for handover = amber outline (the next step, not yet done). */
+.exec-three[data-state="off"] .chevron-step[data-step="OUT"][data-state="ready"] { --chevron-color: var(--warning-bg); --chevron-text: var(--warning); --chevron-outline: var(--warning); }
+.chevron-step[data-state="upcoming"] .chevron-number { background: var(--surface); color: var(--text-secondary); }
+.chevron-step[data-state="completed"] .chevron-number { background: var(--success); color: #fff; }
+.chevron-step[data-state="ready"] .chevron-number { background: var(--secondary); color: var(--text); }
+.chevron-step[data-state="running"] .chevron-number { background: #fff; color: var(--processing); }
+.chevron-step:is([data-state="paused"], [data-state="pending"]) .chevron-number { background: var(--warning); color: #fff; }
+
+/* ---------------- 4–6. Bag information, quantity / weight, product viewer ---------------- */
+.exec-three .bag-reference :is(dt, .product-identification span) { color: var(--text-secondary); }
+.exec-three .bag-reference :is(dd, .bag-primary-id h2, .bag-primary-id p) { color: var(--text); }
+.exec-three .bag-reference .bag-metrics { background: var(--background); }
+.exec-three .bag-reference .bag-metrics dt { color: var(--text-secondary-strong); }
+.exec-three .bag-reference .bag-metrics dd { color: var(--text); }
+.exec-three .bag-reference .bag-metrics :is(dd small, .weight-unit) { color: var(--text-secondary-strong); }
+.exec-three .inline-viewer .media-segments button { color: var(--text); border-color: var(--border); background: var(--surface); }
+.exec-three .inline-viewer .media-segments [aria-pressed="true"] { background: var(--primary-light); border-color: var(--brand); color: var(--brand); }
+
+/* ---------------- 7. Execution timer and state panel follow the Bag state ---------------- */
+.exec-three .state-panel { background: var(--background); }
+.exec-three .state-panel .state-eyebrow { color: var(--text-secondary-strong); }
+.exec-three .execution-timer { color: var(--text); }
+.exec-three:is([data-state="on"], [data-state="setup"]) .state-panel { background: var(--processing-bg); }
+.exec-three:is([data-state="on"], [data-state="setup"]) :is(.state-panel .state-eyebrow, .execution-timer) { color: var(--processing); }
+.exec-three:is([data-state="pause"], [data-state="pending"], [data-state="off"]) .state-panel { background: var(--warning-bg); }
+.exec-three:is([data-state="pause"], [data-state="pending"], [data-state="off"]) :is(.state-panel .state-eyebrow, .execution-timer) { color: var(--warning); }
+.exec-three[data-state="out"] .state-panel { background: var(--success-bg); }
+.exec-three[data-state="out"] :is(.state-panel .state-eyebrow, .execution-timer) { color: var(--success); }
+.exec-three .state-panel :is(.state-title, .state-hero, strong) { color: var(--text); }
+.exec-three .state-panel .warning-text { color: var(--warning); }
+.exec-three .execution-durations :is(span, small, dt) { color: var(--text-secondary); }
+.exec-three .execution-durations strong { color: var(--text); }
+
+/* ---------------- 8. Secondary buttons: neutral outline ---------------- */
+.exec-v6 .execution-panel-action,
+.exec-three .execution-panel-action,
+.exec-three .bag-info-button,
+.exec-three .guide-button { background: var(--surface); border-color: var(--border); color: var(--text); }
+.exec-v6 .execution-panel-action svg,
+.exec-three .bag-info-button svg { color: var(--text-secondary); }
+.exec-v6 .execution-panel-action:active { background: var(--secondary); }
+.context-action.btn { background: var(--surface); border-color: var(--border); color: var(--text); }
+.context-action .receive-count { background: var(--text); color: #fff; }
+
+/* ---------------- 9. Primary buttons ---------------- */
+/* Main action = brand, PAUSE = warning, destructive = danger (tokens in styles.css). */
+.btn.primary { background: var(--brand); color: #fff; }
+.btn.danger,
+#dialog .dialog-foot .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger-outline,
+#dialog .dialog-foot .btn.danger-outline { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+
+/* ---------------- 10. Status badges ---------------- */
+.badge { color: var(--text); background: var(--secondary); }
+.badge.processing { color: var(--processing); background: var(--processing-bg); }
+.badge.success { color: var(--success); background: var(--success-bg); }
+.badge.warning { color: var(--warning); background: var(--warning-bg); }
+.badge.error { color: var(--danger); background: var(--danger-bg); }
+.badge.accent { color: var(--brand); background: var(--primary-light); }
+
+/* ---------------- 11. Self-inspection checklist ---------------- */
+.cl-eval .cl-ok[aria-pressed="true"] { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.cl-eval .cl-ng[aria-pressed="true"] { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.cl-item[data-result="ok"] { border-color: var(--success-border); }
+.cl-item[data-result="ng"] { border-color: var(--danger-border); background: var(--danger-bg); }
+.cl-img[data-kind="ok"] { border-color: var(--success); }
+.cl-img[data-kind="ok"] span { background: var(--success); }
+.cl-img[data-kind="ng"] { border-color: var(--danger); }
+.cl-img[data-kind="ng"] span { background: var(--danger); color: #fff; }
+.cl-conclusion[data-kind="ng"] { background: var(--danger-bg); border-color: var(--danger-border); }
+.cl-conclusion[data-kind="ng"] .cl-conclusion-icon { color: var(--danger); }
+.cl-conclusion[data-kind="ok"] { background: var(--success-bg); border-color: var(--success-border); }
+.cl-conclusion[data-kind="ok"] .cl-conclusion-icon { color: var(--success); }
+
+/* ---------------- 12. System status bar ---------------- */
+.device-pill i { background: var(--success); }
+.device-pill[data-tone="warn"] i { background: var(--warning); }
+.device-pill[data-tone="warn"] b { color: var(--warning); }
+.device-pill[data-tone="error"] i { background: var(--danger); }
+.device-pill[data-tone="error"] b { color: var(--danger); }
+
+/* Amber text on the current (brand-tinted) row keeps AA */
+.bag-task.current:is([data-state="pause"], [data-state="pending"], [data-state="off"]) :is(.task-status, .task-time, .task-priority) { color: var(--warning-strong); }

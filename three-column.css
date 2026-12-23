@@ -1,7 +1,6 @@
 /* Bag Detail only. Uses the existing shell, gallery, timer and actions. */
-:root[data-worker-display] .mes.is-execution .topbar { height:52px; min-height:52px; padding-block:4px; }
 :root[data-worker-display] .mes.is-execution .header-bag .badge { display:inline-flex; }
-:root[data-worker-display] .exec-three.work { padding:8px 12px 0; gap:8px; grid-template-rows:40px minmax(0,1fr) 64px; }
+:root[data-worker-display] .exec-three.work { --exec-action:64px; padding:8px 12px 0; gap:8px; grid-template-rows:40px minmax(0,1fr) calc(var(--exec-action) + 8px); }
 .exec-three .execution-progress { min-height:0; }
 .exec-three .execution-chevron { height:40px; min-height:40px; }
 .exec-three .chevron-step,.exec-three .chevron-inner { min-height:0; height:40px; }
@@ -46,11 +45,15 @@
 .exec-three .execution-panel-action { font-size:16px; height:auto; min-height:48px; padding:6px 8px; white-space:normal; }
 .exec-three .ex-bag-status { flex-wrap:wrap; font-size:14px; }
 .exec-three .ex-bag-status > div { flex-basis:100%; }
-:root[data-worker-display] .exec-three .execution-action-bar { height:64px; min-height:64px; grid-template-columns:1fr 2fr; padding:0; }
-:root[data-worker-display] .exec-three .execution-action-bar .btn { height:64px; min-height:64px; }
+/* Shared Execution Action Bar: room above the status bar, same for every state.
+   It spans the full width so the buttons stay on the 12px page edge; its 8px top
+   padding replaces the grid gap, so the columns keep 8px to the buttons. No divider:
+   the bar sits on the page background; only the status bar keeps its top line. */
+:root[data-worker-display] .exec-three .execution-action-bar { box-sizing:border-box; height:calc(var(--exec-action) + 16px); min-height:0; width:calc(100% + 24px); max-width:none; justify-self:start; margin:-8px -12px 0; padding:8px 12px; gap:8px; border:0; background:transparent; grid-template-columns:1fr 2fr; align-items:stretch; }
+:root[data-worker-display] .exec-three .execution-action-bar .btn { height:var(--exec-action); min-height:var(--exec-action); margin:0; }
 .exec-three .execution-action-bar[data-count="1"] { grid-template-columns:1fr; }
 @media (orientation:portrait) and (max-width:900px) {
- :root[data-worker-display] .exec-three.work { grid-template-rows:40px minmax(0,1fr) 64px; }
+ :root[data-worker-display] .exec-three.work { grid-template-rows:40px minmax(0,1fr) calc(var(--exec-action) + 8px); }
  .exec-three .execution-surface { grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow-y:auto; }
  .exec-three .product-viewer { min-height:320px; }
  .exec-three .execution-information { grid-column:1 / -1; }
@@ -75,7 +78,7 @@
 .exec-three .product-identification > div { display:flex; flex-direction:column; justify-content:center; }
 .exec-three .reference-material { flex-shrink:0; border-top:1px solid var(--border); padding-top:8px; }
 :root[data-worker-display] .exec-three .bag-reference dd { font-size:18px; font-weight:600; }
-.exec-three .bag-reference .bag-metrics { padding:8px 10px; border-radius:8px; background:#e7efec; }
+.exec-three .bag-reference .bag-metrics { padding:8px 10px; border-radius:8px; background:var(--primary-light); }
 :root[data-worker-display] .exec-three .bag-metrics dd { font-size:28px; font-weight:700; }
 :root[data-worker-display] .exec-three .state-panel { flex:1 0 auto; min-height:104px; display:flex; justify-content:center; align-items:center; }
 :root[data-worker-display] .exec-three .execution-timer { font-size:clamp(40px,3.9vw,48px); }

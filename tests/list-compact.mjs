@@ -113,7 +113,7 @@ for (const total of [30, 60, 100]) {
     g.search.top >= g.header.top && g.search.bottom <= g.header.bottom,
     "Search & Scan lives in the header",
   );
-  near(g.search.height, 52, "search height");
+  near(g.search.height, 48, "search height");
   assert.equal(g.tabsClipped, false, "all status tabs visible");
   assert.equal(g.pageX || g.tableX, false, "no horizontal scroll");
   assert.equal(g.pageY, false, "page itself does not scroll");

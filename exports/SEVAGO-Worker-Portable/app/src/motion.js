@@ -5,6 +5,9 @@
 window.Sevago = window.Sevago || {};
 Sevago.Motion = (() => {
   const EASE = "cubic-bezier(.2,.8,.2,1)";
+  // Highlight for a changed row: the --row-flash token (styles.css), resolved for WAAPI.
+  const flash = () =>
+    getComputedStyle(document.documentElement).getPropertyValue("--row-flash").trim() || "#dbeafe";
   let prev = null,
     seen = null, // Bag states last shown on the list → "what changed while I was away"
     last = null; // running effect, resumed if the screen is redrawn meanwhile
@@ -36,7 +39,7 @@ Sevago.Motion = (() => {
         if (changed.includes(row.dataset.id))
           play(
             row,
-            [{ backgroundColor: "#bfe3d3" }, { backgroundColor: "#bfe3d3", offset: 0.35 }, {}],
+            [{ backgroundColor: flash() }, { backgroundColor: flash(), offset: 0.35 }, {}],
             1100,
             160,
             skip,

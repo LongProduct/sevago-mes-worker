@@ -270,7 +270,7 @@
     return labels[b.state];
   }
   const badge = (b) =>
-    `<span class="badge ${b.state === "out" ? "success" : ["pause", "pending", "off"].includes(b.state) ? "warning" : ["ready", "setup", "on"].includes(b.state) ? "accent" : ""}">${esc(statusLabel(b))}</span>`;
+    `<span class="badge ${b.state === "out" ? "success" : ["pause", "pending", "off"].includes(b.state) ? "warning" : ["setup", "on"].includes(b.state) ? "processing" : ""}">${esc(statusLabel(b))}</span>`;
   const can = (p) => worker().permissions.includes(p),
     online = () =>
       state.online &&
@@ -313,7 +313,32 @@
         btn("Đã hiểu", "close"),
       );
   }
+  const dismiss = Sevago.ModalDismiss.attach(dialog, {
+    close: () => {
+      scanCtx = null;
+      batchIn = null;
+      receivingSession = null;
+      closeDialog();
+      if (view === "list") listRerender();
+    },
+    isBusy: () => busy || batchBusy || mcBusy || authBusy,
+    keyboard: Keyboard,
+    draft: () => {
+      if (exForm) {
+        const d = exchangeFormCtx().d;
+        return {pieces:d.pieces, supply:d.supply};
+      }
+      if (dialog.dataset.drawer === "scan") return {items:scanCtx?.items || [], manual: [...dialog.querySelectorAll("input,textarea")].map(e=>[e.name,e.value])};
+      if (dialog.querySelector('[data-form="batch-in"]')) return batchIn;
+      if (dialog.dataset.drawer === "off") {
+        const d = state.offDrafts[offBagId];
+        if (d) { const {step, ...content} = d; return content; }
+      }
+      return null;
+    },
+  });
   function closeDialog() {
+    dismiss.reset();
     Sevago.ProductImages?.close();
     capturePauseDraft();
     if (pauseFormContext) {
@@ -353,8 +378,11 @@
     form = "",
     wide = false,
     contextId = selectedId,
+    options = {},
   ) {
+    const identity = form ? `${form}:${contextId}` : "";
     const swap = dialog.open;
+    const preserved = dismiss.checkpoint(identity);
     closeDialog();
     dialog.toggleAttribute("data-swap", swap);
     modalBagId = contextId;
@@ -362,6 +390,7 @@
       (wide ? "wide " : "") + (view === "work" ? "execution-context" : "");
     dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2>${btn(icon("close"), "close", "icon", 'aria-label="Đóng hộp thoại"')}</div>${form ? `<form class="dialog-form" data-form="${form}" novalidate>` : ""}<div class="dialog-body">${body}<p class="form-error" role="alert"></p></div><div class="dialog-foot">${footer}</div>${form ? "</form>" : ""}`;
     dialog.showModal();
+    dismiss.begin({closeOnOutsideClick: !["off", "batch-in", "handoff", "pause", "exchange-cancel", "shift-change"].includes(form), ...options}, identity, preserved);
   }
   function showDrawer(
     title,
@@ -370,8 +399,9 @@
     form = "",
     contextId = selectedId,
     kind = "info",
+    options = {},
   ) {
-    showDialog(title, body, footer, form, false, contextId);
+    showDialog(title, body, footer, form, false, contextId, options);
     dialog.classList.add("execution-drawer");
     dialog.dataset.drawer = kind;
     drawerState = { kind, contextId };
@@ -1003,8 +1033,14 @@
     `<div class="sys-account sys-account--${variant}"><button type="button" class="sys-account-btn" data-action="sys-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="Tài khoản hệ thống">${icon("circleUser")}</button><div class="sys-menu" id="sys-menu" role="menu" aria-label="Tài khoản hệ thống" hidden><button type="button" role="menuitem" data-action="display-settings">${icon("settings")}<span>Cỡ chữ</span></button><button type="button" role="menuitem" data-action="system-logout">${icon("logout")}<span>Đăng xuất hệ thống</span></button></div></div>`;
   /* Worker information = the switch button (one clickable component):
      tap → end the Worker Session → Worker Login. No dropdown. */
+  // Line 2 = bậc nghề from the worker profile. No grade in the profile → name only;
+  // the employee code is never shown here.
+  const skillGrade = (w = worker()) =>
+    Number.isFinite(w?.skillGrade)
+      ? `Bậc nghề ${w.skillGrade}${Number.isFinite(w.skillGradeMax) ? "/" + w.skillGradeMax : ""}`
+      : "";
   const workerSwitch = () =>
-    `<button type="button" class="profile worker-switch" data-action="switch" aria-label="Đổi người · ${esc(worker().name)} · ${worker().id}"><span class="worker-switch-copy"><strong>${esc(worker().name)}</strong><small>${worker().id} · Đổi người</small></span>${icon("swap")}</button><span class="header-divider" aria-hidden="true"></span>${systemAccountMenu("header")}`;
+    `<button type="button" class="profile worker-switch" data-action="switch" aria-label="Đổi người · ${esc(worker().name)}${skillGrade() ? " · " + skillGrade() : ""}"><span class="worker-switch-copy"><strong>${esc(worker().name)}</strong>${skillGrade() ? `<small>${skillGrade()}</small>` : ""}</span>${icon("swap")}</button><span class="header-divider" aria-hidden="true"></span>${systemAccountMenu("header")}`;
   // System account popover (Worker Login). Toggled in place: no re-render,
   // so the typed employee code and the form position never change.
   function sysMenu(open, focusButton = false) {
@@ -1398,7 +1434,7 @@
     const total = assigned().filter(b => b.state === "in").length;
     const content = `<p>Bag chờ nhận · ${total}</p>${demoScanPanel({ expectedId, head: false, rows })}${demoScanAllButton({ expectedId, rows })}`;
     Sevago.ScannerDemoLayout.sync(dialog, { enabled: demoMode() && !hidden,
-      content, onCancel: () => { receivingSession = null; closeDialog(); } });
+      content, onCancel: () => dismiss.request("escape"), bindSurface: dismiss.bindSurface });
   }
   // Demo-only scan codes for the trap cases (never Production data).
   /* ---------------- Scanner simulation (Demo Mode only) ----------------
@@ -2100,11 +2136,7 @@
   function receiveAction(a, el) {
     if (batchBusy) return;
     if (a === "bi-close") {
-      batchIn = null;
-      receivingSession = null;
-      closeDialog();
-      // Scans made in the Receiving Interface stay verified (checkboxes).
-      if (view === "list") listRerender();
+      dismiss.request("button");
       return;
     }
     if (a === "rj-open") {
@@ -2998,7 +3030,7 @@
           : "");
     }
     if (open || !dialog.open || dialog.dataset.drawer !== "mc") {
-      showDialog("Xác thực cân MC", body, foot, "", false, selectedId);
+      showDialog("Xác thực cân MC", body, foot, "", false, selectedId, {closeOnOutsideClick:false});
       dialog.classList.add("fullscreen-form", "mc-dialog");
       dialog.dataset.drawer = "mc";
     } else {
@@ -3813,11 +3845,6 @@
               .map((r) => r.bagId),
           );
           break;
-        case "mc-close":
-          if (mcBusy)
-            throw Error("Đang xác nhận OUT. Chờ hoàn tất trước khi đóng.");
-          closeDialog();
-          break;
         case "demo-daily-20":
           demoDaily20();
           break;
@@ -3839,10 +3866,8 @@
           break;
         }
         case "close":
-          if (dialog.dataset.drawer === "mc" && mcBusy)
-            throw Error("Đang xác nhận OUT. Chờ hoàn tất trước khi đóng.");
-          receivingSession = null; // left Quick Receive without IN
-          closeDialog();
+        case "mc-close":
+          dismiss.request("button");
           break;
         case "fullscreen":
           await fullscreen();
@@ -3935,11 +3960,7 @@
           break;
         }
         case "scan-cancel":
-          scanCtx = null;
-          receivingSession = null;
-          closeDialog();
-          // Scans made in the modal change the list (verified rows, checkboxes).
-          if (view === "list") listRerender();
+          dismiss.request("button");
           break;
         case "scan-open-list":
           scanCtx = null;
@@ -4370,6 +4391,7 @@
             "Đặt lại toàn bộ dữ liệu demo?",
             "<p>Các Bag, yêu cầu và lịch sử thao tác mẫu sẽ trở về ban đầu. Bạn cần đăng nhập lại.</p>",
             cancel() + btn("Đặt lại demo", "reset", "primary"),
+            "", false, selectedId, {closeOnOutsideClick:false},
           );
           break;
         case "reset":
@@ -5093,12 +5115,6 @@
       e.preventDefault();
       action("open-bag", row);
     }
-  });
-  dialog.addEventListener("cancel", (e) => {
-    e.preventDefault();
-    if (dialog.dataset.drawer === "mc" && mcBusy) return;
-    receivingSession = null;
-    closeDialog();
   });
   document.addEventListener("change", (e) => {
     if (e.target.id === "bag-search") {

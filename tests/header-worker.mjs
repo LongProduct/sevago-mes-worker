@@ -83,13 +83,15 @@ assert.ok(
   L.xs.every((x, i) => !i || x > L.xs[i - 1]),
   "left → right order",
 );
-assert.equal(L.ws.h, 48, "worker info 44px");
-assert.equal(L.acc.w, 44);
-assert.equal(L.acc.h, 44);
+assert.equal(L.ws.h, 48, "worker info 48px");
+// List header buttons share the 48px Search & Scan height (23/12/2026).
+assert.equal(L.acc.w, 48);
+assert.equal(L.acc.h, 48);
 assert.match(L.wsText, /Thiên Bụt/);
-assert.match(L.wsText, /06312 · Đổi người/);
-assert.doesNotMatch(L.wsText, /Công nhân/);
-assert.match(L.wsText, /Đổi người/, "visible action inside the single worker button");
+// Line 2 = bậc nghề from the profile (23/12/2026): no employee code, no "Đổi người" label.
+assert.match(L.wsText, /Bậc nghề 4\/7/);
+assert.doesNotMatch(L.wsText, /06312|Đổi người|Công nhân/);
+assert.match(await page.locator(".topbar .worker-switch").getAttribute("aria-label"), /^Đổi người · Thiên Bụt/, "still announced as the switch action");
 assert.equal(L.old, 0, "no separate switch / account buttons");
 assert.ok(!L.overflow && !L.pageScroll, "fits 1024px");
 assert.ok(L.header <= 64, "header height " + L.header);
@@ -108,7 +110,7 @@ const compact = await page.locator('.worker-switch').evaluate(e => {
 assert.ok(compact.width>=180 && compact.width<=210);
 assert.equal(compact.height,48);
 assert.equal(compact.padding,'4px 10px');
-assert.deepEqual(compact.lines,['Thiên Bụt','06312 · Đổi người']);
+assert.deepEqual(compact.lines,['Thiên Bụt','Bậc nghề 4/7']);
 assert.equal(compact.internalDivider,0);
 // Long names truncate; the code/action and other header targets stay visible.
 const longName = await page.locator('.worker-switch').evaluate(e => {
@@ -123,7 +125,7 @@ assert.equal(longName.width,210);
 assert.ok(longName.overflow && longName.labelFits);
 assert.equal(longName.ellipsis,'ellipsis');
 assert.equal(longName.nameH,18);
-assert.equal(longName.labelText,'06312 · Đổi người');
+assert.equal(longName.labelText,'Bậc nghề 4/7');
 for (const [width,height] of [[1280,720],[1366,768],[1920,1080]]) {
   await page.setViewportSize({width,height});
   const g=await group('.topbar');
@@ -133,7 +135,7 @@ for (const [width,height] of [[1280,720],[1366,768],[1920,1080]]) {
 await page.setViewportSize({width:1024,height:600});
 const requestsButton=page.locator('[data-action=requests]').first();
 await requestsButton.click();
-assert.match(await page.locator('.topbar .worker-switch').innerText(),/Đổi người/);
+assert.match(await page.locator('.topbar .worker-switch').innerText(),/Bậc nghề 4\/7/);
 assert.ok(!(await group('.topbar')).overflow,'supporting screen header fits');
 await page.locator('[data-action=back]').first().click();
 
@@ -183,7 +185,8 @@ assert.deepEqual(D.order.slice(-5), [
   "auth",
 ]);
 assert.equal(D.ws.h, 48);
-assert.equal(D.acc.w, 44);
+assert.equal(D.acc.w, 48); // Same Base Header as the Bag list (23/12/2026).
+assert.equal(D.header, L.header, "detail header = list header");
 assert.ok(!D.overflow && !D.pageScroll, "detail header fits 1024px");
 assert.ok(D.header <= 64, "detail header height " + D.header);
 if (shots) await page.screenshot({ path: `${shots}/header-detail.png` });

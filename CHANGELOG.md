@@ -2,6 +2,34 @@
 
 Ghi từ v1.11. Thay đổi của các bản trước nằm trong `docs/`.
 
+## v1.11 · Hệ thống màu ngữ nghĩa · 23/12/2026
+
+- Giao diện trung tính + màu trạng thái + Brand làm điểm nhấn. Token trong `styles.css`, màu từng thành phần trong `semantic.css` (nạp cuối). Bố cục, cỡ chữ, kích thước, luồng IN–ON–OFF–OUT giữ nguyên.
+- Brand #07554B chỉ cho tab đang chọn và hành động chính (IN, Bắt đầu, ON, OFF, OUT). PAUSE màu Amber, hành động nguy hiểm (Từ chối IN, xóa) màu Đỏ.
+- Đang gia công / chuẩn bị: Xanh dương (stepper, timer, khung trạng thái, badge). Tạm dừng, chờ bàn giao, đã OFF: Amber. OUT / đạt: Xanh lá. NG / lỗi: Đỏ. Chưa tới: xám.
+- Header nền trắng, icon và nút nhân viên trung tính. Thông tin Bag và khối Số lượng / Trọng lượng nền xám nhạt, số màu đen.
+- Gom mã màu viết cứng trong CSS về token; ảnh demo (đá, ảnh mẫu) giữ màu riêng.
+- Tương phản WCAG AA: chữ phụ #64748B chỉ đạt trên nền trắng, nên chữ phụ chung dùng #475569 (`--text-secondary-strong`); chữ amber trên hàng đang chọn dùng #92400E. `tests/responsive-audit.mjs` thêm kiểm tra tương phản: 0 lỗi ở 8 kích thước × 2 cỡ chữ, Chromium và Firefox.
+- Ảnh Before/After: `docs/screenshots/semantic-colors/`. Chi tiết: `docs/COLOR_SYSTEM.md`.
+
+## v1.11 · Tinh chỉnh màn thực thi · 23/12/2026
+
+- Stepper IN–ON–OFF–OUT: viền mũi tên của bước đang chờ liền đủ 4 cạnh và đầu mũi tên (lớp nền bên trong lùi song song 1,5px). Bốn bước cùng hình, cao 40px, cách 4px.
+- Thanh hành động dùng chung: đệm 8px 12px, nút cách nhau 8px, nút giữ 64px (56px ở màn thấp), không còn sát dải trạng thái.
+- Bỏ đường kẻ ngang phía trên thanh hành động; thanh dùng nền chung của trang. Đường phân cách của dải trạng thái giữ nguyên.
+- Header Chi tiết Bag dùng chung kích thước với Home: cao 64px, đệm 0 12px, nút 48px.
+- Nút đổi người: dòng 2 là bậc nghề lấy từ hồ sơ nhân viên (`skillGrade` / `skillGradeMax`), không hiện mã nhân viên và chữ "Đổi người". Hồ sơ không có bậc nghề thì chỉ hiện tên. Demo có bậc nghề minh họa.
+
+## v1.11 · Header danh sách Bag · 23/12/2026
+
+- Ô Tìm / Quét (`search-scan`) cao 48px ở cả hai cỡ chữ, rộng 340px và co theo màn. Nút bàn phím ảo và quét mã giữ vùng chạm 44×44.
+- Nút tải lại, toàn màn hình, thông báo, nhân viên và tài khoản cùng cao 48px, thẳng tâm với ô tìm. Header màn Chi tiết Bag giữ nguyên.
+
+## v1.11 · Thanh tab danh sách Bag · 23/12/2026
+
+- Sáu tab trạng thái và nút "Yêu cầu của tôi" cao cố định 48px ở cả hai cỡ chữ, padding 8px 12px, cách nhau 4px, rộng theo nội dung.
+- Hover, bấm, đang chọn chỉ đổi màu. Giữ cỡ chữ, độ đậm, bo góc, màu và hàng tab 52px. Test: `tests/list-tabs.mjs`.
+
 ## v1.11 · Responsive và cảm ứng · 21/12/2026
 
 - Mọi popup nhiều bước cùng kích thước, chân 68px, nút 56px; tiêu đề và chân không cuộn. Sửa màn OFF bị cắt nút.
@@ -71,3 +99,8 @@ Ghi từ v1.11. Thay đổi của các bản trước nằm trong `docs/`.
 
 **Giới hạn**
 - Chưa nối API thật. Các quy tắc chờ BA nằm trong [docs/EXCHANGE_US12.md](docs/EXCHANGE_US12.md).
+
+## Shared Modal / Drawer dismissal
+
+- Backdrop và ESC dùng chung chính sách `closeOnOutsideClick`; xác nhận nội dung chưa gửi, chặn đóng khi giao dịch đang chạy.
+- Scanner Demo overlay dùng cùng controller; không click xuyên xuống ứng dụng. Xem `docs/MODAL_DISMISS.md`.

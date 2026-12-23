@@ -49,13 +49,14 @@ Sevago.Execution = (() => {
   // Chevron modes are derived ONLY from the persisted Bag state, so motion
   // follows MES results (failed API → state restored → same modes; reload → same).
   const lastModes = {};
+  // Previous fill for the stepper motion: the same tokens as styles.css (--step-*-bg).
   const modeColors = {
-    completed: "#dcece6",
-    ready: "#f0f7f4",
-    running: "#07554b",
-    paused: "#f7d892",
-    pending: "#dde3ea",
-    upcoming: "#e9ecee",
+    completed: "var(--step-completed-bg)",
+    ready: "var(--step-ready-bg)",
+    running: "var(--step-running-bg)",
+    paused: "var(--step-paused-bg)",
+    pending: "var(--step-pending-bg)",
+    upcoming: "var(--step-upcoming-bg)",
   };
   function stepper(c) {
     const { b, state, esc, icon } = c,

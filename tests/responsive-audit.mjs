@@ -36,6 +36,30 @@ const measure = () => p.evaluate(() => {
   const out = [], W = innerWidth, H = innerHeight, E = 1.5;
   const name = (e) => (e.dataset?.action ? `[${e.dataset.action}] ` : e.dataset?.key ? `[key ${e.dataset.key}] ` : "") + (e.id ? "#" + e.id + " " : "") + String(e.className?.baseVal ?? e.className ?? "").split(" ").slice(0, 2).join(".") + " “" + (e.innerText || e.value || e.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 28) + "”";
   const doc = document.documentElement;
+  const rgba = (v) => {
+    const m = v.match(/^rgba?\(([^)]+)\)/) || v.match(/^color\(srgb ([^)]+)\)/);
+    if (!m) return null;
+    const n = m[1].split(/[\s,/]+/).filter(Boolean).map(Number), srgb = v.startsWith("color(");
+    const [r, g, b] = n.slice(0, 3).map((x) => (srgb ? x * 255 : x));
+    return [r, g, b, n.length > 3 ? n[3] : 1];
+  };
+  const lum = ([r, g, b]) => [r, g, b].map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const over = (top, under) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1); };
+  const contrast = (e, s) => {
+    let fg = rgba(s.color); if (!fg || +s.opacity === 0) return null;
+    const layers = [];
+    for (let a = e; a; a = a.parentElement) {
+      const st = getComputedStyle(a);
+      if (st.backgroundImage !== "none" || +st.opacity < 1) return null;
+      const bg = rgba(st.backgroundColor); if (!bg || bg[3] === 0) continue;
+      layers.push(bg); if (bg[3] >= 1) break;
+    }
+    let bg = [255, 255, 255, 1]; for (const l of layers.reverse()) bg = over(l, bg);
+    fg = over(fg, bg);
+    const [x, y] = [lum(fg), lum(bg)];
+    const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+    return { ratio: (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05), fg: hex(fg), bg: hex(bg) };
+  };
   if (doc.scrollWidth > W + 1) out.push(["page-scroll-x", `${doc.scrollWidth} > ${W}`]);
   if (doc.scrollHeight > H + 1) out.push(["page-scroll-y", `${doc.scrollHeight} > ${H}`]);
   // Only the top layer can be used by the worker.
@@ -94,6 +118,12 @@ const measure = () => p.evaluate(() => {
     if (!own) continue;
     const r = e.getBoundingClientRect();
     if (parseFloat(s.fontSize) < 13.5) out.push(["small-text", `${name(e)} ${s.fontSize}`]);
+    // WCAG AA contrast against the first solid background behind the text
+    // (4.5:1, or 3:1 for large text). Disabled controls are exempt; images and gradients are skipped.
+    if (!e.closest(":disabled, [aria-disabled=true], .is-disabled")) {
+      const c = contrast(e, s);
+      if (c && c.ratio < (parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5)) out.push(["low-contrast", `${name(e)} ${c.ratio.toFixed(2)} ${c.fg}/${c.bg}`]);
+    }
     if (s.overflowX === "hidden" && s.textOverflow !== "ellipsis" && e.scrollWidth > e.clientWidth + 1) out.push(["text-cut-x", name(e)]);
     if (/hidden|clip/.test(s.overflowY) && s.webkitLineClamp === "none" && !/inline/.test(s.display) && e.scrollHeight > e.clientHeight + 3) out.push(["text-cut-y", `${name(e)} ${e.scrollHeight}>${e.clientHeight}`]);
     const range = document.createRange(); range.selectNodeContents(e);

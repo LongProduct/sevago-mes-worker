@@ -1,14 +1,7 @@
 /* V4 execution scope. List, authentication and shared device/keyboard components keep their existing tokens. */
 .is-execution,
 #dialog.execution-context {
-  --primary-light: #dcece6;
-  --background: #f3f4f5;
-  --border: #e0e5e2;
-  --border-strong: #e0e5e2;
-  --foreground: #22332b;
-  --muted: #738178;
-  --warning-bg: #fff0d6;
-  --warning: #97631a;
+  /* Colours come from the semantic tokens in styles.css */
   --radius: 8px;
 }
 .exec-v4.work {
@@ -88,8 +81,8 @@
     18px 50%
   );
   color: var(--chevron-text);
-  --chevron-color: #e9ecee;
-  --chevron-text: #68766f;
+  --chevron-color: var(--secondary);
+  --chevron-text: var(--text-secondary-strong);
 }
 .chevron-step:first-child {
   clip-path: polygon(
@@ -117,7 +110,7 @@
   --chevron-text: var(--primary-foreground);
 }
 .chevron-step[data-state="ready"] {
-  --chevron-color: #f0f6f3;
+  --chevron-color: var(--primary-light);
   --chevron-text: var(--primary);
   --chevron-outline: var(--primary);
 }
@@ -214,7 +207,7 @@
   height: 120px;
   border: 0;
   border-radius: 8px;
-  background: #f5f5f1;
+  background: var(--background);
   color: var(--primary);
   display: flex;
   align-items: center;
@@ -970,15 +963,15 @@
   overflow: hidden;
 }
 .state-panel[data-tone="active"] {
-  background: #eef6f2;
+  background: var(--primary-light);
 }
 .state-panel[data-tone="ready"] {
-  background: #f0f6f3;
-  box-shadow: inset 0 0 0 1px #b8cdc3;
+  background: var(--primary-light);
+  box-shadow: inset 0 0 0 1px var(--brand-border);
 }
 .state-panel[data-tone="warning"] {
   background: var(--warning-bg);
-  box-shadow: inset 0 0 0 1px #ecc98a;
+  box-shadow: inset 0 0 0 1px var(--warning-border);
 }
 .state-eyebrow {
   font-size: 12px;
@@ -1656,7 +1649,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
-  color: #07554b;
+  color: var(--brand);
 }
 .exec-v6 .operation-heading .guide-button.btn.icon svg {
   width: 22px;
@@ -2063,44 +2056,44 @@
 /* Modes come from the Bag state only. Size, shape, text and icons are unchanged;
    only a background layer inside the clipped chevron moves. */
 .chevron-step[data-state="completed"] {
-  --chevron-color: #dcece6;
-  --chevron-text: #07554b;
+  --chevron-color: var(--primary-light);
+  --chevron-text: var(--brand);
   --chevron-outline: transparent;
 }
 .chevron-step[data-state="ready"] {
-  --chevron-color: #f0f7f4;
-  --chevron-text: #07554b;
-  --chevron-outline: #07554b;
+  --chevron-color: var(--primary-light);
+  --chevron-text: var(--brand);
+  --chevron-outline: var(--brand);
 }
 .chevron-step[data-state="running"] {
-  --chevron-color: #07554b;
+  --chevron-color: var(--brand);
   --chevron-text: #ffffff;
   --chevron-outline: transparent;
 }
 .chevron-step[data-state="paused"] {
-  --chevron-color: #f7d892;
-  --chevron-text: #80500a;
+  --chevron-color: var(--warning-border);
+  --chevron-text: var(--warning);
   --chevron-outline: transparent;
 }
 .chevron-step[data-state="pending"] {
-  --chevron-color: #dde3ea;
-  --chevron-text: #3d4a5c;
+  --chevron-color: var(--secondary);
+  --chevron-text: var(--text-secondary-strong);
   --chevron-outline: transparent;
 }
 .chevron-step[data-state="completed"] .chevron-number {
-  background: #07554b;
+  background: var(--brand);
   color: #fff;
 }
 .chevron-step[data-state="running"] .chevron-number {
   background: #fff;
-  color: #07554b;
+  color: var(--brand);
 }
 .chevron-step[data-state="paused"] .chevron-number {
-  background: #80500a;
-  color: #f7d892;
+  background: var(--warning);
+  color: var(--warning-border);
 }
 .chevron-step[data-state="pending"] .chevron-number {
-  background: #3d4a5c;
+  background: var(--text-secondary-strong);
   color: #fff;
 }
 .chevron-inner {
@@ -2108,6 +2101,38 @@
   transition:
     background-color 220ms ease,
     color 220ms ease;
+}
+/* Outline (ready / warning): the fill is the same chevron moved in by --chevron-line,
+   with each edge parallel to the outer one, so the line is even on every side and
+   at the arrow tip. Other states fill the whole shape (line 0). */
+.execution-chevron .chevron-step {
+  --chevron-line: 0px;
+}
+.execution-chevron .chevron-step:is([data-state="ready"], [data-state="warning"]) {
+  --chevron-line: 1.5px;
+}
+.execution-chevron .chevron-step > .chevron-inner {
+  --t: var(--chevron-line);
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  clip-path: polygon(
+    calc(var(--t) * 2.3) var(--t),
+    calc(100% - 18px - var(--t) * 0.5) var(--t),
+    calc(100% - var(--t) * 1.4) 50%,
+    calc(100% - 18px - var(--t) * 0.5) calc(100% - var(--t)),
+    calc(var(--t) * 2.3) calc(100% - var(--t)),
+    calc(18px + var(--t) * 1.4) 50%
+  );
+}
+.execution-chevron .chevron-step:first-child > .chevron-inner {
+  clip-path: polygon(
+    var(--t) var(--t),
+    calc(100% - 18px - var(--t) * 0.5) var(--t),
+    calc(100% - var(--t) * 1.4) 50%,
+    calc(100% - 18px - var(--t) * 0.5) calc(100% - var(--t)),
+    var(--t) calc(100% - var(--t))
+  );
 }
 /* Content sits above the motion layer and never moves. */
 .chevron-inner > * {
@@ -2182,16 +2207,16 @@ body[data-motion="off"] .chevron-step .chevron-inner {
   width: 100%;
   height: 48px;
   min-height: 48px;
-  color: var(--primary, #07554b);
+  color: var(--primary, var(--brand));
   background: transparent;
-  border: 1px solid var(--primary, #07554b);
+  border: 1px solid var(--primary, var(--brand));
   border-radius: 8px;
   font-size: 16px;
   font-weight: 600;
   gap: 8px;
 }
 .exec-v6 .execution-panel-action svg { width: 22px; height: 22px; flex-shrink: 0; }
-.exec-v6 .execution-panel-action:active { background: var(--primary-light, #dcece6); }
+.exec-v6 .execution-panel-action:active { background: var(--primary-light, var(--primary-light)); }
 .exec-v6 .execution-action-bar[data-layout="split"] {
   grid-template-columns: 1fr 1fr;
 }
@@ -2283,7 +2308,7 @@ body.is-busy .execution-action-bar .btn[data-intent] {
   color: var(--exec-on);
 }
 .exec-v6[data-state="pause"] .execution-timer {
-  color: #80500a;
+  color: var(--warning);
 }
 
 /* ===================== Bag information drawer (continuous) ===================== */

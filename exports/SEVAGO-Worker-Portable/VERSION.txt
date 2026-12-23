@@ -1,8 +1,8 @@
 SEVAGO Worker Execution — Portable
 Version: 1.11
-Build: v1.11 · 2026-12-21 · 526ea90 + local changes
-Build date: 2026-12-21
-Source commit: 526ea90 (with uncommitted local changes)
+Build: v1.11 · 2026-12-23 · aef1569 + local changes
+Build date: 2026-12-23
+Source commit: aef1569 (with uncommitted local changes)
 Runtime: browser only (file://). No server, Python or Node.js required.
 Data: demo data only; stored in browser Local Storage.
 Font: Be Vietnam Pro (SIL OFL 1.1, app/assets/OFL-BeVietnamPro.txt).

@@ -48,7 +48,7 @@ button:disabled {
 .scan-button {
   color: var(--primary);
   background: var(--primary-light);
-  border: 1px solid #c9dfdb;
+  border: 1px solid var(--brand-border);
   min-width: 220px;
   margin: auto;
 }
@@ -194,7 +194,7 @@ button:disabled {
   padding: 0;
   border-radius: 8px;
   background: #fff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--secondary);
 }
 .requests-page .header-back svg {
   width: 22px;
@@ -907,7 +907,7 @@ button:disabled {
 .bag-card,
 .dialog-body,
 .support-body {
-  scrollbar-color: #bdc8c4 #f4f4f6;
+  scrollbar-color: var(--border) var(--background);
   scrollbar-width: thin;
 }
 .table-wrap::-webkit-scrollbar,
@@ -921,7 +921,7 @@ button:disabled {
 .bag-card::-webkit-scrollbar-thumb,
 .dialog-body::-webkit-scrollbar-thumb,
 .support-body::-webkit-scrollbar-thumb {
-  background: #bdc8c4;
+  background: var(--border);
 }
 /* V7 kiosk login: a single employee-code field spans the form. */
 .auth-panel .fields:has(> .field:only-child) {
@@ -944,7 +944,7 @@ button:disabled {
   }
 }
 .login-brand {
-  background: #07554b;
+  background: var(--brand);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -963,7 +963,7 @@ button:disabled {
 .login-factory {
   width: 52px;
   height: 52px;
-  color: #dcece6;
+  color: var(--primary-light);
 }
 .login-brand h2 {
   font-size: 24px;
@@ -1039,7 +1039,7 @@ button:disabled {
   cursor: text;
 }
 .login-field {
-  border: 2px solid #07554b;
+  border: 2px solid var(--brand);
   border-radius: 12px;
 }
 :is(.login-field, .auth-field) span {
@@ -1064,7 +1064,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 .login-field input::placeholder {
-  color: #a1a8a5;
+  color: var(--text-placeholder);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -1094,8 +1094,8 @@ button:disabled {
   height: 58px;
   border: 0;
   border-radius: 8px;
-  background: #f1f3f3;
-  color: #1f2a26;
+  background: var(--background);
+  color: var(--text);
   font-size: 26px;
   font-weight: 600;
   display: grid;
@@ -1104,7 +1104,7 @@ button:disabled {
   touch-action: manipulation;
 }
 .numpad-key:active {
-  background: #dbe2df;
+  background: var(--secondary-hover);
   filter: none;
 }
 .numpad-fn {
@@ -1123,12 +1123,12 @@ button:disabled {
   gap: 10px;
 }
 .login-submit.btn.primary:disabled {
-  background: #eef0ef;
-  color: #9aa4a0;
+  background: var(--background);
+  color: var(--text-placeholder);
   opacity: 1;
 }
 .login-submit[data-state="loading"]:disabled {
-  background: #07554b;
+  background: var(--brand);
   color: #fff;
 }
 .login-submit[data-state="success"] {
@@ -1156,13 +1156,13 @@ button:disabled {
 .demo-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 14px; border: 1px solid #ffffff59; border-radius: 8px; background: #ffffff14; color: #fff; font: inherit; text-align: left; touch-action: manipulation; }
 .demo-pick button:active { background: #ffffff33; }
 .demo-pick strong { font-size: 16px; font-weight: 600; }
-:root[data-worker-display] .login-brand .demo-pick button small { font-size: 15px; color: #dcece6; }
+:root[data-worker-display] .login-brand .demo-pick button small { font-size: 15px; color: var(--primary-light); }
 .demo-pick .demo-back { justify-content: center; min-height: 44px; border-color: transparent; background: transparent; font-size: 15px; text-decoration: underline; }
 /* ============ Two-layer login · shared layout additions ============ */
 .login-step {
   font-size: 13px;
   font-weight: 600;
-  color: #07554b;
+  color: var(--brand);
   letter-spacing: 0.02em;
   margin-bottom: -6px;
 }
@@ -1171,7 +1171,7 @@ button:disabled {
   align-items: center;
   gap: 4px;
   padding-right: 4px;
-  border: 2px solid #c9d3cf;
+  border: 2px solid var(--border);
   border-radius: 8px;
 }
 .auth-field label {
@@ -1180,11 +1180,11 @@ button:disabled {
   display: flex;
 }
 .auth-field input::placeholder {
-  color: #a1a8a5;
+  color: var(--text-placeholder);
   font-weight: 400;
 }
 .auth-field:focus-within {
-  border-color: #07554b;
+  border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--ring-focus);
 }
 .auth-field.has-error {
@@ -1199,13 +1199,13 @@ button:disabled {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #4b5a55;
+  color: var(--text-secondary-strong);
   touch-action: manipulation;
 }
 .auth-icon:active,
 .auth-icon[aria-pressed="true"] {
-  background: #eef3f1;
-  color: #07554b;
+  background: var(--primary-light);
+  color: var(--brand);
 }
 .auth-icon svg {
   width: 22px;
@@ -1242,7 +1242,7 @@ button:disabled {
   padding: 0 10px;
   border: 0;
   background: transparent;
-  color: #07554b;
+  color: var(--brand);
   font-size: 14px;
   font-weight: 600;
   gap: 6px;
@@ -1349,10 +1349,10 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--border, #d7dbd6);
+  border: 1px solid var(--border, var(--border));
   border-radius: 999px;
   background: #fff;
-  color: #07554b;
+  color: var(--brand);
   cursor: pointer;
   transition:
     background-color 120ms,
@@ -1364,17 +1364,17 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
 }
 @media (hover: hover) {
   .sys-account-btn:hover {
-    background: #eef5f2;
+    background: var(--primary-light);
   }
 }
 .sys-account-btn:active,
 .sys-account-btn[aria-expanded="true"] {
-  background: #dcece6;
-  border-color: #07554b;
+  background: var(--primary-light);
+  border-color: var(--brand);
 }
 .sys-account-btn:focus-visible,
 .sys-menu [role="menuitem"]:focus-visible {
-  outline: 3px solid #07554b;
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 .sys-menu {
@@ -1384,7 +1384,7 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
   width: 220px;
   padding: 4px;
   background: #fff;
-  border: 1px solid var(--border, #d7dbd6);
+  border: 1px solid var(--border, var(--border));
   border-radius: 8px;
   box-shadow: 0 6px 20px #0000001f;
 }
@@ -1411,14 +1411,14 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
 .sys-menu [role="menuitem"] svg {
   width: 20px;
   height: 20px;
-  color: var(--exec-off, #b93636);
+  color: var(--text-secondary-strong);
 }
 .sys-menu [role="menuitem"]:active {
-  background: #f1f2f0;
+  background: var(--background);
 }
 @media (hover: hover) {
   .sys-menu [role="menuitem"]:hover {
-    background: #f6f7f5;
+    background: var(--background);
   }
 }
 /* Global Header · worker information + visible Đổi người action (one button) +
@@ -1437,10 +1437,10 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
   flex: 0 0 auto;
   gap: 8px;
   padding: 6px 12px;
-  border: 1px solid #b6d0c8;
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
-  background: #e5f0ec;
-  color: #07554b;
+  background: var(--primary-light);
+  color: var(--brand);
   cursor: pointer;
   transition: background-color 120ms;
 }
@@ -1460,7 +1460,7 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
 .topbar .worker-switch.profile small {
   font-size: 12px;
   line-height: 14px;
-  color: #4d7167;
+  color: var(--text-secondary-strong);
   white-space: nowrap;
 }
 .topbar .worker-switch svg {
@@ -1471,20 +1471,20 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
 }
 @media (hover: hover) {
   .topbar .worker-switch:hover {
-    background: #dcece6;
+    background: var(--primary-light);
   }
 }
 .topbar .worker-switch:active {
-  background: #cde2d9;
+  background: var(--primary-light-hover);
 }
 .topbar .worker-switch:focus-visible {
-  outline: 2px solid #07554b;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 .header-divider {
   width: 1px;
   height: 28px;
-  background: var(--border, #d7dbd6);
+  background: var(--border, var(--border));
   flex: none;
 }
 .sys-account--header {
@@ -1598,8 +1598,8 @@ body:has(.auth-screen) #virtual-keyboard.is-closing {
 #virtual-keyboard .np-grid .np-ok {
   grid-column: 4;
   grid-row: 3 / span 2;
-  background: #07554b;
-  border-color: #07554b;
+  background: var(--brand);
+  border-color: var(--brand);
   color: #fff;
   font-size: 16px;
   line-height: 1.2;
